@@ -1,0 +1,98 @@
+const load=require('./load');
+const FILE=process.argv[2],N=+process.argv[3]||200,ONLY=process.argv[4];
+const h=(G,o,c)=>{const v=typeof o.h==='function'?o.h(G.S,c):o.h;return v||''};
+function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
+ const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;const t=h(G,o,p.ctx);let m;
+  if((m=t.match(/apitał −(\d+)/i))&&S.cap<+m[1])return false;if((m=t.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return false;if((m=t.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return false;return true});
+ let pick=ok[0];
+ if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(G,E.opts[i],p.ctx)));if(c!=null)pick=c}
+ else if(style==='clean'){const c=ok.filter(i=>!/Teczka \+/.test(h(G,E.opts[i],p.ctx)));if(c.length)pick=c[0]}
+ else if(style==='random'){pick=ok[Math.floor(Math.random()*ok.length)]}
+ G.act('evopt',{i:pick});G.act('evok',{})}
+const people=G=>G.S.people.filter(p=>!p.gone);
+const best=(G,f)=>people(G).slice().sort((a,b)=>f(b)-f(a))[0];
+function setLeads(G){const S=G.S;const used=new Set();
+ people(G).forEach(p=>{if(p.exp&&p.exp.type==='jedynka'&&S.d[p.exp.d].lead==null&&!used.has(p.id)){S.d[p.exp.d].lead=p.id;used.add(p.id)}});
+ S.d.forEach((x,i)=>{if(x.lead!=null&&!used.has(x.lead)&&G.S.people.find(p=>p.id===x.lead&&!p.gone)){used.add(x.lead);return}x.lead=null;const c=people(G).filter(p=>!used.has(p.id)).sort((a,b)=>(b.c/8+b.pr*.5+(b.d===i?1:0))-(a.c/8+a.pr*.5+(a.d===i?1:0)))[0];if(c){x.lead=c.id;used.add(c.id)}})}
+function weakD(G){return G.S.d.map((x,i)=>[x.trust+(x.fat||0)*15,i]).sort((a,b)=>a[0]-b[0])[0][1]}
+function freshD(G){return G.S.d.map((x,i)=>[(x.fat||0)*10+x.trust*.3-(G.S.d.length&&[30,55,40,35,25,20][i])*.1,i]).sort((a,b)=>a[0]-b[0])[0][1]}
+function ter(G,k){const S=G.S;if(!S.terOffer.includes(k)||S.terDone[k])return false;const ap=S.ap;S.selD=freshD(G);G.act('ter',{k});return S.ap<ap}
+function generic(G){const S=G.S;// basic upkeep: talk to lowest-loyalty person if <30
+ const low=people(G).sort((a,b)=>a.loy-b.loy)[0];if(low&&low.loy<30&&S.ap>0)G.A.talk(low.id)}
+const STRATS={
+ nic:{ev:'clean',turn(G){}},
+ spotkania:{ev:'clean',turn(G){const S=G.S;while(S.ap>0){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
+ happeningi:{ev:'clean',turn(G){const S=G.S;ter(G,'happ');}},
+ teren:{ev:'clean',turn(G){const S=G.S;for(const k of ['minister','happ','petition','townhall','clean','picnic','picket','live'])ter(G,k)}},
+ dogadywanie:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;
+   if(!S.gov&&S.cap>=20&&S.ap>=2&&G.chanceFlip()>=.6)G.A.flip();
+   else if(!S.gov&&S.cap>=5){G.A.club(S.rel.BO<=S.rel.PL?'BO':'PL')}
+   else if(S.gov&&S.cap>=5&&S.rel.BO<60)G.A.club('BO');
+   if(S.ap===ap)break}}},
+ lapowki:{ev:'corrupt',turn(G){const S=G.S;
+   Object.keys({dev:1,gar:1,spa:1}).forEach(k=>{if(S.syn[k]==null){const p=people(G).filter(p=>!p.syn).sort((a,b)=>a.loy-b.loy)[0];if(p)G.A.syn(k,p.id)}});
+   people(G).forEach(p=>{if(!p.promise)G.A.promise(p.id)});
+   let g=0;while(S.ap>0&&g++<20){const ap=S.ap;if(S.turn>=9&&S.budget>=40000)G.A.camp(freshD(G));else{const e=['dev','gar','spa'].find(e=>S.elite[e]>=10);if(e)G.A.raise(e);else G.A.elite('dev')}if(S.ap===ap)break}}},
+ media:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;const m=['kur','por','tv'].sort((a,b)=>S.media[a]-S.media[b])[0];if(S.media[m]<40)G.A.interview(m);else G.A.conf();if(S.ap===ap)break}}},
+ atak:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;G.A.leakRP(['kur','por','tv'][g%3]);if(S.ap===ap)break}}},
+ interpelacje:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;G.A.inter();if(S.ap===ap)break}}},
+ kasa_kampania:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;if(S.turn>=9&&S.budget>=40000)G.A.camp(freshD(G));else G.A.dues();if(S.ap===ap)break}}},
+ dobry:{ev:'clean',turn(G){const S=G.S;let g=0;
+   if(!S.gov&&S.cap>=20&&S.ap>=2&&G.chanceFlip()>=.6)G.A.flip();
+   for(const k of ['happ','townhall','petition'])ter(G,k);
+   if(S.rel.PL<45&&S.cap>=5)G.A.club('PL');if(S.rel.BO<30&&S.cap>=15)G.A.club('BO');
+   for(let i=0;i<2;i++)G.A.inter();
+   if(S.turn>=9){while(S.ap>0&&S.budget>=40000&&g++<10)G.A.camp(freshD(G))}
+   while(S.ap>0&&g++<30){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
+ wladza:{ev:'clean',turn(G){const S=G.S;let g=0;
+   if(!S.gov){if(S.cap>=20&&S.ap>=2&&G.chanceFlip()>=.5)G.A.flip();while(!S.gov&&S.cap>=5&&S.ap>0&&g++<5)G.A.club(S.rel.BO<=S.rel.PL?'BO':'PL')}
+   if(S.gov){const W=G.S.people.filter(p=>!p.gone).sort((a,b)=>b.k-a.k)[0];if(S.pos.wice==null)G.A.assign('wice',W.id);
+    const INV=[['hala',40],['park',13],['szk',10],['rower',8],['chod',3],['plac',1]];let h=0;while(S.ap>0&&h++<10){const v=INV.find(x=>x[1]<=S.cityFund);if(!v)break;G.A.invest(v[0],freshD(G))}}
+   while(S.ap>0&&g++<30){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
+ mieszana:{ev:'random',turn(G){const S=G.S;for(const k of ['happ','petition','townhall','clean','picnic'])ter(G,k);
+   if(!S.gov&&S.cap>=25&&S.ap>=2&&G.chanceFlip()>=.6)G.A.flip();
+   if(S.turn>=9){let g=0;while(S.ap>0&&S.budget>=40000&&g++<10)G.A.camp(freshD(G))}
+   let g=0;while(S.ap>0&&g++<20){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));if(g%3===0&&S.cap>=5&&!S.gov)G.A.club(S.rel.BO<=S.rel.PL?'BO':'PL');else if(g%4===1)G.A.inter();else G.A.meet(d,p.id);if(S.ap===ap)break}}}
+};
+function yearPlan(G,name){const S=G.S;G.act('ysum',{});const sel=S.yr.sel;const free=people(G).filter(p=>!Object.values(sel).includes(p.id));
+ const want={lapowki:['biz','fmo'],dogadywanie:['rwl','dyz'],kasa_kampania:['biz','fmo'],mieszana:['dyz','fun','fmo'],spotkania:['dyz'],teren:['fun','fmo'],media:['por'],atak:['sled'],interpelacje:['sled']}[name]||[];
+ for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!G.confirmPlanDry()){delete sel[id]}}
+ if(!G.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)G.confirmPlan()}}
+function campaign(G,name){const S=G.S,C=S.camp;
+ C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;
+ G.act('cnext',{});G.act('cnext',{});
+ const ps=people(G);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
+ C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin).sort((a,b)=>b.c-a.c)[0].id;
+ const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);C.roles.spo=rest.slice(0,3).map(p=>p.id);C.roles.pla=rest.slice(3,6).map(p=>p.id);
+ G.act('cnext',{});if(S.camp.step!=='events'){throw new Error('camp stuck '+G.campErr(S.camp.step))}
+ while(S.camp.step==='events'){const e=G.CEV[S.camp.ev[S.camp.evi]];let i=e.o.findIndex(o=>!o.need||o.need());G.act('cev',{i});G.act('cevok',{})}
+ G.act('cnext',{})}
+function election(G){const S=G.S;S.elec.shown=6;const s=S.elec.r.seats;
+ if(s.WM>=16){G.negotiate();return}
+ const combos=[['RP'],['BO'],['PL'],['BO','PL'],['RP','BO'],['RP','PL']];
+ for(let t=0;t<3&&S.phase==='election';t++){let bestC=null,bv=-1;
+  for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*G.chance(k),1);if(v>bv){bv=v;bestC=c}}
+  if(!bestC){G.finishLose();return}
+  Object.keys(S.elec.sel).forEach(k=>S.elec.sel[k]=bestC.includes(k));G.negotiate()}}
+function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();G.S.phase='play';let guard=0;const tr={};
+ while(G.S.phase!=='end'&&guard++<200){const S=G.S;
+  if(S.phase==='year'){yearPlan(G,name);continue}
+  if(S.phase==='camp'){campaign(G,name);continue}
+  if(S.phase==='election'){election(G);continue}
+  while(S.pending.length&&S.phase==='play'){evPolicy(G,st.ev)}
+  if(S.phase!=='play')continue;
+  if(S.turn>=9)setLeads(G);
+  if(S.gov)S.f.everGov=1;generic(G);st.turn(G);if(S.gov)S.f.everGov=1;
+  if(S.gov){// spend fund on investments with leftover AP? use first AP for investments
+  }
+  if(S.turn>=9)setLeads(G);
+  const views=['pulpit','teren','kadra','miasto','rada','media','sondaze','kampania','wladza'];for(const v of views){S.view=v;G.render()}S.view='pulpit';
+  G.act('end',{});
+ }
+ const S=G.S;return{all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null}}
+module.exports={run,STRATS};
+if(require.main===module){const names=ONLY?ONLY.split(','):Object.keys(STRATS);
+ for(const n of names){let rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
+  for(let i=0;i<N;i++){let r;try{r=run(n,1000+i*7919)}catch(e){errs++;if(errs<3)console.log(n,'ERR',e.stack.split('\n').slice(0,3).join(' | '));continue}
+   cnt++;rb+=r.rel.BO;rpl+=r.rel.PL;if(r.win)w++;why[r.why]=(why[r.why]||0)+1;if(r.seats!=null)seats+=r.seats;tz+=r.tz;tr+=r.tr;share+=r.share||0;gov+=r.gov;rpv+=r.rp}
+  console.log(n.padEnd(14),'wygr',(w/cnt*100).toFixed(0).padStart(3)+'%','mand',(seats/cnt).toFixed(1).padStart(5),'udział',(share/cnt*100).toFixed(1).padStart(5),'zauf',(tr/cnt).toFixed(1),'RP',(rpv/cnt).toFixed(1),'tecz',(tz/cnt).toFixed(0),'przewrót',(gov/cnt*100).toFixed(0)+'%','relBO/PL',(rb/cnt).toFixed(0)+'/'+(rpl/cnt).toFixed(0),JSON.stringify(why),errs?'ERR'+errs:'')}}
