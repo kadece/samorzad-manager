@@ -33,6 +33,11 @@ const STRATS={
    Object.keys({dev:1,gar:1,spa:1}).forEach(k=>{if(S.syn[k]==null){const p=people(G).filter(p=>!p.syn).sort((a,b)=>a.loy-b.loy)[0];if(p)G.A.syn(k,p.id)}});
    people(G).forEach(p=>{if(!p.promise)G.A.promise(p.id)});
    let g=0;while(S.ap>0&&g++<20){const ap=S.ap;if(S.turn>=9&&S.budget>=40000)G.A.camp(freshD(G));else{const e=['dev','gar','spa'].find(e=>S.elite[e]>=10);if(e)G.A.raise(e);else G.A.elite('dev')}if(S.ap===ap)break}}},
+ lapowki_umiar:{ev:'corrupt',turn(G){const S=G.S;
+   if(S.teczka<45)Object.keys({dev:1,gar:1,spa:1}).forEach(k=>{if(S.syn[k]==null){const p=people(G).filter(p=>!p.syn).sort((a,b)=>a.loy-b.loy)[0];if(p&&p.loy<50)G.A.syn(k,p.id)}});
+   let g=0;if(S.teczka<45){const e=['dev','gar','spa'].find(e=>S.elite[e]>=10);if(e){G.A.raise(e);G.A.raise(e)}}
+   if(S.turn>=9)while(S.ap>0&&S.budget>=40000&&g++<10)G.A.camp(freshD(G));
+   while(S.ap>0&&g++<30){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
  media:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;const m=['kur','por','tv'].sort((a,b)=>S.media[a]-S.media[b])[0];if(S.media[m]<40)G.A.interview(m);else G.A.conf();if(S.ap===ap)break}}},
  atak:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;G.A.leakRP(['kur','por','tv'][g%3]);if(S.ap===ap)break}}},
  interpelacje:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;G.A.inter();if(S.ap===ap)break}}},
@@ -55,7 +60,7 @@ const STRATS={
    let g=0;while(S.ap>0&&g++<20){const ap=S.ap;const d=freshD(G);const p=best(G,p=>p.c+p.pr*5+(p.d===d?12:0));if(g%3===0&&S.cap>=5&&!S.gov)G.A.club(S.rel.BO<=S.rel.PL?'BO':'PL');else if(g%4===1)G.A.inter();else G.A.meet(d,p.id);if(S.ap===ap)break}}}
 };
 function yearPlan(G,name){const S=G.S;G.act('ysum',{});const sel=S.yr.sel;const free=people(G).filter(p=>!Object.values(sel).includes(p.id));
- const want={lapowki:['biz','fmo'],dogadywanie:['rwl','dyz'],kasa_kampania:['biz','fmo'],mieszana:['dyz','fun','fmo'],spotkania:['dyz'],teren:['fun','fmo'],media:['por'],atak:['sled'],interpelacje:['sled']}[name]||[];
+ const want={lapowki:['biz','rwl'],lapowki_umiar:['biz','rwl'],dogadywanie:['rwl','dyz'],kasa_kampania:['biz','fmo'],mieszana:['dyz','fun','fmo'],spotkania:['dyz'],teren:['fun','fmo'],media:['por'],atak:['sled'],interpelacje:['sled']}[name]||[];
  for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!G.confirmPlanDry()){delete sel[id]}}
  if(!G.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)G.confirmPlan()}}
 function campaign(G,name){const S=G.S,C=S.camp;

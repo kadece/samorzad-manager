@@ -618,7 +618,7 @@ const A={
  interview(m){if(!spend(1))return;med(m,12);img(1.5);log('Wywiad na wyłączność dla: '+MEDIA[m].n+'. Relacje +12.','g')},
  leakRP(m){if(!spend(1))return;const n=S.f.rpN||0;med(m,6/(1+n*.5));tz(4);hitRP(-1.1);log('Podsuwasz '+MEDIA[m].n+' materiał na ratusz. Teczka rośnie.'+(n>=2?' Kolejny „przeciek” w tym półroczu robi coraz mniejsze wrażenie.':''),'e')},
  elite(e){if(!spend(1))return;eli(e,10);log('Spotkanie: '+ELITE[e].n+'. Relacje +10.','g')},
- raise(e){if(S.elite[e]<10||!spend(1))return;const s=roleHolder('ska');const g=40000+(s?s.k*3000:0)+ri(0,20)*1000;bud(g);tz(3);log(ELITE[e].n+' wspiera klub kwotą '+zl(g)+'.','g')},
+ raise(e){if(S.elite[e]<10||!spend(1))return;const s=roleHolder('ska');const g=40000+(s?s.k*3000:0)+ri(0,20)*1000;bud(g);tz(2);log(ELITE[e].n+' wspiera klub kwotą '+zl(g)+'.','g')},
  dues(){if(!spend(1))return;const s=roleHolder('ska');const g=20000+(s?s.k*1500:0);bud(g);log('Zbiórka wśród członków: '+zl(g)+'.','g')},
  camp(d){if(S.turn<9||S.budget<40000||!spend(1))return;bud(-40000);const s=roleHolder('sza');const g=2.2*(1+(s?s.k/40:0));S.d[+d].camp+=g;log('Kampania w dzielnicy '+NAME(+d)+'. Siła kampanii +'+g.toFixed(1)+'.','g')},
  bill2(){if(S.turn<9||S.budget<60000||!spend(1))return;bud(-60000);S.d.forEach(x=>x.camp+=1.1);log('Billboardy w całym mieście. Siła kampanii +1,1 wszędzie.','g')},
@@ -665,7 +665,7 @@ function endTurn(){
  // kapitał: stały dopływ
  {const inc=Math.round(seatsWM()*1.5)+(S.gov?3:0);cap(inc)}
  // dryf
- S.image*=.85;{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
+ S.image*=.85;S.teczka=Math.max(0,S.teczka-2.5);{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
  S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(8,x.rp+(START.RP[i]-3-x.rp)*.12+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
   x.low=x.trust<18?x.low+1:0;if(x.low>=2&&!x.rm){x.rm=13;log('W dzielnicy '+NAME(i)+' powstaje komitet Ruch Mieszkańców. Odbierze głosy wszystkim.','b')}});
  S.f.rpN=0;S.delayed.filter(z=>z.t<=S.turn).forEach(z=>{if(z.rp)rp(z.rp);log(z.msg,'g')});S.delayed=S.delayed.filter(z=>z.t>S.turn);
@@ -783,11 +783,11 @@ function vCamp(){const C=S.camp,r=C.roles,ps=act_(),si=CSTEPS.findIndex(x=>x[0]=
  return'<div class="story" style="max-width:980px">'+head+'<div class="txt" style="font-size:15px">'+b+'</div></div>'}
 
 /* ================= WYBORY I KOALICJA ================= */
-function startElection(){S.phase='election';S.f.final=1;S.f.tzPen=S.teczka>35?(S.teczka-35)*.12:0;S.elec={r:compute(true),shown:0,tries:0,offer:{RP:0,BO:0,PL:0},sel:{RP:false,BO:false,PL:false},msg:''};S.elec.fx=factors();S.elec.why=DIST.map((D,i)=>distWhy(i));
+function startElection(){S.phase='election';S.f.final=1;S.f.tzPen=S.teczka>40?Math.min(3,(S.teczka-40)*.07):0;S.elec={r:compute(true),shown:0,tries:0,offer:{RP:0,BO:0,PL:0},sel:{RP:false,BO:false,PL:false},msg:''};S.elec.fx=factors();S.elec.why=DIST.map((D,i)=>distWhy(i));
  act_().forEach(p=>{if(p.exp&&p.exp.type==='jedynka'){if(S.d[p.exp.d].lead===p.id)loy(p,10);else{loy(p,-20);log(p.name+gx(p,' nie dostał „jedynki” i jest wściekły.',' nie dostała „jedynki” i jest wściekła.'),'b')}}});
  save();render()}
 const majWithout=s=>[['RP'],['RP','BO'],['RP','PL'],['RP','BO','PL'],['RP','RM'],['RP','BO','RM']].find(c=>c.reduce((a,k)=>a+(s[k]||0),0)>=16&&(c.length<3||c.every(k=>s[k]>0)));
-function chance(k){const e=S.elec,s=e.r.seats;const alt=k==='RP'?Math.max(s.BO,s.PL):s.RP;let c=.2+cl(S.rel[k],-100,50)/250+(s.WM-alt)*.04+e.offer[k]*.1-Math.max(0,S.teczka-15)/250-S.promises*.025+(majWithout(s)?0:.25)+e.tries*.1-(majWithout(s)&&majWithout(s).includes(k)?.15:0);if(k==='RP')c-=.08;if(k==='PL'&&S.proj.some(p=>p.id==='fmo'))c-=.2;if(k==='BO'&&S.proj.some(p=>p.id==='rwl'))c-=.15;return cl(c,.05,.95)}
+function chance(k){const e=S.elec,s=e.r.seats;const alt=k==='RP'?Math.max(s.BO,s.PL):s.RP;let c=.2+cl(S.rel[k],-100,50)/250+(s.WM-alt)*.04+e.offer[k]*.1-Math.max(0,S.teczka-30)/400+Object.values(S.elite).reduce((a,v)=>a+Math.max(0,v),0)/1500-Math.min(.15,S.promises*.025)+(majWithout(s)?0:.25)+e.tries*.1-(majWithout(s)&&majWithout(s).includes(k)?.15:0);if(k==='RP')c-=.08;if(k==='PL'&&S.proj.some(p=>p.id==='fmo'))c-=.2;if(k==='BO'&&S.proj.some(p=>p.id==='rwl'))c-=.15;return cl(c,.05,.95)}
 function negotiate(){const e=S.elec,s=e.r.seats;const ps=Object.keys(e.sel).filter(k=>e.sel[k]);const tot=s.WM+ps.reduce((a,k)=>a+s[k],0);if(tot<16)return;
  e.tries++;const no=ps.filter(k=>R()>chance(k));S.promises+=ps.reduce((a,k)=>a+e.offer[k],0);
  if(!no.length)return finish(true,'koalicja',ps);
