@@ -2,7 +2,7 @@ const load=require('./load');
 const FILE=process.argv[2],N=+process.argv[3]||200,ONLY=process.argv[4];
 const h=(G,o,c)=>{const v=typeof o.h==='function'?o.h(G.S,c):o.h;return v||''};
 function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
- const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;const t=h(G,o,p.ctx);let m;
+ const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;if(o.ap&&S.ap<o.ap)return false;const t=h(G,o,p.ctx);let m;
   if((m=t.match(/apitał −(\d+)/i))&&S.cap<+m[1])return false;if((m=t.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return false;if((m=t.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return false;return true});
  let pick=ok[0];
  if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(G,E.opts[i],p.ctx)));if(c!=null)pick=c}
@@ -15,7 +15,7 @@ function setLeads(G){const S=G.S;const used=new Set();
  people(G).forEach(p=>{if(p.exp&&p.exp.type==='jedynka'&&S.d[p.exp.d].lead==null&&!used.has(p.id)){S.d[p.exp.d].lead=p.id;used.add(p.id)}});
  S.d.forEach((x,i)=>{if(x.lead!=null&&!used.has(x.lead)&&G.S.people.find(p=>p.id===x.lead&&!p.gone)){used.add(x.lead);return}x.lead=null;const c=people(G).filter(p=>!used.has(p.id)).sort((a,b)=>(b.c/8+b.pr*.5+(b.d===i?1:0))-(a.c/8+a.pr*.5+(a.d===i?1:0)))[0];if(c){x.lead=c.id;used.add(c.id)}})}
 function weakD(G){return G.S.d.map((x,i)=>[x.trust+(x.fat||0)*15,i]).sort((a,b)=>a[0]-b[0])[0][1]}
-function freshD(G){return G.S.d.map((x,i)=>[(x.fat||0)*10+x.trust*.3-(G.S.d.length&&[30,55,40,35,25,20][i])*.1,i]).sort((a,b)=>a[0]-b[0])[0][1]}
+function freshD(G){const D=G.S.f.dem;if(D&&!G.S.f.demOk)return D.d;return G.S.d.map((x,i)=>[(x.fat||0)*10+x.trust*.3-(G.S.d.length&&[30,55,40,35,25,20][i])*.1,i]).sort((a,b)=>a[0]-b[0])[0][1]}
 function ter(G,k){const S=G.S;if(!S.terOffer.includes(k)||S.terDone[k])return false;const ap=S.ap;S.selD=freshD(G);G.act('ter',{k});return S.ap<ap}
 function generic(G){const S=G.S;// basic upkeep: talk to lowest-loyalty person if <30
  const low=people(G).sort((a,b)=>a.loy-b.loy)[0];if(low&&low.loy<30&&S.ap>0)G.A.talk(low.id)}

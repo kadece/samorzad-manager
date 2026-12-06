@@ -267,7 +267,7 @@ function newGame(){
  S.polls=[];mkPoll('wyb');S.polls[0].t=0;S.hist.push(snapshot());S.yy=yearStart();S.ap=maxAP();
  log('Przejmujesz klub Wspólne Miasto po przegranych wyborach. 6 radnych na 31. Rządzi Ruch Prezydencki z Blokiem Obywatelskim (17 mandatów).','e');
  S.synSeen=Object.keys(SYNS).filter(synFree);log('Prezes Sparty daje do zrozumienia, że w dziale marketingu klubu jest wolny etat dla „waszego człowieka”. Zakładka Kadra.','e');
- genOffer();genEvents();
+ genOffer();newDem();genEvents();
 }
 const act_=()=>S.people.filter(p=>!p.gone);
 const radni=()=>act_().filter(p=>p.radny);
@@ -277,7 +277,7 @@ const avgLoy=()=>{const a=act_();return a.length?a.reduce((s,p)=>s+p.loy,0)/a.le
 const avgTrust=()=>S.d.reduce((s,x,i)=>s+x.trust*DIST[i].pop,0)/DIST.reduce((s,x)=>s+x.pop,0);
 const mediaAvg=()=>(S.media.kur+S.media.por+S.media.tv)/3;
 const roleHolder=r=>act_().find(p=>p.role===r);
-function maxAP(){const pz=roleHolder('prz');return Math.max(4,7+(pz&&pz.k>=12?1:0)+(S.gov?1:0)-(S.proj?projAP():0))}
+function maxAP(){const pz=roleHolder('prz');return Math.max(3,5+(pz&&pz.k>=12?1:0)+(S.gov?1:0)-(S.proj?projAP():0))}
 function log(t,k){S.log.unshift({t:S.turn,txt:t,k:k||''});S.log.length=Math.min(S.log.length,60)}
 
 /* efekty */
@@ -424,6 +424,86 @@ const NAME=i=>DIST[i].n;
 const weakest=()=>S.d.map((x,i)=>[x.trust,i]).sort((a,b)=>a[0]-b[0])[0][1];
 const PROT=['protest przeciw zamknięciu starego targowiska pod galerię handlową','protest przeciw wycince 80 drzew pod parking dewelopera','protest przeciw likwidacji Szkoły Podstawowej nr 7','protest przeciw składowisku odpadów przy torach','protest przeciw betonowaniu skweru przy kościele','protest przeciw likwidacji linii autobusowej nr 12'];
 const EV={
+ smog:{w:()=>S.turn%2===0?1.5:.5,cd:8,src:'Wierzbin24.pl',title:'Smog: Wierzbin w czołówce najbardziej zatrutych miast',
+  text:()=>'Czujnik przy szkole w Garbarni pokazuje normę pyłów przekroczoną o 600%. Rodzice pytają, kto coś z tym zrobi. Właściciele starych pieców pytają, kto za to zapłaci.',
+  opts:[{t:'Złóż uchwałę o dopłatach do wymiany pieców',h:'Kapitał −5, Garbarnia +4, Wólka +2',r:()=>{cap(-5);trust(3,4);trust(5,2);return'Uchwała trafia do komisji. Ludzie wiedzą, czyja to inicjatywa.'}},
+   {t:'Rozdawajcie maseczki pod szkołami',h:'1 PA, budżet −8 tys. zł, wizerunek +3',ap:1,r:()=>{bud(-8000);img(3);trust(3,1.5);return'Zdjęcia działaczy z maseczkami obiegają lokalne media.'}},
+   {t:'Nie ruszaj tematu, jest drażliwy',h:'Garbarnia −2',r:()=>{trust(3,-2);return'Na grupie rodziców ktoś pyta, czy radni oddychają innym powietrzem.'}}]},
+ drunk:{w:()=>S.turn>=2?.8+act_().filter(p=>p.ds<10).length*.3:0,cd:10,src:'Kurier Wierzbiński',title:'Radny po nocnej kontroli drogowej',
+  ctx:()=>{const c=radni().filter(p=>p.ds<14);return c.length?{p:pick(c).id}:null},
+  text:c=>{const p=pp(c.p);return'Policja zatrzymała '+p.name+' ('+p.job+') o drugiej w nocy na obwodnicy. Alkomat: 0,6 promila. Kurier ma zdjęcie radiowozu i '+gx(p,'radnego','radnej')+' w świetle latarki.'},
+  opts:[{t:'Wyrzuć z klubu',h:'Wizerunek +2, tracisz radnego (zostaje niezrzeszony)',r:c=>{const p=pp(c.p);img(2);lose(p,gx(p,'wyrzucony','wyrzucona')+' z klubu po jeździe po alkoholu',null);return'Komentatorzy chwalą konsekwencję. W klubie robi się cicho.'}},
+   {t:'Zawieś i wyślij na terapię',h:'Wizerunek −2, lojalność tej osoby −10',r:c=>{const p=pp(c.p);img(-2);loy(p,-10);return p.name+' znika na kwartał z życia publicznego.'}},
+   {t:'Broń: „każdy może popełnić błąd”',h:'60%: wizerunek −8; lojalność tej osoby +10',r:c=>{const p=pp(c.p);loy(p,10);if(R()<.6){img(-8);return'Komentarze pod artykułem idą w tysiące. Mało który jest wyrozumiały.'}img(-2);return'Temat przykrywa awaria wodociągu. Upiekło się.'}}]},
+ church:{u:1,w:()=>S.turn>=2?1.2:0,src:'Ogłoszenia parafialne',title:'Proboszcz zaprasza na festyn parafialny',
+  text:()=>'Proboszcz z Zagórza zbiera na nowy dach kościoła i zaprasza radnych na festyn. Prawica Lokalna już potwierdziła obecność, a aktywiści z waszego klubu kręcą nosem.',
+  opts:[{t:'Idźcie całym klubem i wrzućcie do puszki',h:'1 PA, budżet −5 tys. zł, Zagórze +4, Wólka +2, Stare Miasto −1, relacje z PL +5',ap:1,r:()=>{bud(-5000);trust(2,4);trust(5,2);trust(0,-1);rel('PL',5);return'Proboszcz dziękuje z ambony „radnym, którzy pamiętają o parafii”.'}},
+   {t:'Wyślij jedną osobę z grzeczności',h:'Zagórze +1',r:()=>{trust(2,1);return'Grzecznie i bez fajerwerków.'}},
+   {t:'Odmów: rozdział Kościoła od samorządu',h:'Stare Miasto +2, Zagórze −3, Wólka −2',r:()=>{trust(0,2);trust(2,-3);trust(5,-2);return'Na Starym Mieście kiwają głowami, w Zagórzu długo to zapamiętają.'}}]},
+ boars:{u:1,w:()=>S.turn>=2?1.2:0,src:'Grupa: Lipki – sąsiedzi',title:'Dziki w Lipkach',
+  text:()=>'Wataha dzików ryje trawniki i przewraca śmietniki. Ktoś nagrał lochę z warchlakami na placu zabaw. Połowa mieszkańców chce odstrzału, druga połowa zbiera podpisy w obronie zwierząt.',
+  opts:[{t:'Popieraj odstrzał',h:'Lipki +3; aktywiści w klubie niezadowoleni, myśliwi zadowoleni',r:()=>{trust(4,3);act_().forEach(p=>{if(/aktywist|student/.test(p.job))loy(p,-8);if(/myśliw/.test(p.job))loy(p,8)});return'Koło łowieckie dziękuje. Na profil klubu sypią się wulgaryzmy obrońców zwierząt.'}},
+   {t:'Ogrodzenia i odłowy zamiast strzelania',h:'Kapitał −5, Lipki +1, wizerunek +2',r:()=>{cap(-5);trust(4,1);img(2);return'Drożej, ale nikt nie musi oglądać strzelaniny pod blokiem.'}},
+   {t:'Nagraj rolkę z dzikiem w tle',h:'Ryzykowne: wizerunek w górę albo w dół',r:()=>{const g=rnd(-4,6);img(g);return g>0?'Rolka „Dzik jest dziki, ratusz też” bije rekordy wyświetleń.':'Internet uznaje, że robicie sobie żarty z problemu.'}}]},
+ troll:{w:()=>S.turn>=3?(S.image>0?1.5:.5):0,cd:6,src:'Anonimowe konta',title:'Farma trolli bierze was na celownik',
+  text:()=>'Kilkadziesiąt świeżych kont bez zdjęć komentuje każdy wasz wpis: „złodzieje”, „gdzie byliście w czasie powodzi”. Ślady prowadzą do agencji, która robiła kampanię prezydenta.',
+  opts:[{t:'Ujawnij powiązania z ratuszem',h:'Kapitał −5; 60%: wizerunek +4 i RP −, inaczej wizerunek −3',r:()=>{cap(-5);if(R()<.6){img(4);rp(-.8);return'Wierzbin24.pl publikuje analizę kont. Ratusz zaprzecza, ale nieprzekonująco.'}img(-3);return'Dowody są za słabe. Wychodzicie na paranoików.'}},
+   {t:'Zatrudnij firmę do moderacji',h:'Budżet −15 tys. zł, wizerunek +1',r:()=>{bud(-15000);img(1);return'Komentarze znikają szybciej, niż się pojawiają.'}},
+   {t:'Ignoruj',h:'Wizerunek −3',r:()=>{img(-3);return'Ziarno wątpliwości zostaje zasiane.'}}]},
+ hospital:{u:1,w:()=>S.turn>=3?1.5:0,src:'TV Wierzbin',title:'Zamykają oddział dziecięcy w szpitalu',
+  text:()=>'Starostwo zapowiada likwidację pediatrii w szpitalu powiatowym. Najbliższy oddział będzie 40 km dalej. Pod szpitalem stoją matki z dziećmi i kamery.',
+  opts:[{t:'Organizuj protest i zbiórkę podpisów',h:'2 PA, zaufanie +2 wszędzie, wizerunek +3',ap:2,r:()=>{trust('all',2);img(3);return'Pod szpitalem staje kilka tysięcy osób. Starosta odkłada decyzję o rok.'}},
+   {t:'Wyślij lekarza z klubu do mediów',h:'1 PA, wizerunek + (więcej, jeśli macie lekarza)',ap:1,r:()=>{const d=act_().find(p=>/lekarz/.test(p.job));img(d?5:2);return d?d.name+' tłumaczy w TV, co znaczy 40 km z gorączkującym dzieckiem. Mocne.':'Wystąpienie jest poprawne, ale brakuje mu wiarygodności.'}},
+   {t:'To sprawa powiatu, nie miasta',h:'Zaufanie −2 wszędzie',r:()=>{trust('all',-2);return'Formalnie racja. Matek z Osiedla Słonecznego nie interesują kompetencje samorządów.'}}]},
+ bobyw:{w:()=>S.turn>=2?1.3:0,cd:4,src:'Urząd Miasta',title:'Głosowanie w budżecie obywatelskim',ctx:()=>({d:weakest()}),
+  text:c=>'Rusza głosowanie w budżecie obywatelskim. Projekt „Zielone podwórko” z dzielnicy '+NAME(c.d)+' przegrywa z siłownią plenerową pod domem wiceprezydenta.',
+  opts:[{t:'Zmobilizuj działaczy do agitacji',h:'1 PA, zaufanie w dzielnicy +4',ap:1,r:c=>{trust(c.d,4);loyAll(1);return'Działacze chodzą od drzwi do drzwi. Podwórko wygrywa o 211 głosów.'}},
+   {t:'Ujawnij, kto stoi za siłownią',h:'Wizerunek +2, relacje z RP −6',r:()=>{img(2);rel('RP',-6);return'Siłownia zostaje, ale wiceprezydent musi się tłumaczyć.'}},
+   {t:'Nie mieszaj się',h:'Zaufanie w dzielnicy −1',r:c=>{trust(c.d,-1);return'Podwórko przegrywa. Ktoś pamięta, że obiecywaliście pomóc.'}}]},
+ grants:{w:()=>!S.gov?1.2:0,cd:8,src:'Wierzbin24.pl',title:'Dotacje dla „swoich” stowarzyszeń',
+  text:()=>'Z 2 mln zł na organizacje pozarządowe połowa trafiła do stowarzyszeń, w których zarządach siedzą żony radnych Ruchu Prezydenckiego. Ktoś przysyła wam tabelkę.',
+  opts:[{t:'Ujawnij na sesji',h:'Wizerunek +4, RP −, relacje z RP −10',r:()=>{img(4);rp(-.8);rel('RP',-10);return'Sesja trwa do północy. Sprawa trafia do regionalnej izby obrachunkowej.'}},
+   {t:'Przemilcz, ale poproś o grant dla waszej fundacji',h:'Budżet +30 tys. zł, Teczka +6',r:()=>{bud(30000);tz(6);return'Grant na „aktywizację seniorów” przychodzi po dwóch tygodniach. Nikt nie pyta.'}},
+   {t:'Zachowaj na kampanię',h:'Odblokuje mocny ruch w kampanii',r:()=>{S.f.reserve=(S.f.reserve||0)+1;return'Tabelka ląduje w sejfie obok innych.'}}]},
+ phone:{w:()=>S.turn>=2?1:0,cd:8,src:'Transmisja sesji rady',title:'Radny gra w telefonie podczas sesji',
+  ctx:()=>{const c=radni();return c.length?{p:pick(c).id}:null},
+  text:c=>{const p=pp(c.p);return'Kamera transmisji z sesji przez dwie minuty pokazuje '+p.name+', '+gx(p,'który gra','która gra')+' w '+pick(['kulki','pasjansa','farmę'])+' w trakcie debaty o podwyżce cen biletów. Fragment ma już 30 tys. wyświetleń.'},
+  opts:[{t:'Przeproś publicznie w imieniu klubu',h:'Wizerunek −1, lojalność tej osoby −5',r:c=>{img(-1);loy(pp(c.p),-5);return'Przeprosiny przyjęte. Mem zostaje.'}},
+   {t:'Obróć w żart: rolka z autoironią',h:'Ryzykowne, liczy się charyzma tej osoby',r:c=>{const p=pp(c.p),g=rnd(-4,4)+p.c/5-2;img(g);return g>0?'Autoironia działa. Ludzie śmieją się razem z wami.':'Żart nie wychodzi. Wygląda, jakbyście kpili z wyborców.'}},
+   {t:'Przemilcz',h:'Wizerunek −3',r:()=>{img(-3);return'Mem żyje własnym życiem przez dwa tygodnie.'}}]},
+ strike:{u:1,w:()=>S.turn>=3?1.3:0,src:'TV Wierzbin',title:'Strajk kierowców MPK',
+  text:()=>'Kierowcy autobusów stają w zajezdni: pensje nie rosły od trzech lat. Wólka i Osiedle Słoneczne są odcięte od centrum. '+(S.gov?'Wasz człowiek siedzi w radzie nadzorczej spółki.':'Ratusz mówi o „szantażu związkowców”.'),
+  opts:[{t:'Stań po stronie kierowców',h:'Wólka +3, Osiedle Słoneczne +2, elity −',r:()=>{trust(5,3);trust(1,2);eli('dev',-4);eli('gar',-3);return'Związkowcy dziękują. Biznes pyta, czy macie pojęcie o ekonomii.'}},
+   {t:'Mediuj: zaproś obie strony do stołu',h:'2 PA, kapitał +4, wizerunek +3',ap:2,r:()=>{cap(4);img(3);trust(5,1);return'Po nocnych rozmowach jest porozumienie. Wasz radny stoi na zdjęciu z podpisania.'}},
+   {t:'Krytykuj strajk',h:'Elity +, Wólka −4',r:()=>{eli('dev',4);eli('gar',4);trust(5,-4);return'Ludzie, którzy szli 6 km pieszo do pracy, zapamiętają to.'}}]},
+ biogas:{u:1,w:()=>S.turn>=3?1.2:0,src:'Kurier Wierzbiński',title:'Biogazownia pod Wólką',
+  text:()=>'Inwestor chce postawić biogazownię 800 metrów od domów w Wólce. Obiecuje 40 miejsc pracy i tańsze ciepło. Mieszkańcy boją się smrodu i ciężarówek z gnojowicą.',
+  opts:[{t:'Popieraj: praca i tania energia',h:'Garbarnia +2, Wólka −4, elity +',r:()=>{trust(3,2);trust(5,-4);eli('gar',4);return'Wólka zawiesza na płotach banery „Nie dla smrodu”.'}},
+   {t:'Popieraj protest mieszkańców',h:'Wólka +5, elity −',r:()=>{trust(5,5);eli('gar',-4);eli('dev',-2);return'Prezes OSP Wólka mówi do kamer, że „wreszcie ktoś słucha wsi”.'}},
+   {t:'Żądaj konsultacji i niezależnej ekspertyzy',h:'1 PA, Wólka +2, wizerunek +2',ap:1,r:()=>{trust(5,2);img(2);return'Ekspertyza potrwa rok. Obie strony są trochę zadowolone.'}}]},
+ osp:{u:1,w:()=>S.turn>=2?1:0,src:'Zaproszenie',title:'Stulecie OSP Wólka',
+  text:()=>'Ochotnicza Straż Pożarna w Wólce obchodzi stulecie. Będzie msza, defilada wozów, grochówka i zabawa do rana. Zaproszenie przyszło do całego klubu.',
+  opts:[{t:'Idźcie wszyscy i zostańcie do rana',h:'2 PA, Wólka +5, lojalność +2',ap:2,r:()=>{trust(5,5);loyAll(2);return'Druhowie zapamiętują, kto tańczył do białego rana, a kto wyszedł po mszy.'}},
+   {t:'Wpadnij na mszę i grochówkę',h:'1 PA, Wólka +2',ap:1,r:()=>{trust(5,2);return'Uścisk dłoni z prezesem i zdjęcie przy wozie.'}},
+   {t:'Wyślij list gratulacyjny',h:'Wólka −1',r:()=>{trust(5,-1);return'List odczytano. Szybko i bez emocji.'}}]},
+ parking:{u:1,w:()=>S.turn>=2?1.2:0,src:'Sesja rady miasta',title:'Strefa płatnego parkowania na Starym Mieście',
+  text:()=>'Ratusz chce płatnego parkowania w całym śródmieściu. Kupcy z rynku protestują, mieszkańcy kamienic są za: dziś nie mają gdzie stawać przez dojeżdżających z Lipek.',
+  opts:[{t:'Za strefą, ale z abonamentem dla mieszkańców',h:'Stare Miasto +4, Lipki −3',r:()=>{trust(0,4);trust(4,-3);return'Kompromis przechodzi. Kierowcy z Lipek klną na parkometry.'}},
+   {t:'Przeciw: zabijecie handel na rynku',h:'Lipki +2, elity +, Stare Miasto −2',r:()=>{trust(4,2);trust(0,-2);eli('dev',3);return'Kupcy wywieszają w witrynach wasze ulotki.'}},
+   {t:'Wstrzymaj się od głosu',h:'Wizerunek −2',r:()=>{img(-2);return'„Ani za, ani przeciw, a nawet się wstrzymali” – pisze Kurier.'}}]},
+ shelter:{u:1,w:()=>S.turn>=2?1:0,src:'Grupa: Wierzbin – co się dzieje',title:'Przepełnione schronisko dla zwierząt',
+  text:()=>'Schronisko na Osiedlu Słonecznym ma 140 psów w kojcach na 80. Wolontariusze piszą, że bez pomocy część zwierząt nie przeżyje zimy.',
+  opts:[{t:'Zorganizuj zbiórkę i wolontariat',h:'1 PA, budżet −5 tys. zł, Osiedle Słoneczne +3, lojalność +2',ap:1,r:()=>{bud(-5000);trust(1,3);loyAll(2);return'Zdjęcia działaczy z psami mają najwięcej polubień w historii profilu klubu.'}},
+   {t:'Złóż poprawkę budżetową dla schroniska',h:'Kapitał −5, Osiedle Słoneczne +2, wizerunek +1',r:()=>{cap(-5);trust(1,2);img(1);return'Poprawka przechodzi jednogłośnie. Nikt nie chce głosować przeciw psom.'}},
+   {t:'Nie teraz',h:'Wizerunek −1',r:()=>{img(-1);return'Wolontariusze piszą, że „radni lubią psy tylko na plakatach”.'}}]},
+ advert:{w:()=>S.turn>=2?1:0,cd:6,src:'Kurier Wierzbiński',title:'Kurier proponuje „współpracę promocyjną”',
+  text:()=>'Szef działu reklamy Kuriera proponuje cykl artykułów „Radni, którzy działają”. Wyglądają jak teksty redakcyjne, ale są płatne. Cena: 25 tys. zł.',
+  opts:[{t:'Kup cykl artykułów',h:'Budżet −25 tys. zł, wizerunek +4, 20%: wpadka',r:()=>{bud(-25000);if(R()<.2){img(-5);med('por',-5);return'Wierzbin24.pl ujawnia, że to nieoznaczona reklama. Wstyd.'}img(4);med('kur',5);return'Seniorzy czytają o was co tydzień. Działa.'}},
+   {t:'Odmów',h:'Kurier −3',r:()=>{med('kur',-3);return'Szef reklamy zapamiętuje, że jesteście „trudni we współpracy”.'}}]},
+ audit:{w:()=>S.teczka>30||S.budget>200000?1.5:0,cd:8,src:'Urząd Skarbowy',title:'Kontrola w stowarzyszeniu klubu',
+  text:()=>'Ktoś złożył donos, że konto waszego stowarzyszenia zasilają nieujawnieni darczyńcy. Kontrolerzy chcą zobaczyć wyciągi z dwóch ostatnich lat.',
+  opts:[{t:'Pełna współpraca',h:'1 PA; przy grubej Teczce ryzyko kary',ap:1,r:()=>{if(S.teczka>40&&R()<.5){bud(-Math.min(S.budget,40000));img(-4);tz(-10);return'Kontrola znajduje nieprawidłowości. Kara i nagłówki, ale sprawa zamknięta.'}img(1);return'Kontrola niczego nie znajduje. Możecie się tym chwalić.'}},
+   {t:'Graj na zwłokę przez prawnika',h:'Budżet −15 tys. zł, Teczka +4',r:()=>{bud(-15000);tz(4);return'Sprawa się ciągnie. Na razie cicho.'}}]},
  investor:{u:1,w:()=>S.turn>=2?2:0,src:'Kurier Wierzbiński',title:'Inwestor szuka terenu w Garbarni',
   text:()=>'Firma produkująca elektronikę chce zbudować zakład na 600 miejsc pracy. Waha się między Wierzbinem a sąsiednim powiatem, a urząd zwleka z decyzją o terenie.',
   opts:[{t:'Lobbuj za ulgami dla inwestora',h:'Elity +, Garbarnia +, kapitał −5',r:()=>{eli('dev',6);eli('gar',8);trust(3,5);cap(-5);return'Inwestor chwali waszą otwartość. W Garbarni mówi się o pracy.'}},
@@ -465,7 +545,7 @@ const EV={
   ctx:()=>{const c=act_().filter(p=>p.loy<30).sort((a,b)=>a.loy-b.loy);return c.length?{p:c[0].id}:null},
   text:c=>'Kurier cytuje wewnętrzne maile klubu: kłótnie o miejsca na listach i drwiny z mieszkańców Wólki. Wszystkie tropy prowadzą do: '+pp(c.p).name+'.',
   opts:[{t:'Wyrzuć z klubu',h:'Wizerunek −2, lojalność reszty +3, tracisz tę osobę (i mandat, jeśli radny)',r:c=>{const p=pp(c.p);img(-2);lose(p,gx(p,'wyrzucony','wyrzucona')+' z klubu za przeciek',p.radny?'RP':null);loyAll(3);return'Twarda ręka. Klub zwiera szeregi.'}},
-   {t:'Rozmowa w cztery oczy',h:'Kapitał −5, wizerunek −3, lojalność tej osoby +15',r:c=>{const p=pp(c.p);cap(-5);img(-3);loy(p,15);return'Może się uda go odzyskać.'}},
+   {t:'Rozmowa w cztery oczy',h:'1 PA, kapitał −5, wizerunek −3, lojalność tej osoby +15',ap:1,r:c=>{const p=pp(c.p);cap(-5);img(-3);loy(p,15);return'Może się uda go odzyskać.'}},
    {t:'Zbagatelizuj',h:'Wizerunek −5, Wólka −3',r:()=>{img(-5);trust(5,-3);return'Wólka zapamięta te maile.'}}]},
  defect:{w:()=>radni().some(p=>p.loy<35)?3:0,cd:4,src:'Poufna wiadomość',title:'Ruch Prezydencki kusi twojego radnego',
   ctx:()=>{const c=radni().filter(p=>p.loy<35).sort((a,b)=>a.loy-b.loy);return c.length?{p:c[0].id}:null},
@@ -480,7 +560,7 @@ const EV={
    {t:'Zachowaj na kampanię',h:'Odblokuje mocny ruch w kampanii',r:()=>{S.f.reserve=(S.f.reserve||0)+1;return'Teczka z dokumentami trafia do sejfu.'}}]},
  flood:{w:()=>S.turn%2===1?1.5:.4,cd:8,src:'TV Wierzbin',title:'Nawałnica zalała Wólkę i Zagórze',
   text:()=>'Zalane piwnice, zerwany most na Liwcu, brak prądu przez dwa dni. '+(S.gov?'Mieszkańcy pytają, co zrobi miasto.':'Ratusz reaguje powoli.'),
-  opts:[{t:S=>S.gov?'Uruchom miejski fundusz klęskowy':'Zorganizuj wolontariuszy i zbiórkę',h:S=>S.gov?'Fundusz −10 mln, Wólka +8, Zagórze +5':'Budżet −20 tys. zł, Wólka +6, Zagórze +4',r:()=>{if(S.gov){S.cityFund-=10;trust(5,8);trust(2,5)}else{bud(-20000);trust(5,6);trust(2,4)}return'Prezes OSP dziękuje publicznie.'}},
+  opts:[{t:S=>S.gov?'Uruchom miejski fundusz klęskowy':'Zorganizuj wolontariuszy i zbiórkę',h:S=>S.gov?'1 PA, fundusz −10 mln, Wólka +8, Zagórze +5':'1 PA, budżet −20 tys. zł, Wólka +6, Zagórze +4',ap:1,r:()=>{if(S.gov){S.cityFund-=10;trust(5,8);trust(2,5)}else{bud(-20000);trust(5,6);trust(2,4)}return'Prezes OSP dziękuje publicznie.'}},
    {t:S=>S.gov?'Czekaj na pieniądze z rządu':'Atakuj ratusz za brak retencji',h:S=>S.gov?'Wólka −5, Zagórze −3':'Wizerunek +3, RP −0,8',r:()=>{if(S.gov){trust(5,-5);trust(2,-3);return'Mieszkańcy czują się porzuceni.'}img(3);rp(-.8);return'Pytanie „gdzie był prezydent?” wraca w komentarzach.'}}]},
  celeb:{u:1,w:()=>S.turn>=3&&S.image>3?2:0,src:'Wiadomość prywatna',title:'Youtuber chce startować z waszej listy',
   text:()=>'Krzysztof „Kristof” Zięba, 31 lat, 120 tys. subskrybentów, chce dołączyć do Wspólnego Miasta. Charyzmatyczny, ale nieprzewidywalny.',
@@ -492,7 +572,7 @@ const EV={
    {t:S=>S.gov?'Tnij wydatki bieżące':'Zaproponuj program osłonowy',h:S=>S.gov?'Fundusz −5 mln, zaufanie −1':'Kapitał −5, Osiedle Słoneczne +4, Garbarnia +3',r:()=>{if(S.gov){S.cityFund-=5;trust('all',-1);return'Bolesne, ale do przeżycia.'}cap(-5);trust(1,4);trust(3,3);return'Konkret zamiast krytyki.'}}]},
  protest:{w:()=>(S.f.prot||[]).length<6?1.5:0,cd:3,ctx:()=>{const done=S.f.prot||[];const c=S.d.map((x,i)=>[x.trust,i]).filter(z=>!done.includes(z[1])).sort((a,b)=>a[0]-b[0]);if(!c.length)return null;const d=c[0][1];S.f.prot=done.concat(d);return{d}},src:'Wierzbin24.pl',title:'Protest mieszkańców',
   text:c=>'Mieszkańcy dzielnicy '+NAME(c.d)+' wychodzą na ulicę: '+PROT[c.d]+'. Potrzeba dzielnicy: '+DIST[c.d].need+'.',
-  opts:[{t:S=>S.gov?'Wstrzymaj decyzję ratusza':'Dołącz do protestu',h:c=>'Zaufanie w dzielnicy +6'+(c.d<2?', deweloper −8':''),r:c=>{trust(c.d,6);if(c.d<2)eli('dev',-8);if(!S.gov)rel('RP',-5);return'Zdjęcia z protestu obiegają miasto.'}},
+  opts:[{t:S=>S.gov?'Wstrzymaj decyzję ratusza':'Dołącz do protestu',h:c=>'1 PA, zaufanie w dzielnicy +6'+(c.d<2?', deweloper −8':''),ap:1,r:c=>{trust(c.d,6);if(c.d<2)eli('dev',-8);if(!S.gov)rel('RP',-5);return'Zdjęcia z protestu obiegają miasto.'}},
    {t:'Zachowaj dystans',h:'Zaufanie w dzielnicy −3',r:c=>{trust(c.d,-3);return'Mieszkańcy zapamiętują, kogo nie było.'}}]},
  sparta:{u:1,w:()=>S.turn>=2?1.5:0,src:'TV Wierzbin',title:'Sparta Wierzbin awansowała!',
   text:()=>'Klub awansował do III ligi. Prezes Robert Kłos żąda nowej trybuny za 12 mln zł i pyta, kto go poprze.',
@@ -524,7 +604,7 @@ const EV={
   ctx:()=>({d:weakest()}),
   text:c=>S.gov?'Wasza koalicja uchwala budżet na kolejny rok.':'Ratusz przedstawia budżet. Możecie zagłosować przeciw albo wynegocjować poprawki dla dzielnicy '+NAME(c.d)+'.',
   opts:[{t:S=>S.gov?'Budżet inwestycyjny':'Głosuj przeciw z hukiem',h:S=>S.gov?'Fundusz +25 mln, zaufanie −1 wszędzie':'Wizerunek +3, relacje z RP −8',r:()=>{if(S.gov){S.cityFund+=25;trust('all',-1);return'Miasto zadłuża się pod inwestycje.'}img(3);rel('RP',-8);return'Budżet przechodzi głosami koalicji, ale wy jesteście w wiadomościach.'}},
-   {t:S=>S.gov?'Budżet oszczędnościowy':'Wynegocjuj poprawki',h:(c)=>S.gov?'Fundusz +10 mln, zaufanie +1':'Kapitał −5, zaufanie w dzielnicy +5, relacje z RP +5',r:c=>{if(S.gov){S.cityFund+=10;trust('all',1);return'Ostrożność zostaje doceniona.'}cap(-5);trust(c.d,5);rel('RP',5);return'Nowy chodnik w dzielnicy '+NAME(c.d)+' to wasza zasługa.'}}]},
+   {t:S=>S.gov?'Budżet oszczędnościowy':'Wynegocjuj poprawki',h:(c)=>S.gov?'1 PA, fundusz +10 mln, zaufanie +1':'1 PA, kapitał −5, zaufanie w dzielnicy +5, relacje z RP +5',ap:1,r:c=>{if(S.gov){S.cityFund+=10;trust('all',1);return'Ostrożność zostaje doceniona.'}cap(-5);trust(c.d,5);rel('RP',5);return'Nowy chodnik w dzielnicy '+NAME(c.d)+' to wasza zasługa.'}}]},
  tape:{w:()=>avgLoy()<45&&S.teczka>25?3:0,cd:8,src:'Wierzbin24.pl',title:'Nagranie z zamkniętego zebrania',
   text:()=>'Portal publikuje nagranie, na którym mówisz: „mieszkańcy i tak nie czytają uchwał”. Ktoś z twojego otoczenia nagrywał.',
   opts:[{t:'Przeproś',h:'Wizerunek −6',r:()=>{img(-6);return'Przeprosiny przyjęte chłodno.'}},
@@ -538,7 +618,7 @@ const EV={
   text:()=>{const z=roleHolder('prz');return'Grupa działaczy, którym nie dotrzymano obietnic, zbiera podpisy pod wnioskiem o odwołanie '+(z?z.name+' z funkcji przewodniczącego klubu':'kierownictwa klubu')+'. Głosowanie na najbliższym zebraniu.'},
   opts:[{t:'Oddaj fotel: wybierzcie nowego przewodniczącego',h:'Przewodniczący traci funkcję do końca kadencji, jego lojalność spada do 15. Ambitni +15',r:()=>{act_().filter(p=>p.a>=13).forEach(p=>loy(p,15));S.f.unmet=0;return coup()}},
    {t:'Twarda ręka',h:'Lojalność ambitnych −15. 50%: bunt i tak przegłosuje zmianę',r:()=>{const a=act_().filter(p=>p.a>=13);a.forEach(p=>loy(p,-15));S.f.unmet=0;if(R()<.5)return'Bunt wygrywa głosowanie. '+coup();if(a.length&&R()<.4){const p=pick(a);lose(p,gx(p,'odszedł','odeszła')+' w proteście i zakłada własny komitet',p.radny?'PL':null)}return'Bunt stłumiony. Kto nie z nami…'}},
-   {t:'Rozmowy przy jednym stole',h:'Kapitał −5, lojalność wszystkich +4, przewodniczący zostaje',r:()=>{cap(-5);loyAll(4);S.f.unmet=1;return'Rozmowy trwają do świtu.'}}]},
+   {t:'Rozmowy przy jednym stole',h:'1 PA, kapitał −5, lojalność wszystkich +4, przewodniczący zostaje',ap:1,r:()=>{cap(-5);loyAll(4);S.f.unmet=1;return'Rozmowy trwają do świtu.'}}]},
  budget2:{forced:1,src:'Sesja rady miasta',title:'Ostatni budżet przed wyborami',ctx:()=>({d:weakest()}),
   text:c=>S.gov?'Rok wyborczy. Koalicjanci chcą „budżetu dla ludzi”, skarbnik miasta ostrzega przed długiem.':'Ruch Prezydencki szykuje budżet pełen przecięć wstęg na rok wyborczy. Możecie go przebić, poprzeć za cenę albo zagłosować przeciw. Najsłabiej stoicie w dzielnicy '+NAME(c.d)+'.',
   opts:[{t:S=>S.gov?'Budżet wyborczy: inwestycje wszędzie':'Zgłoś poprawkę: darmowa komunikacja dla seniorów',h:S=>S.gov?'Fundusz miasta +30 mln, Teczka +4':'Kapitał −8, Stare Miasto i Wólka +4, relacje z RP −5',r:()=>{if(S.gov){S.cityFund+=30;tz(4);return'Dług rośnie, ale dźwigi staną przed wyborami.'}cap(-8);trust(0,4);trust(5,4);rel('RP',-5);return'Poprawka przechodzi głosami opozycji i dwóch radnych BO. Seniorzy wiedzą, czyj to pomysł.'}},
@@ -546,7 +626,7 @@ const EV={
    {t:S=>S.gov?'Pokaż budżet obywatelski':'Głosuj przeciw',h:S=>S.gov?'Kapitał −5, zaufanie +1 wszędzie':'Wizerunek +2',r:()=>{if(S.gov){cap(-5);trust('all',1);return'Mieszkańcy głosują na ławki i drzewa.'}img(2);return'Głosujecie przeciw. Nikt się nie dziwi.'}}]},
  water:{u:1,w:()=>S.turn>=3?1.5:0,src:'TV Wierzbin',title:'Awaria wodociągu na Osiedlu Słonecznym',
   text:()=>'Pękła magistrala z lat 70. Dwanaście bloków od trzech dni nie ma wody. '+(S.gov?'Wodociągi to spółka miasta, a miasto to teraz także wy.':'Prezes Wodociągów mówi o „zdarzeniu losowym”. Mieszkańcy noszą wodę w baniakach.'),
-  opts:[{t:S=>S.gov?'Wyślij beczkowozy i przeproś':'Rozwoźcie wodę z wolontariuszami',h:S=>S.gov?'Fundusz miasta −5 mln, Osiedle Słoneczne +5':'Budżet −10 tys. zł, Osiedle Słoneczne +5, lojalność +2',r:()=>{if(S.gov){S.cityFund-=5;trust(1,5);return'Beczkowozy stoją pod blokami po kilku godzinach. Ludzie widzą, że ktoś się przejął.'}bud(-10000);trust(1,5);loyAll(2);return'Zdjęcia waszych działaczy z baniakami obiegają osiedlowe grupy.'}},
+  opts:[{t:S=>S.gov?'Wyślij beczkowozy i przeproś':'Rozwoźcie wodę z wolontariuszami',h:S=>S.gov?'1 PA, fundusz miasta −5 mln, Osiedle Słoneczne +5':'1 PA, budżet −10 tys. zł, Osiedle Słoneczne +5, lojalność +2',ap:1,r:()=>{if(S.gov){S.cityFund-=5;trust(1,5);return'Beczkowozy stoją pod blokami po kilku godzinach. Ludzie widzą, że ktoś się przejął.'}bud(-10000);trust(1,5);loyAll(2);return'Zdjęcia waszych działaczy z baniakami obiegają osiedlowe grupy.'}},
    {t:S=>S.gov?'Obwiń poprzednią ekipę za zaniedbania':'Żądaj dymisji prezesa Wodociągów',h:S=>S.gov?'Wizerunek −1, Osiedle Słoneczne +1':'Wizerunek +3, RP na Osiedlu Słonecznym −, relacje z RP −6',r:()=>{if(S.gov){img(-1);trust(1,1);return'Mieszkańców mało obchodzi, kto zakopał rury w 1974 roku.'}img(3);rp(-1.5,1);rel('RP',-6);return'Prezes się trzyma, ale prezydent musi tłumaczyć się w TV.'}},
    {t:'Nie komentuj',h:'Osiedle Słoneczne −2',r:()=>{trust(1,-2);return'Na grupie osiedlowej ktoś pyta: „a gdzie są nasi radni?”.'}}]},
  boDef:{u:1,w:()=>!S.gov&&S.turn>=3&&S.turn<=8&&S.council.BO>=2?1.5:0,src:'Poufna wiadomość',title:'Radny Bloku Obywatelskiego puka do waszych drzwi',
@@ -568,12 +648,14 @@ const EV={
 function coup(){const z=roleHolder('prz');const c=act_().filter(p=>p!==z).sort((a,b)=>(b.a+b.k)-(a.a+a.k))[0];let t='';
  if(z){z.role=null;z.loy=Math.min(z.loy,15);S.f.przBan=z.id;t=z.name+' traci fotel przewodniczącego klubu i do końca kadencji go nie odzyska. Lojalność spada do 15. Jeśli nie odbudujecie jej przynajmniej do 50, przed wyborami może odejść na listy konkurencji (mniejsze ryzyko, jeśli dostanie „jedynkę”). ';log(z.name+' odwołany z funkcji przewodniczącego klubu.','b')}
  if(c){if(c.role)c.role=null;c.role='prz';loy(c,15);t+='Nowym przewodniczącym zostaje '+c.name+'.'}return t}
+const DEMT=[['lokatorzy kamienicy przy Rynku 7 boją się, że strop się zawali','kupcy z rynku skarżą się na pustostany'],['brakuje miejsc parkingowych, sąsiedzi kłócą się o każde','rada osiedla chce rozmawiać o zieleni między blokami'],['rodzice skarżą się na dziurawą drogę do szkoły','szkoła pęka w szwach, dzieci uczą się na zmiany'],['zwolnieni z zakładów pytają, co dalej','pustoszeje stara hala targowa'],['mieszkańcy boją się zabudowy łąk','emeryci skarżą się na podatek od nieruchomości'],['szambiarki jeżdżą częściej niż autobus','autobus nr 12 kursuje trzy razy dziennie']];
+function newDem(){const d=ri(0,5);S.f.dem={d,t:S.turn,txt:pick(DEMT[d])};S.f.demOk=0;S.banner=S.banner||[];S.banner.push({k:'dem',txt:'<b>Czekają na was w dzielnicy '+NAME(d)+':</b> '+S.f.dem.txt+'. Jeśli w tym półroczu nikt z klubu tam nie przyjdzie (spotkanie albo akcja w terenie), ludzie to zapamiętają.',v:'teren'})}
 const UNIQ=['sex','rpsc','flood','infl','eu','journo','favor','bo','pl','tape','donor','faction','rpback'];
 function genEvents(){
  const due=S.queue.filter(q=>q.t<=S.turn);S.queue=S.queue.filter(q=>q.t>S.turn);
  due.forEach(q=>addEv(q.id));
  if(S.turn===4)addEv('budget');if(S.turn===8)addEv('budget2');
- const n=(S.turn>=9?2:1)+(R()<.5?1:0);
+ const n=(S.turn>=9?3:2)+(R()<.35?1:0);
  for(let k=0;k<n;k++){
   const c=Object.entries(EV).filter(([id,e])=>!e.forced&&!((e.u||UNIQ.includes(id))&&S.used[id])&&!(S.cool[id]>S.turn)&&!S.pending.some(p=>p.id===id)).map(([id,e])=>[id,e.w()]).filter(x=>x[1]>0);
   const tot=c.reduce((s,x)=>s+x[1],0);if(!tot)break;let r=R()*tot;
@@ -582,7 +664,7 @@ function genEvents(){
 }
 function addEv(id){const e=EV[id];let ctx={};if(e.ctx){ctx=e.ctx();if(!ctx)return}S.used[id]=1;S.cool[id]=S.turn+(e.cd||8);S.pending.push({id,ctx})}
 const val=(x,c)=>typeof x==='function'?x(S,c):x;
-function optNeed(o,c){if(o.ok&&!o.ok())return'niedostępne';const h=val(o.h,c)||'';let m;
+function optNeed(o,c){if(o.ok&&!o.ok())return'niedostępne';if(o.ap&&S.ap<o.ap)return'brak punktów akcji';const h=val(o.h,c)||'';let m;
  if((m=h.match(/apitał −(\d+)/i))&&S.cap<+m[1])return'brak kapitału';
  if((m=h.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return'brak pieniędzy';
  if((m=h.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return'brak pieniędzy w funduszu';
@@ -594,7 +676,7 @@ const lc1=t=>t[0].toLowerCase()+t.slice(1);
 const synFree=k=>{const D=SYNS[k];return S.syn[k]==null&&S.elite[D.e]>=10&&(!D.ok||D.ok())};
 const TER_CD={clean:0,townhall:0,live:0,petition:1,happ:2,picket:2,picnic:2,minister:3};
 function genOffer(){const av=TEREN.map(t=>t[0]).filter(k=>!(S.terCd[k]>S.turn));for(let i=av.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[av[i],av[j]]=[av[j],av[i]]}S.terOffer=av.slice(0,5);S.terDone={}}
-function fatM(d){const x=S.d[d],f=x.fat||0,m=1/(1+f*.7);x.fat=f+1;if(f>=.9)log('Mieszkańcy dzielnicy '+NAME(d)+' widzieli was tu niedawno. Efekt był niewielki: spróbujcie w innej dzielnicy.','b');return m}
+function fatM(d){if(S.f.dem&&S.f.dem.d===d)S.f.demOk=1;const x=S.d[d],f=x.fat||0,m=1/(1+f*.7);x.fat=f+1;if(f>=.9)log('Mieszkańcy dzielnicy '+NAME(d)+' widzieli was tu niedawno. Efekt był niewielki: spróbujcie w innej dzielnicy.','b');return m}
 function fatNote(d){const f=S.d[d].fat||0,n=NAME(d);return f>=1.9?'<p class="note">W dzielnicy '+n+' byliście już kilka razy w tym półroczu. Kolejna akcja prawie nic nie da: mieszkańcy mają was na razie dość. Lepiej jechać gdzie indziej.</p>':f>=.9?'<p class="note">W tym półroczu już tu byliście. Kolejna akcja w dzielnicy '+n+' da wyraźnie mniej.</p>':f>=.5?'<p class="note soft">Byliście tu niedawno i ludzie jeszcze pamiętają. Efekt będzie trochę mniejszy.</p>':''}
 function notices(){if(S.phase!=='play')return;S.synSeen=S.synSeen||[];S.banner=S.banner||[];
  if(S.used.garmet&&S.syn.gar!=null){const p=pp(S.syn.gar);if(p){p.syn=null;loy(p,-10);log('Garmet upadł: '+p.name+' traci posadę specjalisty BHP. Lojalność −10.','b')}delete S.syn.gar}
@@ -668,12 +750,13 @@ function endTurn(){
  S.image*=.85;S.teczka=Math.max(0,S.teczka-2.5);{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
  S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(8,x.rp+(START.RP[i]-3-x.rp)*.12+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
   x.low=x.trust<18?x.low+1:0;if(x.low>=2&&!x.rm){x.rm=13;log('W dzielnicy '+NAME(i)+' powstaje komitet Ruch Mieszkańców. Odbierze głosy wszystkim.','b')}});
+ if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk){trust(d,1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}S.f.dem=null}
  S.f.rpN=0;S.delayed.filter(z=>z.t<=S.turn).forEach(z=>{if(z.rp)rp(z.rp);log(z.msg,'g')});S.delayed=S.delayed.filter(z=>z.t>S.turn);
  // porażki
  if(seatsWM()<3)return finish(false,'rozpad');
  if(avgLoy()<15){S.f.lowLoy++;if(S.f.lowLoy>=2)return finish(false,'pucz')}else S.f.lowLoy=0;
  if(S.turn>=10){startCampaign();return}
- S.turn++;S.ap=maxAP();S.banner=[];genOffer();S.hist.push(snapshot());genPolls();
+ S.turn++;S.ap=maxAP();S.banner=[];genOffer();newDem();S.hist.push(snapshot());genPolls();
  if(S.turn===3||S.turn===7){S.phase='year';S.yr={step:'sum',sum:yearSummary(),sel:Object.fromEntries(S.proj.map(p=>[p.id,p.pid]))}}
  if(S.turn===9)log('Rusza prekampania. Odblokowana zakładka Kampania: ustaw liderów list i walcz o dzielnice.','e');
  genEvents();save();render();
@@ -823,7 +906,7 @@ function portrait(p,sz){const cls='pt pt-'+sz;if(p.img)return'<span class="'+cls
  if(p.k>=15)g+='<g fill="none" stroke="#2e3a40" stroke-width="2.4"><circle cx="51" cy="67" r="7"/><circle cx="69" cy="67" r="7"/><path d="M58 67h4"/></g>';
  return'<span class="'+cls+'" role="img" aria-label="Portret: '+esc(p.name)+'"><svg viewBox="'+(sz==='m'?'0 0 120 160':'22 30 76 76')+'" aria-hidden="true">'+g+'</svg></span>'}
 /* Ilustracja wydarzenia: miejsce na grafikę 16:9 (EV[id].img). Bez niej rysujemy zastępczą scenkę. */
-const ART={flood:'water',water:'water',donor:'money',favor:'money',infl:'money',journo:'press',leak:'press',tape:'press',sex:'press',rpsc:'press',celeb:'press',garmet:'factory',investor:'factory',garb1:'factory',garb2:'factory',garb3:'factory',budget:'council',budget2:'council',bo:'council',pl:'council',boDef:'council',faction:'council',rpback:'council',defect:'council',govF:'flag',govH:'flag',eu:'flag',sparta:'ball',school:'school',protest:'protest'};
+const ART={smog:'factory',biogas:'factory',drunk:'press',troll:'press',phone:'council',parking:'council',bobyw:'council',hospital:'protest',strike:'protest',grants:'money',audit:'money',advert:'press',flood:'water',water:'water',donor:'money',favor:'money',infl:'money',journo:'press',leak:'press',tape:'press',sex:'press',rpsc:'press',celeb:'press',garmet:'factory',investor:'factory',garb1:'factory',garb2:'factory',garb3:'factory',budget:'council',budget2:'council',bo:'council',pl:'council',boDef:'council',faction:'council',rpback:'council',defect:'council',govF:'flag',govH:'flag',eu:'flag',sparta:'ball',school:'school',protest:'protest'};
 function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="">';const m=ART[id]||'blocks',h=hsh(id),pal=['#f6b8a0','#bfe6d4','#f7d774'],W=(x,y,w,n,r)=>{let o='';for(let j=0;j<r;j++)for(let i=0;i<n;i++)o+='<rect x="'+(x+i*(w/n)+4)+'" y="'+(y+j*22)+'" width="'+(w/n-8)+'" height="11" rx="2"/>';return o};
  let g='<rect width="320" height="180" fill="'+(m==='press'||m==='council'?'#efe6d8':'#cfe9f3')+'"/>';
  g+='<rect x="18" y="64" width="88" height="116" fill="'+pal[h%3]+'"/><rect x="116" y="86" width="78" height="94" fill="'+pal[(h+1)%3]+'"/><rect x="204" y="54" width="98" height="126" fill="'+pal[(h+2)%3]+'"/><rect x="18" y="64" width="88" height="10" fill="#fff6ec" opacity=".6"/>';
@@ -915,7 +998,7 @@ function vTeren(){const ps=terPs(),pid=terPid(),d=S.selD;
  const why=k=>{if(S.terDone[k])return'zrobione w tym półroczu';if(S.ap<(k==='petition'||k==='minister'?2:1))return'brak punktów akcji';if(k==='happ'&&S.budget<15000||k==='picnic'&&S.budget<25000)return'brak pieniędzy';if(k==='minister'&&S.cap<15)return'brak kapitału';return''};
  const cd=k=>TER_CD[k]?'potem przerwa: '+TER_CD[k]+' półr.':'można co półrocze';
  const on=TEREN.filter(t=>S.terOffer.includes(t[0])),off=TEREN.filter(t=>!S.terOffer.includes(t[0]));
- return'<div class="card"><h2>Akcje w terenie</h2><p class="small mut">W każdym półroczu da się zorganizować tylko część akcji i każdą najwyżej raz. Po większej akcji ludzie potrzebują przerwy, zanim znów przyjdą na to samo. Kilka akcji z rzędu w jednej dzielnicy daje coraz mniej. Skutków nie zobaczysz w liczbach, tylko w reakcjach ludzi i w kolejnych sondażach.</p><div class="row"><select id="terD" data-a="terD" aria-label="Dzielnica">'+DIST.map((D,i)=>'<option value="'+i+'"'+(d===i?' selected':'')+'>'+D.n+'</option>').join('')+'</select><select id="terP" data-a="terP" aria-label="Kto prowadzi">'+opts(ps,pid)+'</select></div>'+fatNote(d)+'</div>'+
+ return'<div class="card"><h2>Akcje w terenie</h2>'+(S.f.dem?'<p class="note">'+(S.f.demOk?'Byliście już w dzielnicy '+NAME(S.f.dem.d)+', gdzie na was czekali. Dobrze.':'<b>Czekają na was w dzielnicy '+NAME(S.f.dem.d)+':</b> '+S.f.dem.txt+'.')+'</p>':'')+'<p class="small mut">W każdym półroczu da się zorganizować tylko część akcji i każdą najwyżej raz. Po większej akcji ludzie potrzebują przerwy, zanim znów przyjdą na to samo. Kilka akcji z rzędu w jednej dzielnicy daje coraz mniej. Skutków nie zobaczysz w liczbach, tylko w reakcjach ludzi i w kolejnych sondażach.</p><div class="row"><select id="terD" data-a="terD" aria-label="Dzielnica">'+DIST.map((D,i)=>'<option value="'+i+'"'+(d===i?' selected':'')+'>'+D.n+'</option>').join('')+'</select><select id="terP" data-a="terP" aria-label="Kto prowadzi">'+opts(ps,pid)+'</select></div>'+fatNote(d)+'</div>'+
  '<div class="grid">'+on.map(([k,n,ds_,c,need])=>{const w=why(k);return'<div class="card"><h3>'+n+'</h3><p class="small" style="margin:0 0 8px">'+ds_+'</p><div class="row" style="justify-content:space-between"><span class="tag">'+c+'</span><span class="small mut">'+(need==='dp'?'dzielnica i osoba':need==='d'?'dzielnica':need==='p'?'osoba':'całe miasto')+' · '+cd(k)+'</span><button class="btn pri" data-a="ter" data-k="'+k+'" '+(w?'disabled':'')+'>'+(S.terDone[k]?'Zrobione':'Zrób')+'</button></div>'+(w&&!S.terDone[k]?'<p class="small dn" style="margin:6px 0 0">'+w+'</p>':'')+'</div>'}).join('')+'</div>'+
  (off.length?'<div class="card"><h3>Niedostępne w tym półroczu</h3><table class="offlist"><tbody>'+off.map(([k,n])=>'<tr><td>'+n+'</td><td class="small mut">'+(S.terCd[k]>S.turn?'ludzie potrzebują przerwy, znów możliwe od '+qlabel(S.terCd[k]):'w tym półroczu nie ma chętnych ani sali; może w następnym')+'</td></tr>').join('')+'</tbody></table></div>':'')}
 
@@ -1082,7 +1165,7 @@ function act(a,ds,el){
   case 'ter':{const d=S.selD,pid=terPid(),k=ds.k;if(!S.terOffer.includes(k)||S.terDone[k])return;const ap0=S.ap;if(k==='happ'||k==='clean'||k==='townhall')A[k](d,pid);else if(k==='petition')A[k](d);else if(k==='live')A[k](pid);else A[k]();if(S.ap<ap0){S.terDone[k]=1;S.terCd[k]=S.turn+1+TER_CD[k]}break}case 'bill2':A.bill2();break;case 'debate':A.debate();break;case 'reveal':A.reveal();break;
   case 'invest':A.invest(document.getElementById('invT').value,document.getElementById('invD').value);break;
   case 'inbox':S.showEv=true;break;
-  case 'evopt':{const p=S.pending[0],o=EV[p.id].opts[+ds.i];if(optNeed(o,p.ctx))return;const m0=metr();S.evRes=o.r(p.ctx)||'';remember(EV[p.id].title,val(o.t,p.ctx),m0);if(S.yy)S.yy.events.push(EV[p.id].title);log(EV[p.id].title+': '+val(o.t,p.ctx)+'.','e');break}
+  case 'evopt':{const p=S.pending[0],o=EV[p.id].opts[+ds.i];if(optNeed(o,p.ctx))return;if(o.ap)S.ap-=o.ap;const m0=metr();S.evRes=o.r(p.ctx)||'';remember(EV[p.id].title,val(o.t,p.ctx),m0);if(S.yy)S.yy.events.push(EV[p.id].title);log(EV[p.id].title+': '+val(o.t,p.ctx)+'.','e');break}
   case 'evok':S.pending.shift();S.evRes=null;if(S.phase==='play'&&seatsWM()<3){finish(false,'rozpad');return}break;
   case 'end':S.showEv=true;endTurn();return;
   case 'reveal1':S.elec.shown++;break;
