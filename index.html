@@ -177,6 +177,11 @@ th{font-family:Rubik,sans-serif}
 .bipfoot{display:flex;flex-wrap:wrap;gap:6px 20px;padding:10px 28px;border-top:1px solid #d6d2c6;background:#f3f1ea;font-size:12px;color:#6b675d}
 @media(max-width:760px){.bipmain{grid-template-columns:1fr;padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sndbar{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;gap:6px;background:rgba(19,37,43,.88);padding:6px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sndbar button{background:#1f3a41;color:#d8e4e2;border:1px solid #2e5059;border-radius:8px;padding:5px 9px;min-height:34px;font:500 13px Archivo,system-ui,sans-serif;cursor:pointer}
+.sndbar button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.sndbar button:hover{background:#0f8a7e}
+.credits h2{margin-bottom:10px}.credits .body{padding:20px 22px}.credits li{margin:0 0 10px}.credits small{color:var(--mut)}
+@media print{.sndbar{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1106,7 +1111,7 @@ function vIntro(){const has=load(),can=has&&has.v===3&&has.phase!=='intro'&&has.
  '<div class="bipmain"><div class="bipt"><div class="bipcrumb">Strona główna › Gry › Samorząd Manager</div><h1>Samorząd Manager</h1><p class="bipsub">Symulacja klubu radnych w fikcyjnym mieście Wierzbin. Jakiekolwiek podobieństwo do prawdziwych sesji rady jest niestety zamierzone.</p>'+
  '<button class="btn pri big" data-a="start">Rozpocznij grę</button>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+')</a></p>':'')+'</div>'+
  '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+
- '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Data wytworzenia: 06.12.2026</span><span>Liczba odwiedzin: 048 213</span></div></div>'}
+ '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Data wytworzenia: 06.12.2026</span><span>Liczba odwiedzin: 048 213</span><span><a href="#" data-a="credits">Autorzy i licencje muzyki</a></span></div></div>'}
 
 function vYear(){const Y=S.yr,s=Y.sum;
  if(Y.step==='sum'){const L=roleHolder('prz');return'<div class="story bip" style="max-width:860px">'+bipBar('Sprawozdanie klubu radnych Wspólne Miasto')+'<div class="top"><small>Podsumowanie · koniec '+s.yr+' · znak sprawy WM.0012.'+S.turn+'.'+s.yr+'</small><h1>'+(s.yr0===s.yr?'Rok '+s.yr:'Lata '+s.yr0+'–'+s.yr)+' w Wierzbinie</h1></div><div class="txt" style="font-size:15px">'+
@@ -1131,7 +1136,8 @@ function vEvent(){const p=S.pending[0];if(!p)return'';const e=EV[p.id],c=p.ctx,s
  e.opts.map((o,i)=>{const dis=optNeed(o,c);return'<button class="opt" data-a="evopt" data-i="'+i+'" '+(dis?'disabled style="opacity:.5;cursor:not-allowed"':'')+'><b>'+esc(val(o.t,c))+'</b><span>'+esc(val(o.h,c))+(dis?' · '+dis:'')+'</span></button>'}).join('')+'</div><div class="fbcom">'+fbCom(seed,2)+'</div></div></div>'}
 
 const VIEWS=[['pulpit','Pulpit'],['teren','Akcje w terenie'],['kadra','Kadra'],['miasto','Dzielnice'],['rada','Rada miasta'],['media','Media i elity'],['sondaze','Sondaże'],['kampania','Kampania'],['wladza','Władza']];
-function render(){const root=document.getElementById('root');
+function render(){render0();if(typeof SND!=='undefined')SND.scene(S)}
+function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
  if(S.phase==='brief'){root.innerHTML=vBrief();return}
@@ -1224,6 +1230,57 @@ if(typeof document!=='undefined'&&!window.__TEST__){
 }
 if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
+</script>
+<script>
+/* ================= DŹWIĘK ================= */
+var SND=(function(){
+ var F={menu:'audio/menu.mp3',tura:'audio/tura.mp3',kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',
+  wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',buczenie:'audio/buczenie.mp3',
+  powiadomienie:'audio/powiadomienie.mp3',klik:'audio/klik.mp3'};
+ var VOL={menu:.45,tura:.32,kampania:.4,liczenie:.4,wygrana:.7,przegrana:.7,wiwaty:.5,buczenie:.5,powiadomienie:.55,klik:.35};
+ var K='samorzad_dzwiek',st={muz:true,ef:true};
+ try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
+ var cur=null,curK=null,want='menu',unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
+ function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+ function track(k){var a=new Audio(F[k]);a.loop=true;a.preload='auto';a.volume=0;return a}
+ function fadeTo(a,v,ms,done){var v0=a.volume,t0=Date.now();var id=setInterval(function(){var x=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,v0+(v-v0)*x))}catch(e){}if(x>=1){clearInterval(id);if(done)done()}},40)}
+ function music(k){want=k;if(!unlocked||!st.muz){if(!st.muz&&cur){cur.pause()}return}
+  if(curK===k&&cur){if(cur.paused)cur.play().catch(function(){});return}
+  var old=cur;if(old)fadeTo(old,0,700,function(){old.pause()});
+  if(!k){cur=null;curK=null;return}
+  cur=track(k);curK=k;cur.play().then(function(){fadeTo(cur,VOL[k],900)}).catch(function(){});}
+ function sfx(k){if(!unlocked||!st.ef)return;var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
+ function scene(S){if(!S)return;var ph=S.phase,k;
+  if(ph==='intro'||ph==='brief')k='menu';else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
+  if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){sfx(w?'wiwaty':'buczenie')},1200)}
+  else if(ph!=='end')music(k);
+  var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
+  if(ph==='play'){if(ev&&ev!==lastEv)sfx('powiadomienie');lastEv=ev}
+  lastPh=ph;lastStep=S.yr&&S.yr.step;paint()}
+ function unlock(){if(unlocked)return;unlocked=true;music(want)}
+ function paint(){var b=document.getElementById('sndbar');if(!b){b=document.createElement('div');b.id='sndbar';b.className='sndbar';b.setAttribute('role','group');b.setAttribute('aria-label','Dźwięk');document.body.appendChild(b)}
+  b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
+ var CR=[
+  ['Menu: „Local Forecast – Elevator”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
+  ['Liczenie głosów: „Sneaky Snitch”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
+  ['Tło tur: „Peaceful Days” (JRPG Pack 4 Calm)','Juhani Junkala (SubspaceAudio)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://opengameart.org/content/jrpg-pack-4-calm'],
+  ['Kampania: John Philip Sousa, „The Liberty Bell”','United States Marine Band','Domena publiczna (utwór rządu USA), nagranie z Wikimedia Commons','','https://commons.wikimedia.org/'],
+  ['Dżingle wygranej i przegranej, powiadomienia, kliknięcia','Kenney (kenney.nl): Music Jingles, UI Audio','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://kenney.nl/'],
+  ['Wiwaty i buczenie','Freesound: FoolBoyMedia (Crowd Cheer), HowardV (crowd booing)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://freesound.org/']];
+ function credits(){var m=document.createElement('div');m.className='modalbg';m.id='sndcr';
+  m.innerHTML='<div class="modal credits" role="dialog" aria-modal="true" aria-labelledby="crh"><div class="body"><h2 id="crh">Autorzy muzyki i dźwięków</h2><ul>'+CR.map(function(c){return'<li><b>'+c[0]+'</b><br>'+c[1]+'<br><small>'+(c[3]?'<a href="'+c[3]+'" target="_blank" rel="noopener">'+c[2]+'</a>':c[2])+' · <a href="'+c[4]+'" target="_blank" rel="noopener">źródło</a></small></li>'}).join('')+'</ul><button class="btn pri" data-s="crx">Zamknij</button></div></div>';
+  document.body.appendChild(m);m.querySelector('[data-s=crx]').focus()}
+ document.addEventListener('click',function(e){var s=e.target.closest('[data-s]');
+  if(s){var k=s.dataset.s;if(k==='muz'){st.muz=!st.muz;saveSt();unlocked=true;if(st.muz){var w=want;curK=null;music(w)}else if(cur)cur.pause()}
+   else if(k==='ef'){st.ef=!st.ef;saveSt()}else if(k==='cr')credits();else if(k==='crx'){var c=document.getElementById('sndcr');if(c)c.remove()}
+   paint();return}
+  if(e.target.id==='sndcr'){e.target.remove();return}
+  var b=e.target.closest('[data-a]');if(b&&b.dataset.a==='credits'){e.preventDefault();credits()}
+  var first=!unlocked;unlock();if(b&&!b.disabled&&!first)sfx('klik')},true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var c=document.getElementById('sndcr');if(c)c.remove()}unlock()},true);
+ if(document.readyState!=='loading')paint();else document.addEventListener('DOMContentLoaded',paint);
+ return{scene:scene,sfx:sfx,credits:credits};
+})();
 </script>
 </body>
 </html>
