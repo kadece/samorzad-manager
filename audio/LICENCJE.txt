@@ -2,7 +2,7 @@ Muzyka i dźwięki w grze Samorząd Manager
 
 menu.mp3      – „Local Forecast - Elevator”, Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
 liczenie.mp3  – „Sneaky Snitch”, Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
-tura.mp3      – „Calm3 - Peaceful Days” z JRPG Pack 4 Calm, Juhani Junkala (SubspaceAudio), CC0 – https://opengameart.org/content/jrpg-pack-4-calm
+tura1.mp3, tura2.mp3 – „Scheming Weasel (faster version)” i „Scheming Weasel (slower version)”, Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 – https://creativecommons.org/licenses/by/4.0/
 kampania.mp3  – John Philip Sousa, „The Liberty Bell”, United States Marine Band (2017), domena publiczna (utwór rządu USA), via Wikimedia Commons
 wygrana.mp3, przegrana.mp3, powiadomienie.mp3 – Kenney, Music Jingles (jingles_SAX02, jingles_SAX01, jingles_PIZZI08), CC0 – https://kenney.nl/assets/music-jingles
 klik.mp3      – Kenney, UI Audio (click1), CC0 – https://kenney.nl/assets/ui-audio

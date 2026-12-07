@@ -1250,7 +1250,7 @@ if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},confi
 <script>
 /* ================= DŹWIĘK ================= */
 var SND=(function(){
- var F={menu:'audio/menu.mp3',tura:'audio/tura.mp3',kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',
+ var F={menu:'audio/menu.mp3',tura:['audio/tura1.mp3','audio/tura2.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',
   wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',buczenie:'audio/buczenie.mp3',
   powiadomienie:'audio/powiadomienie.mp3',klik:'audio/klik.mp3'};
  var VOL={menu:.45,tura:.32,kampania:.4,liczenie:.4,wygrana:.7,przegrana:.7,wiwaty:.5,buczenie:.5,powiadomienie:.55,klik:.35};
@@ -1258,7 +1258,8 @@ var SND=(function(){
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
  var cur=null,curK=null,want='menu',unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
  function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
- function track(k){var a=new Audio(F[k]);a.loop=true;a.preload='auto';a.volume=0;return a}
+ var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='auto';a.volume=0;
+  if(L)a.addEventListener('ended',function(){if(cur!==a)return;pl++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
  function fadeTo(a,v,ms,done){var v0=a.volume,t0=Date.now();var id=setInterval(function(){var x=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,v0+(v-v0)*x))}catch(e){}if(x>=1){clearInterval(id);if(done)done()}},40)}
  function music(k){want=k;if(!unlocked||!st.muz){if(!st.muz&&cur){cur.pause()}return}
   if(curK===k&&cur){if(cur.paused)cur.play().catch(function(){});return}
@@ -1279,7 +1280,7 @@ var SND=(function(){
  var CR=[
   ['Menu: „Local Forecast – Elevator”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Liczenie głosów: „Sneaky Snitch”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
-  ['Tło tur: „Peaceful Days” (JRPG Pack 4 Calm)','Juhani Junkala (SubspaceAudio)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://opengameart.org/content/jrpg-pack-4-calm'],
+  ['Tło tur: „Scheming Weasel” (wersja szybsza i wolniejsza)','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Kampania: John Philip Sousa, „The Liberty Bell”','United States Marine Band','Domena publiczna (utwór rządu USA), nagranie z Wikimedia Commons','','https://commons.wikimedia.org/'],
   ['Dżingle wygranej i przegranej, powiadomienia, kliknięcia','Kenney (kenney.nl): Music Jingles, UI Audio','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://kenney.nl/'],
   ['Wiwaty i buczenie','Freesound: FoolBoyMedia (Crowd Cheer), HowardV (crowd booing)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://freesound.org/']];
