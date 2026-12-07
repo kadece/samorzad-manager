@@ -2,7 +2,7 @@ const load=require('./load');
 const FILE=process.argv[2],N=+process.argv[3]||200,ONLY=process.argv[4];
 const h=(G,o,c)=>{const v=typeof o.h==='function'?o.h(G.S,c):o.h;return v||''};
 function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
- const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;if(o.ap&&S.ap<o.ap)return false;const t=h(G,o,p.ctx);let m;
+ const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;if(o.ap&&(S.ap<o.ap||!people(G).some(q=>avail(G,q))))return false;const t=h(G,o,p.ctx);let m;
   if((m=t.match(/apitał −(\d+)/i))&&S.cap<+m[1])return false;if((m=t.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return false;if((m=t.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return false;return true});
  let pick=ok[0];
  if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(G,E.opts[i],p.ctx)));if(c!=null)pick=c}
@@ -10,7 +10,8 @@ function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
  else if(style==='random'){pick=ok[Math.floor(Math.random()*ok.length)]}
  G.act('evopt',{i:pick});G.act('evok',{})}
 const people=G=>G.S.people.filter(p=>!p.gone);
-const best=(G,f)=>people(G).slice().sort((a,b)=>f(b)-f(a))[0];
+const avail=(G,p)=>!(p.out>G.S.turn)&&!G.S.proj.some(x=>x.pid===p.id)&&(p.enT!==G.S.turn||p.en>0);
+const best=(G,f)=>people(G).filter(p=>avail(G,p)).sort((a,b)=>f(b)-f(a))[0];
 function setLeads(G){const S=G.S;const used=new Set();
  people(G).forEach(p=>{if(p.exp&&p.exp.type==='jedynka'&&S.d[p.exp.d].lead==null&&!used.has(p.id)){S.d[p.exp.d].lead=p.id;used.add(p.id)}});
  S.d.forEach((x,i)=>{if(x.lead!=null&&!used.has(x.lead)&&G.S.people.find(p=>p.id===x.lead&&!p.gone)){used.add(x.lead);return}x.lead=null;const c=people(G).filter(p=>!used.has(p.id)).sort((a,b)=>(b.c/8+b.pr*.5+(b.d===i?1:0))-(a.c/8+a.pr*.5+(a.d===i?1:0)))[0];if(c){x.lead=c.id;used.add(c.id)}})}
