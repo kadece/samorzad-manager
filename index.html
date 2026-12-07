@@ -116,7 +116,7 @@ th{font-family:Rubik,sans-serif}
 .note{background:#fde4d8;border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0 0}.note.soft{background:#fff3cc;border-color:var(--warn)}
 /* portrety: źródło 3:4 (480×640), wycinek okrągły 44 px */
 .pt{display:inline-block;flex:none;overflow:hidden;background:var(--chip);vertical-align:middle}.pt svg,.pt img{display:block;width:100%;height:100%;object-fit:cover}
-.pt-s{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink)}.pt-s img{object-position:50% 12%}
+.pt-s{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink)}.pt-s img{object-position:50% 12%;transform:scale(1.6);transform-origin:50% 22%}
 .pt-m{width:120px;height:160px;border-radius:12px;border:3px solid var(--ink)}
 .gone-row{display:flex;flex-wrap:wrap;gap:8px}.gone-row .pt{filter:grayscale(1);opacity:.8}
 /* ilustracja wydarzenia: źródło 16:9 (960×540) */
@@ -931,7 +931,12 @@ const av=p=>{const h=[...p.name].reduce((s,c)=>s+c.charCodeAt(0),0)%360;return'<
 const hsh=t=>[...String(t)].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7);
 const DCOL=['#f6b8a0','#bfe6d4','#f7d774','#c9d8f0','#d9c8ec','#f3cfa6'];
 /* Portret: miejsce na grafikę z generatora (p.img, 3:4). Bez niej rysujemy zastępczy portret. */
-function portrait(p,sz){const cls='pt pt-'+sz;if(p.img)return'<span class="'+cls+'"><img src="'+esc(p.img)+'" alt="Portret: '+esc(p.name)+'"></span>';
+/* Portrety (akwarele z Gemini, 300x400) w katalogu portrety/. Działacze po imieniu i nazwisku, NPC po id wydarzenia. */
+const PIMG={'Anna Wrzosek':'anna-wrzosek','Tomasz Kęsik':'tomasz-kesik','dr Marek Olszyna':'marek-olszyna','Ewa Pszczółka':'ewa-pszczolka','Jerzy Sowa':'jerzy-sowa','Kamila Dziedzic':'kamila-dziedzic','Paweł Lis':'pawel-lis','Grażyna Mirek':'grazyna-mirek','Bartosz Nowik':'bartosz-nowik','Zofia Kruk':'zofia-kruk'};
+const NPC={proboszcz:{name:'Proboszcz',img:'proboszcz'},mazur:{name:'Iga Mazur',img:'iga-mazur'},bor:{name:'Leszek Bór',img:'leszek-bor'},klos:{name:'Robert Kłos',img:'robert-klos'},bo:{name:'Liderka Bloku Obywatelskiego',img:'liderka-bo'},pl:{name:'Lider Prawicy Lokalnej',img:'lider-pl'},prez:{name:'Prezydent miasta',img:'prezydent-miasta'}};
+const EVNPC={church:'proboszcz',garb3:'mazur',journo:'mazur',garmet:'bor',sparta:'klos',bo:'bo',boDef:'bo',pl:'pl',defect:'prez',rpback:'prez',rpsc:'prez',budget:'prez',budget2:'prez'};
+const imgOf=p=>p.img||(PIMG[p.name]?'portrety/'+PIMG[p.name]+'.jpg':p.npc?'portrety/'+p.npc+'.jpg':null);
+function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'" alt="Portret: '+esc(p.name)+'" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
  const h=hsh(p.name),f=fem(p),skin=['#f2c9a5','#e8b98f','#f6d7bf','#d6a57c'][h%4],hair=p.age>=56?'#b9b4ad':['#2e3a40','#6b4a2b','#a0522d','#c9a063','#3d2b1f'][h%5],shirt=['#2e3a40','#456b7a','#7a4e6b','#5b6b3a','#8a5a44'][(h>>>3)%5];
  let g='<rect width="120" height="160" fill="'+DCOL[p.d]+'"/><rect y="126" width="120" height="34" fill="'+PARTY.WM.c+'"/>';
  if(f)g+='<path d="M34 72c0-30 12-46 26-46s26 16 26 46v36H34z" fill="'+hair+'"/>';
@@ -1148,7 +1153,7 @@ function vEvent(){const p=S.pending[0];if(!p)return'';const e=EV[p.id],c=p.ctx,s
  const head='<div class="fbtop"><b>wierzbinbook</b><span>Grupa: Wierzbin – co się dzieje</span></div><div class="fbhead"><span class="fbav" aria-hidden="true">'+esc(e.src[0])+'</span><div><b>'+esc(e.src)+'</b><small>'+qlabel(S.turn)+(S.pending.length>1?' · w skrzynce jeszcze '+(S.pending.length-1):'')+'</small></div></div><h2 id="evt">'+esc(e.title)+'</h2>';
  const meta=k=>'<div class="fbmeta">👍 '+(40+(h>>>k)%300)+' · '+(8+(h>>>k)%60)+' komentarzy · '+(3+(h>>>k)%25)+' udostępnień</div>';
  if(S.evRes)return'<div class="modalbg"><div class="modal fb" role="dialog" aria-modal="true" aria-labelledby="evt">'+head+'<p class="ftxt">'+esc(S.evRes)+'</p>'+meta(3)+'<div class="fbcom">'+fbCom(seed+'r',2)+'</div><div class="body"><button class="btn pri" data-a="evok">Dalej</button></div></div></div>';
- return'<div class="modalbg"><div class="modal fb" role="dialog" aria-modal="true" aria-labelledby="evt">'+head+'<p class="ftxt">'+esc(e.text(c))+'</p><div class="ill">'+evArt(p.id)+(per?portrait(per,'s'):'')+'</div>'+meta(0)+'<div class="body">'+
+ return'<div class="modalbg"><div class="modal fb" role="dialog" aria-modal="true" aria-labelledby="evt">'+head+'<p class="ftxt">'+esc(e.text(c))+'</p><div class="ill">'+evArt(p.id)+(per?portrait(per,'s'):EVNPC[p.id]?portrait({name:NPC[EVNPC[p.id]].name,npc:NPC[EVNPC[p.id]].img},'s'):'')+'</div>'+meta(0)+'<div class="body">'+
  e.opts.map((o,i)=>{const dis=optNeed(o,c);return'<button class="opt" data-a="evopt" data-i="'+i+'" '+(dis?'disabled style="opacity:.5;cursor:not-allowed"':'')+'><b>'+esc(val(o.t,c))+'</b><span>'+esc(val(o.h,c))+(dis?' · '+dis:'')+'</span></button>'}).join('')+'</div><div class="fbcom">'+fbCom(seed,2)+'</div></div></div>'}
 
 const VIEWS=[['pulpit','Pulpit'],['teren','Akcje w terenie'],['kadra','Kadra'],['miasto','Dzielnice'],['rada','Rada miasta'],['media','Media i elity'],['sondaze','Sondaże'],['kampania','Kampania'],['wladza','Władza']];
