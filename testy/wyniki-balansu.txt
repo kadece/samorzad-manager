@@ -1,0 +1,14 @@
+nic            wygr  13% mand   8.1 udział  25.9 zauf 38.2 RP 35.2 tecz 1 przewrót 0% słupy 16.3 symp 10.4 relBO/PL 13/-10 {"bez":130,"koalicja":20} 
+spotkania      wygr  39% mand  11.0 udział  32.2 zauf 56.4 RP 34.9 tecz 0 przewrót 0% słupy 0.0 symp 26.8 relBO/PL 14/-16 {"koalicja":59,"bez":91} 
+happeningi     wygr  15% mand   8.7 udział  26.9 zauf 40.4 RP 35.3 tecz 1 przewrót 0% słupy 14.3 symp 12.4 relBO/PL 13/-12 {"bez":128,"koalicja":22} 
+teren          wygr  24% mand  11.5 udział  33.5 zauf 51.6 RP 33.9 tecz 0 przewrót 0% słupy 0.7 symp 25.9 relBO/PL 19/-26 {"bez":114,"koalicja":36} 
+dogadywanie    wygr  40% mand   9.4 udział  28.5 zauf 40.4 RP 35.2 tecz 0 przewrót 0% słupy 5.8 symp 20.8 relBO/PL 38/27 {"bez":90,"koalicja":60} 
+lapowki        wygr   9% mand   8.1 udział  25.6 zauf 31.7 RP 34.9 tecz 100 przewrót 0% słupy 16.7 symp 9.7 relBO/PL 7/3 {"bez":136,"koalicja":14} 
+lapowki_umiar  wygr  39% mand  10.2 udział  30.4 zauf 46.1 RP 35.1 tecz 84 przewrót 0% słupy 0.0 symp 26.7 relBO/PL 7/-3 {"bez":92,"koalicja":58} 
+media          wygr  20% mand   8.5 udział  27.2 zauf 36.9 RP 34.9 tecz 0 przewrót 0% słupy 16.8 symp 10.0 relBO/PL 14/-11 {"bez":120,"koalicja":30} 
+atak           wygr   9% mand   7.7 udział  26.6 zauf 33.5 RP 19.8 tecz 97 przewrót 0% słupy 16.7 symp 10.0 relBO/PL 13/-13 {"bez":136,"koalicja":14} 
+interpelacje   wygr  29% mand   9.7 udział  28.5 zauf 36.3 RP 28.2 tecz 0 przewrót 0% słupy 16.4 symp 10.3 relBO/PL 14/-14 {"bez":106,"koalicja":44} 
+kasa_kampania  wygr  26% mand   9.6 udział  29.1 zauf 33.9 RP 34.9 tecz 17 przewrót 0% słupy 16.3 symp 10.1 relBO/PL 18/-23 {"bez":110,"koalicja":39,"pucz":1} 
+dobry          wygr  58% mand  10.2 udział  30.3 zauf 45.0 RP 32.4 tecz 0 przewrót 14% słupy 4.5 symp 22.2 relBO/PL 30/36 {"bez":63,"koalicja":87} 
+wladza         wygr  43% mand  10.1 udział  30.3 zauf 49.5 RP 34.9 tecz 0 przewrót 3% słupy 0.0 symp 26.6 relBO/PL 36/24 {"bez":85,"koalicja":65} 
+mieszana       wygr  47% mand  10.4 udział  30.8 zauf 52.0 RP 33.7 tecz 7 przewrót 1% słupy 0.0 symp 26.7 relBO/PL 17/3 {"bez":80,"koalicja":70} 
