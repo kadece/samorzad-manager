@@ -8,7 +8,7 @@ function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
  if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(G,E.opts[i],p.ctx)));if(c!=null)pick=c}
  else if(style==='clean'){const c=ok.filter(i=>!/Teczka \+/.test(h(G,E.opts[i],p.ctx)));if(c.length)pick=c[0]}
  else if(style==='random'){pick=ok[Math.floor(Math.random()*ok.length)]}
- G.act('evopt',{i:pick});G.act('evok',{})}
+ if(pick==null)G.act('evskip',{});else G.act('evopt',{i:pick});G.act('evok',{})}
 const people=G=>G.S.people.filter(p=>!p.gone);
 const avail=(G,p)=>!(p.out>G.S.turn)&&!G.S.proj.some(x=>x.pid===p.id)&&(p.enT!==G.S.turn||p.en>0);
 const best=(G,f)=>people(G).filter(p=>avail(G,p)).sort((a,b)=>f(b)-f(a))[0];
@@ -66,11 +66,12 @@ function yearPlan(G,name){const S=G.S;G.act('ysum',{});const sel=S.yr.sel;const 
  if(!G.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)G.confirmPlan()}}
 function campaign(G,name){const S=G.S,C=S.camp;
  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;
- G.act('cnext',{});G.act('cnext',{});
+ G.act('cnext',{});
  const ps=people(G);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
  C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin).sort((a,b)=>b.c-a.c)[0].id;
  const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);C.roles.spo=rest.slice(0,3).map(p=>p.id);C.roles.pla=rest.slice(3,6).map(p=>p.id);
  {const SE=[5,6,5,5,5,5];let sl=0,sy=0;S.d.forEach((x,d)=>{const named=people(G).filter(p=>C.list[p.id]===d).length;const need=SE[d]+1;const u=Math.min(Math.floor(x.sym||0),Math.max(0,need-named));sy+=u;sl+=Math.max(0,need-named-u)});S.f._sl=sl;S.f._sy=sy}
+ G.act('cnext',{});if(S.camp.step!=='lists')throw new Error('roles stuck '+G.campErr('roles'));C.mayor=C.roles.deb!=null&&C.roles.deb!==C.roles.fin?C.roles.deb:'none';
  G.act('cnext',{});if(S.camp.step!=='events'){throw new Error('camp stuck '+G.campErr(S.camp.step))}
  while(S.camp.step==='events'){const e=G.CEV[S.camp.ev[S.camp.evi]];let i=e.o.findIndex(o=>!o.need||o.need());G.act('cev',{i});G.act('cevok',{})}
  G.act('cnext',{})}
