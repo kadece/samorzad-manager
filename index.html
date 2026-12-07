@@ -114,7 +114,7 @@ th{font-family:Rubik,sans-serif}
 .opt{background:var(--mint);border:2px solid transparent;border-radius:12px}.opt:hover{border-color:var(--ink)}
 .banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--lemon);border:2px solid var(--ink);border-radius:14px;padding:10px 14px}.banner p{margin:0;flex:1 1 260px}
 .note{background:#fde4d8;border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0 0}.note.soft{background:#fff3cc;border-color:var(--warn)}
-/* portrety: prostokątne kadry 3:4 (popiersie), klik = powiększenie */
+/* portrety: prostokątne kadry 3:4 (popiersie) */
 .pt{display:inline-block;flex:none;overflow:hidden;background:var(--chip);vertical-align:middle}.pt svg,.pt img{display:block;width:100%;height:100%;object-fit:cover}
 .pt-s{width:72px;height:96px;border-radius:10px;border:2px solid var(--ink)}.pt img{object-position:50% 12%}.pt-ini{display:inline-grid;place-items:center;font-weight:700;font-size:22px;color:var(--ink)}
 .pt-m{width:150px;height:200px;border-radius:12px;border:3px solid var(--ink)}
@@ -122,9 +122,6 @@ th{font-family:Rubik,sans-serif}
 /* ilustracja wydarzenia: źródło 16:9 (960×540) */
 .ill{position:relative;aspect-ratio:16/9;max-height:34vh;width:100%;overflow:hidden;border-block:1px solid #dddfe2;background:#cfe9f3}.ill>svg,.ill>img{width:100%;height:100%;display:block;object-fit:cover}
 .ill .pt{position:absolute;right:12px;bottom:12px;border:3px solid #fff;border-radius:12px;height:calc(100% - 24px);max-height:240px;width:auto;aspect-ratio:3/4;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ill .pt-ini{font-size:40px}
-/* powiększenie portretu po kliknięciu: oryginał 4:3 z plamą akwareli */
-.pt.zoom{cursor:zoom-in;transition:transform .15s}.pt.zoom:hover{transform:scale(1.04)}.pt.zoom:focus-visible{outline:3px solid #0f8a7e;outline-offset:2px}
-.lbx{position:fixed;inset:0;z-index:50;background:rgba(8,16,18,.78);display:grid;place-items:center;padding:16px;cursor:zoom-out}.lbx figure{margin:0;background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;max-width:min(920px,100%);box-shadow:0 10px 40px rgba(0,0,0,.4)}.lbx img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;background:#fff}.lbx figcaption{font:600 18px Rubik,sans-serif;padding:10px 16px;color:var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:center}.lbx figcaption small{font-weight:400;color:#6b7378;font-size:13px}
 /* skórka „Metro i fejsbuk”: wydarzenia i plotki */
 .modal.fb{font-family:Roboto,Rubik,sans-serif;border:1px solid #c9ccd1;border-radius:6px;background:#fff;color:#1d2129}
 .fbtop{background:#3b5998;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;gap:10px;font-size:13px;border-radius:6px 6px 0 0}.fbtop b{font-size:16px}
@@ -934,7 +931,7 @@ const av=p=>{const h=[...p.name].reduce((s,c)=>s+c.charCodeAt(0),0)%360;return'<
 const hsh=t=>[...String(t)].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7);
 const DCOL=['#f6b8a0','#bfe6d4','#f7d774','#c9d8f0','#d9c8ec','#f3cfa6'];
 /* Portret: miejsce na grafikę z generatora (p.img, 3:4). Bez niej rysujemy zastępczy portret. */
-/* Portrety (akwarele z Gemini): portrety/ 300x400 w kadrach 3:4, portrety/duze/ oryginały 4:3 (880 px) do powiększenia. Działacze po imieniu i nazwisku, NPC po id wydarzenia. */
+/* Portrety (akwarele z Gemini): portrety/ 480x640, kadry 3:4 z oryginałów 4:3 z jednakową skalą twarzy. Działacze po imieniu i nazwisku, NPC po id wydarzenia. */
 const PIMG={'Anna Wrzosek':'anna-wrzosek','Tomasz Kęsik':'tomasz-kesik','dr Marek Olszyna':'marek-olszyna','Ewa Pszczółka':'ewa-pszczolka','Jerzy Sowa':'jerzy-sowa','Kamila Dziedzic':'kamila-dziedzic','Paweł Lis':'pawel-lis','Grażyna Mirek':'grazyna-mirek','Bartosz Nowik':'bartosz-nowik','Zofia Kruk':'zofia-kruk','Ryszard Pająk':'ryszard-pajak','Helena Bąk':'helena-bak','Agnieszka Wilk':'agnieszka-wilk','Iwona Czajka':'iwona-czajka','Stanisław Rogal':'stanislaw-rogal','Łukasz Biel':'lukasz-biel'};
 const NPC={proboszcz:{name:'Proboszcz',img:'proboszcz'},mazur:{name:'Iga Mazur',img:'iga-mazur'},dev:{name:'Wiesław Grądzki',img:'wieslaw-gradzki'},inw:{name:'Inwestorka',img:'inwestorka'},min:{name:'Minister',img:'minister'},pol:{name:'Policjantka',img:'policjantka'},mpk:{name:'Kierowca MPK',img:'kierowca-mpk'},yt:{name:'Youtuber',img:'youtuber'},mie:{name:'Mieszkanka',img:'mieszkanka'},urz:{name:'Urzędnik',img:'urzednik'},bor:{name:'Leszek Bór',img:'leszek-bor'},klos:{name:'Robert Kłos',img:'robert-klos'},bo:{name:'Liderka Bloku Obywatelskiego',img:'liderka-bo'},pl:{name:'Lider Prawicy Lokalnej',img:'lider-pl'},prez:{name:'Prezydent miasta',img:'prezydent-miasta'},rm:{name:'Lider Ruchu Mieszkańców',img:'lider-rm'}};
 const ELIMG={dev:'wieslaw-gradzki',gar:'leszek-bor',spa:'robert-klos'},MEDIMG={por:'iga-mazur'},PARTYIMG={RP:'prezydent-miasta',BO:'liderka-bo',PL:'lider-pl',RM:'lider-rm'};
@@ -942,7 +939,7 @@ const EVNPC={garb1:'dev',favor:'dev',investor:'inw',govF:'min',govH:'min',drunk:
 const imgOf=(p,face)=>{if(p.img)return p.img;const f=PIMG[p.name]||p.npc;return f?'portrety/'+(face?'twarze/':'')+f+'.jpg':null};
 /* NPC bez działacza (elity, media, kluby): portret albo inicjały, gdy grafiki jeszcze nie ma. */
 function npcPt(name,f,sz){if(f)return portrait({name,npc:f},sz);const ini=name.split(' ').filter(w=>/^[A-ZŁŚŻŹ]/.test(w)).map(w=>w[0]).slice(0,2).join('');return'<span class="pt pt-'+sz+' pt-ini" role="img" aria-label="'+esc(name)+' (brak portretu)">'+esc(ini||'?')+'</span>'}
-function portrait(p,sz){const cls='pt pt-'+sz+' zoom',im=imgOf(p,false);if(im)return'<span class="'+cls+'" tabindex="0" role="button" aria-label="Powiększ portret: '+esc(p.name)+'" data-z="'+esc(im.replace('portrety/','portrety/duze/'))+'" data-n="'+esc(p.name)+'"><img src="'+esc(im)+'" alt="Portret: '+esc(p.name)+'" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
+function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'" alt="Portret: '+esc(p.name)+'" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
  const h=hsh(p.name),f=fem(p),skin=['#f2c9a5','#e8b98f','#f6d7bf','#d6a57c'][h%4],hair=p.age>=56?'#b9b4ad':['#2e3a40','#6b4a2b','#a0522d','#c9a063','#3d2b1f'][h%5],shirt=['#2e3a40','#456b7a','#7a4e6b','#5b6b3a','#8a5a44'][(h>>>3)%5];
  let g='<rect width="120" height="160" fill="'+DCOL[p.d]+'"/><rect y="126" width="120" height="34" fill="'+PARTY.WM.c+'"/>';
  if(f)g+='<path d="M34 72c0-30 12-46 26-46s26 16 26 46v36H34z" fill="'+hair+'"/>';
@@ -1252,12 +1249,6 @@ function change(a,ds,el){
 if(typeof document!=='undefined'&&!window.__TEST__){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.disabled)return;act(b.dataset.a,b.dataset,b)});
  document.addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(b)change(b.dataset.a,b.dataset,b)});
- function zoomPt(el){const z=document.createElement('div');z.className='lbx';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');z.setAttribute('aria-label','Portret: '+el.dataset.n);z.tabIndex=-1;
- z.innerHTML='<figure><img src="'+esc(el.dataset.z)+'" alt="Portret: '+esc(el.dataset.n)+'" onerror="this.onerror=null;this.src=\''+esc(el.querySelector('img').getAttribute('src'))+'\'"><figcaption>'+esc(el.dataset.n)+'<small>kliknij lub Esc, aby zamknąć</small></figcaption></figure>';
- z.addEventListener('click',()=>{z.remove();el.focus()});document.body.appendChild(z);z.focus()}
- document.addEventListener('click',e=>{const t=e.target.closest('.pt.zoom');if(t&&t.querySelector('img')){e.stopPropagation();zoomPt(t)}},true);
- document.addEventListener('keydown',e=>{const l=document.querySelector('.lbx');if(l&&e.key==='Escape'){e.stopImmediatePropagation();l.click();return}
-  const t=e.target.closest&&e.target.closest('.pt.zoom');if(t&&(e.key==='Enter'||e.key===' ')&&t.querySelector('img')){e.preventDefault();zoomPt(t)}},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
  newGame();S.phase='intro';render();
 }
