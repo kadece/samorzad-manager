@@ -69,6 +69,7 @@ function campaign(G,name){const S=G.S,C=S.camp;
  const ps=people(G);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
  C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin).sort((a,b)=>b.c-a.c)[0].id;
  const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);C.roles.spo=rest.slice(0,3).map(p=>p.id);C.roles.pla=rest.slice(3,6).map(p=>p.id);
+ {const SE=[5,6,5,5,5,5];let sl=0,sy=0;S.d.forEach((x,d)=>{const named=people(G).filter(p=>C.list[p.id]===d).length;const need=SE[d]+1;const u=Math.min(Math.floor(x.sym||0),Math.max(0,need-named));sy+=u;sl+=Math.max(0,need-named-u)});S.f._sl=sl;S.f._sy=sy}
  G.act('cnext',{});if(S.camp.step!=='events'){throw new Error('camp stuck '+G.campErr(S.camp.step))}
  while(S.camp.step==='events'){const e=G.CEV[S.camp.ev[S.camp.evi]];let i=e.o.findIndex(o=>!o.need||o.need());G.act('cev',{i});G.act('cevok',{})}
  G.act('cnext',{})}
@@ -94,10 +95,10 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   const views=['pulpit','teren','kadra','miasto','rada','media','sondaze','kampania','wladza'];for(const v of views){S.view=v;G.render()}S.view='pulpit';
   G.act('end',{});
  }
- const S=G.S;return{all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null}}
+ const S=G.S;return{sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null}}
 module.exports={run,STRATS};
 if(require.main===module){const names=ONLY?ONLY.split(','):Object.keys(STRATS);
- for(const n of names){let rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
+ for(const n of names){let SL=0,SY=0,rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
   for(let i=0;i<N;i++){let r;try{r=run(n,1000+i*7919)}catch(e){errs++;if(errs<3)console.log(n,'ERR',e.stack.split('\n').slice(0,3).join(' | '));continue}
-   cnt++;rb+=r.rel.BO;rpl+=r.rel.PL;if(r.win)w++;why[r.why]=(why[r.why]||0)+1;if(r.seats!=null)seats+=r.seats;tz+=r.tz;tr+=r.tr;share+=r.share||0;gov+=r.gov;rpv+=r.rp}
-  console.log(n.padEnd(14),'wygr',(w/cnt*100).toFixed(0).padStart(3)+'%','mand',(seats/cnt).toFixed(1).padStart(5),'udział',(share/cnt*100).toFixed(1).padStart(5),'zauf',(tr/cnt).toFixed(1),'RP',(rpv/cnt).toFixed(1),'tecz',(tz/cnt).toFixed(0),'przewrót',(gov/cnt*100).toFixed(0)+'%','relBO/PL',(rb/cnt).toFixed(0)+'/'+(rpl/cnt).toFixed(0),JSON.stringify(why),errs?'ERR'+errs:'')}}
+   cnt++;SL+=r.sl||0;SY+=r.sy||0;rb+=r.rel.BO;rpl+=r.rel.PL;if(r.win)w++;why[r.why]=(why[r.why]||0)+1;if(r.seats!=null)seats+=r.seats;tz+=r.tz;tr+=r.tr;share+=r.share||0;gov+=r.gov;rpv+=r.rp}
+  console.log(n.padEnd(14),'wygr',(w/cnt*100).toFixed(0).padStart(3)+'%','mand',(seats/cnt).toFixed(1).padStart(5),'udział',(share/cnt*100).toFixed(1).padStart(5),'zauf',(tr/cnt).toFixed(1),'RP',(rpv/cnt).toFixed(1),'tecz',(tz/cnt).toFixed(0),'przewrót',(gov/cnt*100).toFixed(0)+'%','słupy',(SL/cnt).toFixed(1),'symp',(SY/cnt).toFixed(1),'relBO/PL',(rb/cnt).toFixed(0)+'/'+(rpl/cnt).toFixed(0),JSON.stringify(why),errs?'ERR'+errs:'')}}
