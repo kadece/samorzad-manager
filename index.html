@@ -90,6 +90,8 @@ header{background:var(--side);position:sticky}
 header::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;background:repeating-linear-gradient(90deg,var(--salmon) 0 64px,var(--mint) 64px 128px,var(--lemon) 128px 192px);pointer-events:none}
 .brand{font-weight:800}.brand small,.kpi{font-family:Rubik,sans-serif;color:var(--salmon)}.kpi b{font-family:Rubik,sans-serif}
 .ap i{background:#4a5a61}.ap i.on{background:var(--lemon)}
+@media(min-width:1200px){header{padding:14px 20px;gap:10px 26px}.brand{font-size:21px}.brand small{font-size:13px}.kpis{gap:6px 26px}.kpi{font-size:14px}.kpi b{font-size:21px}.ap i{width:15px;height:15px}}
+@media(min-width:1600px){header{gap:10px 34px}.brand{font-size:25px}.brand small{font-size:15px}.kpis{gap:6px 36px}.kpi{font-size:16px}.kpi b{font-size:26px}.ap{gap:5px;margin-top:5px}.ap i{width:19px;height:19px;border-radius:4px}}
 .endbtn{background:var(--lemon);color:var(--ink);border-radius:12px;font-weight:700}.endbtn:hover{background:#ffe38f}
 .endbtn:disabled{background:#4a5a61;color:#a6b1b3}
 .inboxbtn{background:var(--salmon);color:var(--ink);border-radius:12px}
@@ -164,7 +166,6 @@ th{font-family:Rubik,sans-serif}
 .tbar{height:10px;background:var(--chip);border-radius:5px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--bad);transition:width .2s linear}
 .bipstart{max-width:1040px;margin:3vh auto;background:#fff;border:1px solid #b9b5aa;font-family:'PT Sans',Tahoma,sans-serif;color:#1f1f1f;box-shadow:0 2px 0 #d6d2c6}
 .bipstart .bipbar{border-left:0;border-right:0;border-top:0;padding:0 16px}
-@media(min-width:761px){.bipstart .bipbar{--h1:50px;--h2:62px;--tp:10px;column-gap:18px;padding:0 28px}.bipstart .bipbar .t{font-size:19px;padding-top:2px;padding-bottom:2px;margin-bottom:4px}.bipstart .bipbar b{font-size:31px}.bipstart .bipbar svg{width:60px;height:72px}}
 .bipmain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:28px 28px 20px}
 .bipcrumb{font-size:12px;color:#123c8c;text-decoration:underline;margin-bottom:14px}
 .bipt h1{font:700 clamp(36px,6vw,58px)/1.02 'PT Serif',Georgia,serif;color:#123c8c;margin:0 0 12px}
