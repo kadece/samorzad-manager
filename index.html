@@ -1343,10 +1343,10 @@ if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},confi
 <script>
 /* ================= DŹWIĘK ================= */
 var SND=(function(){
- var F={menu:'audio/menu.mp3',tura:['audio/tura2.mp3','audio/tura3.mp3','audio/tura1.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',
-  wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',buczenie:'audio/buczenie.mp3',
+ var F={menu:'audio/menu.mp3',tura:['audio/tura3.mp3','audio/tura4.mp3','audio/tura1.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',porazka:'audio/porazka.mp3',
+  wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',
   powiadomienie:'audio/powiadomienie.mp3',klik:'audio/klik.mp3'};
- var VOL={menu:.45,tura:.32,kampania:.4,liczenie:.4,wygrana:.7,przegrana:.7,wiwaty:.5,buczenie:.5,powiadomienie:.55,klik:.35};
+ var VOL={menu:.45,tura:.32,kampania:.4,liczenie:.4,porazka:.5,wygrana:.7,przegrana:.7,wiwaty:.5,powiadomienie:.55,klik:.35};
  var K='samorzad_dzwiek',st={muz:true,ef:true};
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
  var pre={},cur=null,curK=null,want='menu',unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
@@ -1362,7 +1362,7 @@ var SND=(function(){
  function sfx(k){if(!unlocked||!st.ef)return;var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
  function scene(S){if(!S)return;var ph=S.phase,k;
   if(ph==='intro'||ph==='brief')k='menu';else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
-  if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){sfx(w?'wiwaty':'buczenie')},1200)}
+  if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){if(w)sfx('wiwaty');else if(lastPh==='end')music('porazka')},1200)}
   else if(ph!=='end')music(k);
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
   if(ph==='play'){if(ev&&ev!==lastEv)sfx('powiadomienie');lastEv=ev}
@@ -1372,11 +1372,12 @@ var SND=(function(){
   b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
  var CR=[
   ['Menu: „Local Forecast – Elevator”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
+  ['Porażka: „Laconic Granny”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Liczenie głosów: „Sneaky Snitch”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
-  ['Tło tur: „Scheming Weasel” (wersja szybsza i wolniejsza) oraz „Investigations”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
+  ['Tło tur: „Investigations”, „Marty Gots a Plan” i „Scheming Weasel (faster version)”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Kampania: John Philip Sousa, „The Liberty Bell”','United States Marine Band','Domena publiczna (utwór rządu USA), nagranie z Wikimedia Commons','','https://commons.wikimedia.org/'],
   ['Dżingle wygranej i przegranej, powiadomienia, kliknięcia','Kenney (kenney.nl): Music Jingles, UI Audio','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://kenney.nl/'],
-  ['Wiwaty i buczenie','Freesound: FoolBoyMedia (Crowd Cheer), HowardV (crowd booing)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://freesound.org/']];
+  ['Wiwaty','Freesound: FoolBoyMedia (Crowd Cheer)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://freesound.org/']];
  function credits(){var m=document.createElement('div');m.className='modalbg';m.id='sndcr';
   m.innerHTML='<div class="modal credits" role="dialog" aria-modal="true" aria-labelledby="crh"><div class="body"><h2 id="crh">Autorzy muzyki i dźwięków</h2><ul>'+CR.map(function(c){return'<li><b>'+c[0]+'</b><br>'+c[1]+'<br><small>'+(c[3]?'<a href="'+c[3]+'" target="_blank" rel="noopener">'+c[2]+'</a>':c[2])+' · <a href="'+c[4]+'" target="_blank" rel="noopener">źródło</a></small></li>'}).join('')+'</ul><button class="btn pri" data-s="crx">Zamknij</button></div></div>';
   document.body.appendChild(m);m.querySelector('[data-s=crx]').focus()}
