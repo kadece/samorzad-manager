@@ -1337,7 +1337,7 @@ function tutLayer(){const H=S.hint&&!S.tut?HINT[S.hint]:null,T=H||TUT[S.tut-1];i
   const wide=innerWidth>820,bw=Math.min(340,innerWidth-16);bx.style.width=bw+'px';
   if(wide){bx.style.left=(rc.right+18)+'px';bx.style.top=Math.max(8,Math.min(rc.top-10,innerHeight-260))+'px'}else{bx.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}}
  L.querySelector('.tutbox .btn.pri').focus()}
-function render(){render0();if(typeof document!=='undefined'){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
+function render(){render0();if(typeof document!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST__)){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
 function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
