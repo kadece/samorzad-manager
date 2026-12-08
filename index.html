@@ -1323,15 +1323,21 @@ const TUT=[
  {v:'miasto',h:'Dzielnice',t:()=>'<p>Tam mieszkają ludzie, którzy wyniosą cię do władzy. Interesuj się nimi, lub przynajmniej udawaj.</p>',b:'Dalej'},
  {v:'teren',h:'Akcje w terenie',t:()=>'<p>Kosztują czas i pieniądze, ale wzbudzają zainteresowanie mediów oraz mieszkańców.</p>',b:'Dalej'},
  {h:'Jeszcze jedno',t:()=>'<p>Dbaj o stosunki z elitami, śledź sondaże, rozdawaj miejsca na listach. Nie przejmuj się tym, że się nie wyrabiasz, to normalne w tej branży.</p><p><b>Powodzenia na sesji inauguracyjnej.</b></p>',b:'Na sesję inauguracyjną'}];
-function tutLayer(){const T=TUT[S.tut-1];if(!T)return;let L=document.getElementById('tut');if(L)L.remove();L=document.createElement('div');L.id='tut';
- const box='<div class="tutbox'+(T.v?' tip':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(T.h)+'"><small>Samouczek · '+S.tut+' z '+TUT.length+'</small><h2>'+esc(T.h)+'</h2>'+T.t()+'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="tut">'+esc(T.b)+'</button></div></div>';
- L.innerHTML='<div class="tutblock"></div>'+(T.v?'<div class="tutspot"></div>':'')+box;document.body.appendChild(L);
+/* Podpowiedzi pokazywane raz, gdy coś się wydarzy po raz pierwszy (styl dymków samouczka) */
+const HINT={ap:{sel:'header .endbtn',h:'Punkty akcji się skończyły',t:()=>'<p>Możesz już zakończyć półrocze. Punkty akcji odnowią się w kolejnym.</p><p>Nadal możesz wykonać działania, które nie wymagają PA, przejrzeć stan kadry, dzielnic czy sondaży.</p>',b:'Rozumiem'}};
+function hintCheck(){if(!S||S.phase!=='play'||S.tut)return;S.hints=S.hints||{};if(!S.hint&&!S.hints.ap&&S.ap<=0&&!S.pending.length&&!(S.evQ&&S.evQ.length)){S.hint='ap';S.hints.ap=1;save()}}
+function tutLayer(){const H=S.hint&&!S.tut?HINT[S.hint]:null,T=H||TUT[S.tut-1];if(!T)return;let L=document.getElementById('tut');if(L)L.remove();L=document.createElement('div');L.id='tut';const sp_=T.v||T.sel;
+ const box='<div class="tutbox'+(sp_?' tip':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(T.h)+'"><small>'+(H?'Podpowiedź':'Samouczek · '+S.tut+' z '+TUT.length)+'</small><h2>'+esc(T.h)+'</h2>'+T.t()+'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="'+(H?'hintok':'tut')+'">'+esc(T.b)+'</button></div></div>';
+ L.innerHTML='<div class="tutblock"></div>'+(sp_?'<div class="tutspot"></div>':'')+box;document.body.appendChild(L);
+ if(T.sel){const btn=document.querySelector(T.sel);if(btn){const rc=btn.getBoundingClientRect(),sp=L.querySelector('.tutspot'),bx=L.querySelector('.tutbox');
+  Object.assign(sp.style,{left:(rc.left-4)+'px',top:(rc.top-4)+'px',width:(rc.width+8)+'px',height:(rc.height+8)+'px'});
+  const bw=Math.min(360,innerWidth-16);bx.style.width=bw+'px';bx.style.left=Math.max(8,Math.min(rc.right-bw,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}
  if(T.v){const btn=document.querySelector('nav button[data-v="'+T.v+'"]');if(btn){btn.scrollIntoView({block:'nearest',inline:'center'});const rc=btn.getBoundingClientRect(),sp=L.querySelector('.tutspot'),bx=L.querySelector('.tutbox');
   Object.assign(sp.style,{left:(rc.left-4)+'px',top:(rc.top-4)+'px',width:(rc.width+8)+'px',height:(rc.height+8)+'px'});
   const wide=innerWidth>820,bw=Math.min(340,innerWidth-16);bx.style.width=bw+'px';
   if(wide){bx.style.left=(rc.right+18)+'px';bx.style.top=Math.max(8,Math.min(rc.top-10,innerHeight-260))+'px'}else{bx.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}}
- L.querySelector('[data-a="tut"]').focus()}
-function render(){render0();if(typeof document!=='undefined'){const o=document.getElementById('tut');if(o&&!(S.tut&&S.phase==='play'))o.remove();if(S.tut&&S.phase==='play'&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
+ L.querySelector('.tutbox .btn.pri').focus()}
+function render(){render0();if(typeof document!=='undefined'){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
 function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
@@ -1360,6 +1366,7 @@ function render0(){const root=document.getElementById('root');
 function act(a,ds,el){
  switch(a){
   case 'start':newGame();S.phase='play';S.view='pulpit';S.tut=1;break;
+  case 'hintok':S.hint=null;break;
   case 'tut':S.tut=(S.tut||0)+1;if(S.tut>TUT.length){S.tut=0;S.kom=S.kom||{};S.phase='kom'}break;
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
   case 'komOk':if(komErr())return;S.phase='play';log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
@@ -1430,7 +1437,7 @@ function change(a,ds,el){
  save();render();
 }
 if(typeof document!=='undefined'&&!window.__TEST__){
- addEventListener('resize',()=>{if(S&&S.tut&&S.phase==='play')tutLayer()});
+ addEventListener('resize',()=>{if(S&&(S.tut||S.hint)&&S.phase==='play')tutLayer()});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.disabled)return;act(b.dataset.a,b.dataset,b)});
  document.addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(b)change(b.dataset.a,b.dataset,b)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
