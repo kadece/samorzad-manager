@@ -182,11 +182,6 @@ th{font-family:Rubik,sans-serif}
 .bipfoot{display:flex;flex-wrap:wrap;gap:6px 20px;padding:10px 28px;border-top:1px solid #d6d2c6;background:#f3f1ea;font-size:12px;color:#6b675d}
 @media(max-width:760px){.bipmain{grid-template-columns:1fr;padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.sndload{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f3f1ea;font-family:'PT Sans',Archivo,sans-serif;color:#123c8c}
-.sndload .sl-box{text-align:center;padding:24px}.sndload p{margin:14px 0 0;font-size:15px}.sndload .sl-hint{font-size:13px;color:#6b675d;max-width:320px}
-.sl-spin{width:46px;height:46px;margin:0 auto;border:5px solid #d6dcec;border-top-color:#123c8c;border-radius:50%;animation:slspin .9s linear infinite}
-@keyframes slspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.sl-spin{animation-duration:3s}}
-.sndload .btn.pri{background:#123c8c;border-color:#123c8c;color:#fff}
 .sndbar{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;gap:6px;background:rgba(19,37,43,.88);padding:6px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .sndbar button{background:#1f3a41;color:#d8e4e2;border:1px solid #2e5059;border-radius:8px;padding:5px 9px;min-height:34px;font:500 13px Archivo,system-ui,sans-serif;cursor:pointer}
 .sndbar button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.sndbar button:hover{background:#0f8a7e}
@@ -1349,13 +1344,13 @@ if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},confi
 <script>
 /* ================= DŹWIĘK ================= */
 var SND=(function(){
- var F={menu:'audio/menu.mp3',tura:['audio/tura3.mp3','audio/tura4.mp3','audio/tura1.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',porazka:'audio/porazka.mp3',
+ var F={tura:['audio/tura3.mp3','audio/tura4.mp3','audio/tura1.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',porazka:'audio/porazka.mp3',
   wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',
   powiadomienie:'audio/powiadomienie.mp3',klik:'audio/klik.mp3'};
- var VOL={menu:.45,tura:.32,kampania:.4,liczenie:.4,porazka:.5,wygrana:.7,przegrana:.7,wiwaty:.5,powiadomienie:.55,klik:.35};
+ var VOL={tura:.32,kampania:.4,liczenie:.4,porazka:.5,wygrana:.7,przegrana:.7,wiwaty:.5,powiadomienie:.55,klik:.35};
  var K='samorzad_dzwiek',st={muz:true,ef:true};
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
- var pre={},cur=null,curK=null,want='menu',unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
+ var pre={},cur=null,curK=null,want=null,unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
  function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
  var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='auto';a.volume=0;
   if(L)a.addEventListener('ended',function(){if(cur!==a)return;pl++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
@@ -1364,7 +1359,7 @@ var SND=(function(){
   if(curK===k&&cur){if(cur.paused)cur.play().catch(function(){});return}
   var old=cur;if(old)fadeTo(old,0,700,function(){old.pause()});
   if(!k){cur=null;curK=null;return}
-  var a=pre[k]||track(k);delete pre[k];cur=a;curK=k;a.play().then(function(){fadeTo(a,VOL[k],k==='menu'?250:900)}).catch(function(){});}
+  var a=pre[k]||track(k);delete pre[k];cur=a;curK=k;a.play().then(function(){fadeTo(a,VOL[k],900)}).catch(function(){});}
  var AC=null,BUF={},LD=[];
  function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}
   ['klik','powiadomienie','wygrana','przegrana','wiwaty'].forEach(function(k){LD.push(fetch(F[k]).then(function(r){return r.arrayBuffer()}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no)})}).then(function(d){BUF[k]=d}).catch(function(){}))})}
@@ -1372,7 +1367,7 @@ var SND=(function(){
  function sfx(k){if(!unlocked||!st.ef)return;var c=ac();if(c&&BUF[k]){if(c.state==='suspended')c.resume();var s=c.createBufferSource(),g=c.createGain();g.gain.value=VOL[k];s.buffer=BUF[k];s.connect(g);g.connect(c.destination);s.start(0);return}
   var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
  function scene(S){if(!S)return;var ph=S.phase,k;
-  if(ph==='intro'||ph==='brief')k='menu';else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
+  if(ph==='intro')k=null;else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
   if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){if(w)sfx('wiwaty');else if(lastPh==='end')music('porazka')},1200)}
   else if(ph!=='end')music(k);
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
@@ -1382,7 +1377,6 @@ var SND=(function(){
  function paint(){var b=document.getElementById('sndbar');if(!b){b=document.createElement('div');b.id='sndbar';b.className='sndbar';b.setAttribute('role','group');b.setAttribute('aria-label','Dźwięk');document.body.appendChild(b)}
   b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
  var CR=[
-  ['Menu: „Local Forecast – Elevator”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Porażka: „Laconic Granny”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Liczenie głosów: „Sneaky Snitch”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Tło tur: „Investigations”, „Marty Gots a Plan” i „Scheming Weasel (faster version)”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
@@ -1402,16 +1396,6 @@ var SND=(function(){
  ['pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,unlock,{capture:true,passive:true})});
  document.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button,[data-a],[data-s]');if(b&&!b.disabled&&b.tagName!=='SELECT')sfx('klik')},true);
  ac();
- (function(){var ov=document.createElement('div');ov.id='sndload';ov.className='sndload';ov.setAttribute('role','status');
-  ov.innerHTML='<div class="sl-box"><div class="sl-spin" aria-hidden="true"></div><p>Wczytywanie gry…</p></div>';document.body.appendChild(ov);
-  var done=false,t0=Date.now();
-  function ready(){if(done)return;done=true;var wait=Math.max(0,400-(Date.now()-t0));setTimeout(function(){
-   ov.innerHTML='<div class="sl-box"><button class="btn pri big" id="sl-go">Wejdź do ratusza</button><p class="sl-hint">'+(st.muz?'Gra ma muzykę i dźwięki. Wyciszysz je w prawym dolnym rogu.':'Muzyka jest wyłączona. Włączysz ją w prawym dolnym rogu.')+'</p></div>';
-   var g=document.getElementById('sl-go');g.focus();g.addEventListener('click',function(){unlock();music('menu');ov.remove()})},wait)}
-  var jobs=LD.slice();
-  if(st.muz&&window.fetch&&window.URL){jobs.push(fetch(F.menu).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=new Audio(URL.createObjectURL(b));a.loop=true;a.preload='auto';a.volume=0;pre.menu=a;
-   return new Promise(function(ok){if(a.readyState>=4)return ok();a.addEventListener('canplaythrough',ok,{once:true});a.addEventListener('error',ok,{once:true});setTimeout(ok,3000)})}).catch(function(){}))}
-  Promise.all(jobs.map(function(j){return j.catch(function(){})})).then(ready);setTimeout(ready,12000)})();
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var c=document.getElementById('sndcr');if(c)c.remove()}unlock()},true);
  if(document.readyState!=='loading')paint();else document.addEventListener('DOMContentLoaded',paint);
  return{scene:scene,sfx:sfx,credits:credits};
