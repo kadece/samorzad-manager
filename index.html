@@ -1360,7 +1360,12 @@ var SND=(function(){
   var old=cur;if(old)fadeTo(old,0,700,function(){old.pause()});
   if(!k){cur=null;curK=null;return}
   var a=pre[k]||track(k);delete pre[k];cur=a;curK=k;a.play().then(function(){fadeTo(a,VOL[k],k==='menu'?250:900)}).catch(function(){});}
- function sfx(k){if(!unlocked||!st.ef)return;var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
+ var AC=null,BUF={};
+ function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}
+  ['klik','powiadomienie','wygrana','przegrana','wiwaty'].forEach(function(k){fetch(F[k]).then(function(r){return r.arrayBuffer()}).then(function(b){return new Promise(function(ok,no){AC.decodeAudioData(b,ok,no)})}).then(function(d){BUF[k]=d}).catch(function(){})})}
+  return AC}
+ function sfx(k){if(!unlocked||!st.ef)return;var c=ac();if(c&&BUF[k]){if(c.state==='suspended')c.resume();var s=c.createBufferSource(),g=c.createGain();g.gain.value=VOL[k];s.buffer=BUF[k];s.connect(g);g.connect(c.destination);s.start(0);return}
+  var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
  function scene(S){if(!S)return;var ph=S.phase,k;
   if(ph==='intro'||ph==='brief')k='menu';else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
   if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){if(w)sfx('wiwaty');else if(lastPh==='end')music('porazka')},1200)}
@@ -1368,7 +1373,7 @@ var SND=(function(){
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
   if(ph==='play'){if(ev&&ev!==lastEv)sfx('powiadomienie');lastEv=ev}
   lastPh=ph;lastStep=S.yr&&S.yr.step;paint()}
- function unlock(){if(unlocked)return;unlocked=true;music(want)}
+ function unlock(){if(AC&&AC.state==='suspended')AC.resume();if(unlocked)return;unlocked=true;music(want)}
  function paint(){var b=document.getElementById('sndbar');if(!b){b=document.createElement('div');b.id='sndbar';b.className='sndbar';b.setAttribute('role','group');b.setAttribute('aria-label','Dźwięk');document.body.appendChild(b)}
   b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
  var CR=[
@@ -1388,8 +1393,10 @@ var SND=(function(){
    paint();return}
   if(e.target.id==='sndcr'){e.target.remove();return}
   var b=e.target.closest('[data-a]');if(b&&b.dataset.a==='credits'){e.preventDefault();credits()}
-  var first=!unlocked;unlock();if(b&&!b.disabled&&!first)sfx('klik')},true);
+  unlock()},true);
  ['pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,unlock,{capture:true,passive:true})});
+ document.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button,[data-a],[data-s]');if(b&&!b.disabled&&b.tagName!=='SELECT')sfx('klik')},true);
+ ac();
  if(st.muz){var m=pre.menu=track('menu');m.play().then(function(){if(!unlocked&&want==='menu'&&pre.menu===m){unlocked=true;delete pre.menu;cur=m;curK='menu';fadeTo(m,VOL.menu,600)}else if(cur!==m)m.pause()}).catch(function(){})}
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var c=document.getElementById('sndcr');if(c)c.remove()}unlock()},true);
  if(document.readyState!=='loading')paint();else document.addEventListener('DOMContentLoaded',paint);
