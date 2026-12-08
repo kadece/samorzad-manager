@@ -1287,7 +1287,7 @@ function armQuotes(){if(QTMR){clearInterval(QTMR);QTMR=null}if(S.phase!=='intro'
 function vIntro(){const has=load(),can=has&&has.v===3&&has.phase!=='intro'&&has.phase!=='end';
  return'<div class="bipstart">'+bipBar('Samorząd Manager · gra o władzy lokalnej')+
  '<div class="bipmain"><div class="bipt"><div class="bipcrumb">Strona główna › Gry › Samorząd Manager</div><h1>Samorząd Manager</h1><p class="bipsub">Symulacja klubu radnych w fikcyjnym mieście Wierzbin. Jakiekolwiek podobieństwo do prawdziwych sesji rady jest niestety zamierzone.</p>'+
- '<button class="btn pri big" data-a="start">Rozpocznij grę</button>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+')</a></p>':'')+'</div>'+
+ '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><a href="#" data-a="skiptut">Pomiń samouczek</a></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+')</a></p>':'')+'</div>'+
  '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+
  '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Data wytworzenia: 06.12.2026</span><span>Liczba odwiedzin: 048 213</span><span><a href="#" data-a="credits">Autorzy i licencje muzyki</a></span></div></div>'}
 
@@ -1366,6 +1366,7 @@ function render0(){const root=document.getElementById('root');
 function act(a,ds,el){
  switch(a){
   case 'start':newGame();S.phase='play';S.view='pulpit';S.tut=1;break;
+  case 'skiptut':newGame();S.view='pulpit';S.tut=0;S.kom={};S.phase='kom';break;
   case 'hintok':S.hint=null;break;
   case 'tut':S.tut=(S.tut||0)+1;if(S.tut>TUT.length){S.tut=0;S.kom=S.kom||{};S.phase='kom'}break;
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
