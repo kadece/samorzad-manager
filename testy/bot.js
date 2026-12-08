@@ -82,7 +82,7 @@ function election(G){const S=G.S;S.elec.shown=6;const s=S.elec.r.seats;
   for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*G.chance(k),1);if(v>bv){bv=v;bestC=c}}
   if(!bestC){G.finishLose();return}
   Object.keys(S.elec.sel).forEach(k=>S.elec.sel[k]=bestC.includes(k));G.negotiate()}}
-function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();G.S.phase='play';let guard=0;const tr={};
+function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();G.act('go',{});if(G.S.phase==='kom'){const rad=G.S.people.filter(p=>p.radny&&!p.gone);const K=['rew','bud','inf','zdr','kul'];rad.forEach((p,i)=>{const el={checked:true};G.change('komT',{k:K[i%5],p:String(p.id)},el)});G.act('komOk',{})}G.S.phase='play';let guard=0;const tr={};
  while(G.S.phase!=='end'&&guard++<200){const S=G.S;
   if(S.phase==='year'){yearPlan(G,name);continue}
   if(S.phase==='camp'){campaign(G,name);continue}
