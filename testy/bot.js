@@ -68,10 +68,10 @@ function campaign(G,name){const S=G.S,C=S.camp;
  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;
  G.act('cnext',{});
  const ps=people(G);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
- C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin).sort((a,b)=>b.c-a.c)[0].id;
- const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);C.roles.spo=rest.slice(0,3).map(p=>p.id);C.roles.pla=rest.slice(3,6).map(p=>p.id);
+ C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin&&p.id!==C.roles.pel).sort((a,b)=>b.c-a.c)[0].id;C.mayor=name==='dogadywanie'?'none':C.roles.deb;
+ const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);['spo','med','pla','ulo'].forEach(t=>C.roles[t]=[]);let k=0;for(const t of ['spo','med','pla','ulo'])for(let j=0;j<3;j++){const p=rest[k%rest.length];if(rest.length&&G.cTeamOf(p)<1&&!C.roles[t].includes(p.id)){C.roles[t].push(p.id)}k++}
  {const SE=[5,6,5,5,5,5];let sl=0,sy=0;S.d.forEach((x,d)=>{const named=people(G).filter(p=>C.list[p.id]===d).length;const need=SE[d]+1;const u=Math.min(Math.floor(x.sym||0),Math.max(0,need-named));sy+=u;sl+=Math.max(0,need-named-u)});S.f._sl=sl;S.f._sy=sy}
- G.act('cnext',{});if(S.camp.step!=='lists')throw new Error('roles stuck '+G.campErr('roles'));C.mayor=C.roles.deb!=null&&C.roles.deb!==C.roles.fin?C.roles.deb:'none';
+ G.act('cnext',{});if(S.camp.step!=='lists')throw new Error('roles stuck '+G.campErr('roles'));
  G.act('cnext',{});if(S.camp.step!=='events'){throw new Error('camp stuck '+G.campErr(S.camp.step))}
  while(S.camp.step==='events'){const e=G.CEV[S.camp.ev[S.camp.evi]];let i=e.o.findIndex(o=>!o.need||o.need());G.act('cev',{i});G.act('cevok',{})}
  G.act('cnext',{})}
