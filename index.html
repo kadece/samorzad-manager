@@ -280,7 +280,7 @@ function newGame(){
   pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
  const P=S.people;
  P.forEach(p=>{p.a=cl(p.a+ri(-4,4),3,20);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
- {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[2].exp={type:'uwaga',due:2,from:0};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
+ {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[0].wantRole=rl[0];sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[1].wantRole=rl[1];sh[2].exp={type:'uwaga',due:2,from:1};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
  P[0].role='prz';
  S.polls=[];mkPoll('wyb');S.polls[0].t=0;S.hist.push(snapshot());S.yy=yearStart();S.ap=maxAP();
  log('Przejmujesz klub Wspólne Miasto po przegranych wyborach. 6 radnych na 31. Rządzi Ruch Prezydencki z Blokiem Obywatelskim (17 mandatów).','e');
@@ -729,6 +729,9 @@ function synLost(k){const pid=S.syn[k],p=pid!=null&&pp(pid);if(!p)return'';const
  else if(p.ds<13&&R()<.55){img(-5);tz(6);med('por',-4);t+=' Po tygodniu '+p.name+' opowiada Wierzbin24.pl, jak klub załatwiał posady.'}
  log(t.trim(),'b');remember('Utrata synekury: '+lc1(SYNS[k].n),p.name,m0);return t}
 const refuse=e=>S.syn[e]!=null&&S.elite[e]<30?synLost(e):'';
+function newExp(p){const o=['uwaga'],role=p.wantRole||pick(Object.keys(ROLES));
+ if(p.role!==role&&!(role==='prz'&&S.f.przBan===p.id))o.push('rola');if(!p.pos&&!p.promise)o.push('stanowisko');if(S.turn>=4&&p.jed==null)o.push('jedynka');
+ const t=pick(o);return t==='rola'?{type:'rola',role,due:S.turn+ri(2,3)}:t==='jedynka'?{type:'jedynka',d:p.d,due:10}:{type:t,due:S.turn+ri(2,3),from:S.turn+1}}
 function checkJed(){act_().forEach(p=>{const e=p.exp;if(e&&e.type==='jedynka'&&S.d[e.d].lead===p.id){p.exp=null;p.jed=e.d;loy(p,10);log(p.name+' '+gx(p,'dostał','dostała')+' „jedynkę” w dzielnicy '+NAME(e.d)+'. Oczekiwanie spełnione, lojalność +10. Nie zabierajcie '+gx(p,'mu','jej')+' jej przed wyborami.','g')}})}
 const UNIQ=['sex','rpsc','flood','infl','eu','journo','favor','bo','pl','tape','donor','faction','rpback'];
 function genEvents(){
@@ -857,12 +860,14 @@ function endTurn(){
  act_().forEach(p=>{
   {const inUse=p.used===S.turn||p.role||p.pos||busy(p.id)||out(p)||komN(p)>0;p.idle=inUse?0:(p.idle||0)+1;if(p.idle>=2){loy(p,-4);if(p.idle===2)log(p.name+' od roku nie dostaje żadnych zadań i czuje się '+gx(p,'niepotrzebny','niepotrzebna')+'. Lojalność spada, dopóki nie dostanie zadania.','b')}}
   if(p.role)loy(p,2);if(p.pos)loy(p,4);if(p.a>=15&&!p.role&&!p.pos&&!p.promise)loy(p,-4);loy(p,rnd(-2,1.6));
+  // Potrzeba trwa, dopóki nie zostanie spełniona. Po terminie nie znika: działacz upomina się dalej (lojalność powoli spada).
   const e=p.exp;
   if(e&&e.type!=='jedynka'){const met=e.type==='rola'?p.role===e.role:e.type==='uwaga'?p.talk>=e.from:(p.pos||p.promise);
-   if(met){loy(p,10);p.exp=null;log(p.name+': oczekiwanie spełnione. Lojalność +10.','g')}
-   else if(S.turn>=e.due){loy(p,-15);p.exp=null;S.f.unmet++;log(p.name+': niespełnione oczekiwanie. Lojalność −15.','b')}}
-  if(!p.exp&&p.a>=11&&R()<.3){const t=pick(['rola','uwaga','stanowisko',S.turn>=4?'jedynka':'uwaga']);
-   p.exp=t==='rola'?{type:'rola',role:pick(Object.keys(ROLES)),due:S.turn+ri(2,3)}:t==='jedynka'?{type:'jedynka',d:p.d,due:10}:{type:t,due:S.turn+ri(2,3),from:S.turn}}
+   if(met){const g=e.late?5:10;loy(p,g);p.exp=null;p.expCd=S.turn+ri(2,3);log(p.name+': oczekiwanie spełnione'+(e.late?' po terminie':'')+'. Lojalność +'+g+'.','g')}
+   else if(!e.late&&S.turn>=e.due){loy(p,-15);e.late=1;S.f.unmet++;log(p.name+': minął termin, oczekiwanie niespełnione. Lojalność −15. Nie odpuści i będzie się o to upominać, dopóki tego nie dostanie.','b')}
+   else if(e.late)loy(p,-2)}
+  // Nowe potrzeby rzadko (przerwa po poprzedniej) i zgodne z wcześniejszymi żądaniami.
+  if(!p.exp&&p.a>=11&&S.turn>=(p.expCd||0)&&R()<.25){const x=newExp(p);if(x){p.exp=x;if(x.type==='rola')p.wantRole=x.role}}
  });
  runProjects();
  // inwestycje
@@ -1133,7 +1138,7 @@ function vPulpit(){const lp=lastPoll(),D=DIST[S.selD];
  '<div style="display:flex;flex-direction:column;gap:16px"><div class="card goal"><h3>Cel poziomu 1</h3><p class="small" style="margin:4px 0 10px">Po wyborach w '+qlabel(10)+' wejdź do koalicji rządzącej (16 z 31 mandatów).</p><div class="row" style="justify-content:space-between"><div><div class="big">'+seatsWM()+'</div><div class="small">radnych WM dziś</div></div><div><div class="big">'+pc(lp.city.WM)+'</div><div class="small">ostatni sondaż</div></div></div><p class="small" style="margin:10px 0 0">'+(lp.id==='wyb'?'Wynik wyborów 2024':POLLSTERS[lp.id].n+', '+plabel(lp))+'. Pracownie się różnią i mylą. Prawdziwy wynik poznasz dopiero w wieczór wyborczy.</p></div>'+
  '<div class="card"><h3>Dziennik</h3><div class="log">'+S.log.slice(0,14).map(l=>'<div class="'+(l.k==='g'?'g':l.k==='b'?'b':l.k==='e'?'e':'')+'"><span class="mut small">'+qlabel(l.t)+'</span> '+esc(l.txt)+'</div>').join('')+'</div></div></div></div>'}
 function expText(p){const e=p.exp;if(!e&&p.jed!=null&&!S.f.final)return'<span class="tag">ma „jedynkę” w: '+NAME(p.jed)+(S.d[p.jed].lead===p.id?'':' (odebraną!)')+'</span>';if(!e)return p.promise?'<span class="tag">ma obietnicę stanowiska</span>':'<span class="mut small">brak</span>';
- const t=e.type==='rola'?'chce być: '+ROLES[e.role]:e.type==='uwaga'?'chce rozmowy z liderem':e.type==='stanowisko'?'chce stanowiska w spółce':'chce „jedynki” w: '+NAME(e.d);return esc(t)+(e.type!=='jedynka'?' <span class="mut small">do '+qlabel(e.due)+'</span>':'')}
+ const t=e.type==='rola'?'chce być: '+ROLES[e.role]:e.type==='uwaga'?'chce rozmowy z liderem':e.type==='stanowisko'?'chce stanowiska w spółce':'chce „jedynki” w: '+NAME(e.d);return esc(t)+(e.type==='jedynka'?'':e.late?' <span class="small dn">termin minął ('+qlabel(e.due)+'), wciąż się upomina</span>':' <span class="mut small">do '+qlabel(e.due)+'</span>')}
 function vKadra(){const ps=act_();return'<div class="card"><div class="row" style="justify-content:space-between"><h2>Kadra klubu</h2><span class="mut small">Średnia lojalność: '+Math.round(avgLoy())+' · Obietnice stanowisk: '+S.promises+'</span></div><p class="small mut">K = kompetencje, Ch = charyzma, A = ambicja, D = dyskrecja (1–20). Zawód daje prestiż (P), który pomaga na spotkaniach. Funkcje klubowe dają bonusy: przewodniczący z K≥12 daje +1 PA, rzecznik wzmacnia konferencje, skarbnik zbiórki, szef sztabu kampanię. Każdy działacz ma w półroczu siły na 2 zadania: spotkanie, akcję w terenie, interpelację, konferencję albo reakcję na wydarzenie. Kto przez rok nie dostaje żadnego zadania ani funkcji, traci morale: rozkładajcie pracę równo.</p>'+
  '<div class="scroll"><table class="stack"><thead><tr><th>Osoba</th><th>Cechy</th><th>Lojalność</th><th>Oczekuje</th><th>Funkcja i akcje</th></tr></thead><tbody>'+
  ps.map(p=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+portrait(p,'s')+'<div><b>'+esc(p.name)+'</b><div class="small mut">'+p.age+' l., '+NAME(p.d)+(p.radny?' · <b style="color:var(--acc)">'+gx(p,'radny','radna')+'</b>':'')+(p.pos?' · '+esc(POSITIONS.find(x=>x.id===p.pos).n):'')+(p.syn&&SYNS[p.syn]?' · '+SYNS[p.syn].sh:'')+(S.f.przBan===p.id?' · <span class="tag" style="background:var(--salmon)">odwołany z fotela przewodniczącego</span>':'')+(busy(p.id)?' · <span class="tag">koordynuje: '+esc(PROJ[S.proj.find(x=>x.pid===p.id).id].n)+'</span>':'')+(out(p)?' · <span class="tag" style="background:var(--salmon)">'+gx(p,'niedostępny','niedostępna')+' do '+qlabel(p.out)+'</span>':busy(p.id)?'':' · siły: <span aria-label="'+en(p)+' z '+ENMAX+'">'+'●'.repeat(en(p))+'○'.repeat(ENMAX-en(p))+'</span>')+(idleNow(p)>=1?' · <span class="dn">bez zadań od '+(idleNow(p)>=2?'roku':'półrocza')+'</span>':'')+'</div><div class="small mut">'+esc(p.job)+'</div></div></div></td><td class="small" style="white-space:nowrap">K '+p.k+' · Ch '+p.c+'<br>A '+p.a+' · D '+p.ds+'<br><span title="prestiż zawodu">'+'★'.repeat(p.pr)+'</span></td><td><div class="row" style="flex-wrap:nowrap"><span style="width:26px" class="'+(p.loy<35?'dn':'')+'">'+Math.round(p.loy)+'</span>'+bar(p.loy,p.loy<35?'var(--bad)':p.loy<55?'var(--warn)':'var(--good)')+'</div></td><td>'+expText(p)+'</td>'+
