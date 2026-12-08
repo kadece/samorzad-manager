@@ -92,6 +92,8 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px
 .ap i{background:#4a5a61}.ap i.on{background:var(--lemon)}
 .mchoice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.mopt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;font:inherit;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;color:inherit}.mopt.on{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}.mopt select{width:100%}
 .komt td{white-space:nowrap;vertical-align:middle}.komt td:last-child{font-size:16px;letter-spacing:2px}.komt input{width:18px;height:18px}.komlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:12px}.komlist>div{display:flex;flex-direction:column;gap:3px;border:1px solid #b9b5aa;padding:8px 10px;background:#fff}.komlist>div.empty{background:#fbeee9}
+.tutblock{position:fixed;inset:0;background:rgba(30,40,45,.55);z-index:90}#tut .tutspot{position:fixed;z-index:91;border-radius:10px;box-shadow:0 0 0 3px var(--lemon),0 0 0 9999px rgba(30,40,45,.25);pointer-events:none}
+.tutbox{position:fixed;z-index:92;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));background:var(--panel);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}.tutbox.tip{transform:none}.tutbox small{color:var(--mut);font-size:12px}.tutbox h2{margin:4px 0 8px}.tutbox .tsub{font-weight:600;margin:-4px 0 10px;color:var(--mut)}.tutbox p{margin:0 0 10px;line-height:1.5}
 .clist{margin:8px 0;padding-left:22px}.clist li{margin:0 0 6px}td.warn{color:#b26a00}
 .sdots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.sdots i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .mbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 52px;gap:8px;align-items:center;font-size:14px;margin:3px 0}.mbar>span:nth-child(2){height:12px;border-radius:6px;display:block}
@@ -1312,7 +1314,24 @@ function vEvent(){const p=S.pending[0];if(!p)return'';const e=EV[p.id],c=p.ctx,s
  e.opts.map((o,i)=>{const dis=optNeed(o,c);return'<button class="opt" data-a="evopt" data-i="'+i+'" '+(dis?'disabled style="opacity:.5;cursor:not-allowed"':'')+'><b>'+esc(val(o.t,c))+'</b><span>'+esc(val(o.h,c))+(dis?' · '+dis:'')+'</span></button>'}).join('')+(e.opts.every(o=>optNeed(o,c))?'<button class="opt" data-a="evskip"><b>Nie reagujcie</b><span>Nie macie na to sił ani środków. Wizerunek −2</span></button>':'')+'</div><div class="fbcom">'+fbCom(seed,2)+'</div></div></div>'}
 
 const VIEWS=[['pulpit','Pulpit'],['teren','Akcje w terenie'],['kadra','Kadra'],['miasto','Dzielnice'],['rada','Rada miasta'],['media','Media i elity'],['sondaze','Sondaże'],['kampania','Kampania'],['wladza','Władza']];
-function render(){render0();if(typeof SND!=='undefined')SND.scene(S)}
+const TUT=[
+ {h:'Witamy w Wierzbinie!',t:()=>'<p class="tsub">175 tys. mieszkańców, 31 radnych</p><p>Właśnie przejąłeś kierowanie ruchem <b>Wspólne Miasto</b>. Macie '+seatsWM()+' mandatów. Rządzi Ruch Prezydencki z Blokiem Obywatelskim: '+(S.council.RP+S.council.BO)+' głosów, czyli '+(S.council.RP+S.council.BO-16===1?'1 zapasu':(S.council.RP+S.council.BO-16)+' zapasu')+'.</p>',b:'Dalej'},
+ {h:'Witamy w Wierzbinie!',t:()=>'<p>Masz 10 półroczy, czyli 5 lat. Co pół roku dostajesz punkty akcji (PA) na spotkania, media, rozmowy i intrygi. Twoi ludzie oczekują funkcji, obietnic i posad, a każda posada podkopuje zaufanie mieszkańców. Wydarzenia losowe nie pytają o plany. Nie wiesz, jak naprawdę stoisz: sondaże pojawiają się od czasu do czasu, a każda pracownia się myli.</p>',b:'Dalej'},
+ {h:'Cel',t:()=>'<p>Po wyborach w '+qlabel(10)+' znaleźć się w koalicji rządzącej.</p>',b:'Do roboty!'},
+ {v:'kadra',h:'Kadra',t:()=>'<p>Dbaj o nią, bo tylko dzięki niej możesz wygrać wybory. Działacze mają swoje marzenia, potrzeby oraz bywają przemęczeni. Rzadko kto ma czas na wszystko.</p>',b:'Dalej'},
+ {v:'rada',h:'Rada miasta',t:()=>'<p>Nie można być wrogiem każdego. Jeżeli wszyscy będą cię nienawidzić, twoja jedyna szansa na rządzenie to samodzielna większość.</p>',b:'Dalej'},
+ {v:'miasto',h:'Dzielnice',t:()=>'<p>Tam mieszkają ludzie, którzy wyniosą cię do władzy. Interesuj się nimi, lub przynajmniej udawaj.</p>',b:'Dalej'},
+ {v:'teren',h:'Akcje w terenie',t:()=>'<p>Kosztują czas i pieniądze, ale wzbudzają zainteresowanie mediów oraz mieszkańców.</p>',b:'Dalej'},
+ {h:'Jeszcze jedno',t:()=>'<p>Dbaj o stosunki z elitami, śledź sondaże, rozdawaj miejsca na listach. Nie przejmuj się tym, że się nie wyrabiasz, to normalne w tej branży.</p><p><b>Powodzenia na sesji inauguracyjnej.</b></p>',b:'Na sesję inauguracyjną'}];
+function tutLayer(){const T=TUT[S.tut-1];if(!T)return;let L=document.getElementById('tut');if(L)L.remove();L=document.createElement('div');L.id='tut';
+ const box='<div class="tutbox'+(T.v?' tip':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(T.h)+'"><small>Samouczek · '+S.tut+' z '+TUT.length+'</small><h2>'+esc(T.h)+'</h2>'+T.t()+'<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="tut">'+esc(T.b)+'</button></div></div>';
+ L.innerHTML='<div class="tutblock"></div>'+(T.v?'<div class="tutspot"></div>':'')+box;document.body.appendChild(L);
+ if(T.v){const btn=document.querySelector('nav button[data-v="'+T.v+'"]');if(btn){btn.scrollIntoView({block:'nearest',inline:'center'});const rc=btn.getBoundingClientRect(),sp=L.querySelector('.tutspot'),bx=L.querySelector('.tutbox');
+  Object.assign(sp.style,{left:(rc.left-4)+'px',top:(rc.top-4)+'px',width:(rc.width+8)+'px',height:(rc.height+8)+'px'});
+  const wide=innerWidth>820,bw=Math.min(340,innerWidth-16);bx.style.width=bw+'px';
+  if(wide){bx.style.left=(rc.right+18)+'px';bx.style.top=Math.max(8,Math.min(rc.top-10,innerHeight-260))+'px'}else{bx.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}}
+ L.querySelector('[data-a="tut"]').focus()}
+function render(){render0();if(typeof document!=='undefined'){const o=document.getElementById('tut');if(o&&!(S.tut&&S.phase==='play'))o.remove();if(S.tut&&S.phase==='play'&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
 function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
@@ -1340,7 +1359,8 @@ function render0(){const root=document.getElementById('root');
 /* ================= OBSŁUGA ================= */
 function act(a,ds,el){
  switch(a){
-  case 'start':newGame();S.phase='brief';break;
+  case 'start':newGame();S.phase='play';S.view='pulpit';S.tut=1;break;
+  case 'tut':S.tut=(S.tut||0)+1;if(S.tut>TUT.length){S.tut=0;S.kom=S.kom||{};S.phase='kom'}break;
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
   case 'komOk':if(komErr())return;S.phase='play';log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
   case 'qprev':showQuote(-1);return;case 'qnext':showQuote(1);return;
@@ -1410,6 +1430,7 @@ function change(a,ds,el){
  save();render();
 }
 if(typeof document!=='undefined'&&!window.__TEST__){
+ addEventListener('resize',()=>{if(S&&S.tut&&S.phase==='play')tutLayer()});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.disabled)return;act(b.dataset.a,b.dataset,b)});
  document.addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(b)change(b.dataset.a,b.dataset,b)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
