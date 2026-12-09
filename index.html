@@ -235,7 +235,10 @@ th{font-family:Rubik,sans-serif}
 .tdbg .tr{display:flex;gap:6px;align-items:center;font-size:13px;margin:5px 0}
 .tdbg .tmsg{padding:6px 14px;background:#fff3cd;color:#5a4300;font-size:13px;border-top:1px solid #eee2cf}
 @media(max-width:860px){.tdbg .tg{grid-template-columns:1fr}.tdbg .tc{border-right:0;border-bottom:1px solid #eee2cf}}
-.tnav{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.tnav{position:fixed;left:8px;bottom:12px;width:194px;z-index:30;display:flex;flex-direction:column;gap:6px}
+.tnav button{box-shadow:0 4px 14px rgba(0,0,0,.3)}
+nav:has(.tnav){padding-bottom:110px}
+@media(max-width:820px){.tnav{left:auto;right:12px;bottom:66px;width:auto;flex-direction:row}nav:has(.tnav){padding-bottom:10px}}
 .tnav button{justify-content:center!important;text-align:center!important;font-weight:600}
 .tnav .tzgl{background:#d4213d!important;color:#fff!important}.tnav .tzgl:hover{background:#b01a32!important}
 .tnav .tnar{background:#3d4c53!important;color:#fff!important}
@@ -1749,7 +1752,7 @@ function render0(){const root=document.getElementById('root');
  (S.pending.length?'<button class="inboxbtn" data-a="inbox">Decyzje: '+S.pending.length+'</button>':'')+
  '<button class="endbtn" data-a="end" '+(S.pending.length?'disabled':'')+'>'+(S.turn>=10?'Ruszaj z kampanią':'Zakończ półrocze')+'</button></header>'+
  '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
- TH('nav')+'<button data-a="newgame" style="'+(TH('nav')?'':'margin-top:auto;')+'opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.showEv!==false&&S.pending.length?vEvent():'');
+ TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.showEv!==false&&S.pending.length?vEvent():'');
 }
 
 /* ================= OBSŁUGA ================= */
