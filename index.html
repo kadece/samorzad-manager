@@ -822,16 +822,17 @@ const KOMS=[
 const KOMMAX=2;
 const komOf=p=>!S.kom?[]:KOMS.filter(K=>(S.kom[K.k]||[]).includes(p.id));
 const komN=p=>komOf(p).length;
+const komCost=n=>n<=1?0:n===2?1:ENMAX; /* 1 komisja = 0 energii, 2 = 1, 3+ = obie */
 const komHas=k=>!!(S.kom&&(S.kom[k]||[]).some(id=>{const p=pp(id);return p&&!p.gone&&p.radny}));
 const komMem=k=>((S.kom&&S.kom[k])||[]).map(pp).filter(p=>p&&!p.gone&&p.radny);
 const komRadni=()=>act_().filter(p=>p.radny);
 const komErr=()=>{const miss=komRadni().filter(p=>!komN(p));return miss.length?'Każdy radny musi być w co najmniej jednej komisji. Bez komisji: '+miss.map(p=>p.name).join(', ')+'.':''};
 function komTable(paid){const R_=komRadni();return'<div class="scroll"><table class="stack komt"><thead><tr><th>Radny</th>'+KOMS.map(K=>'<th title="'+esc(K.d)+'">'+esc(K.n.replace('Komisja ',''))+'</th>').join('')+'<th>Energia na zadania</th></tr></thead><tbody>'+
- R_.map(p=>{const n=komN(p);return'<tr><td><b>'+esc(p.name)+'</b> <span class="small mut">K'+p.k+' Ch'+p.c+'</span></td>'+KOMS.map(K=>{const on=(S.kom[K.k]||[]).includes(p.id),full=!on&&komMem(K.k).length>=KOMMAX,two=!on&&n>=2,last=on&&n<=1&&paid;return'<td><input type="checkbox" data-a="komT" data-k="'+K.k+'" data-p="'+p.id+'" '+(on?'checked':'')+(full||two||last||(paid&&S.ap<1)?' disabled':'')+' aria-label="'+esc(K.n)+'"></td>'}).join('')+'<td class="'+(n>=2?'dn':'')+'">'+'●'.repeat(Math.max(0,ENMAX-n))+'<span class="mut">'+'○'.repeat(Math.min(ENMAX,n))+'</span>'+(n>=2?' · zero na inne zadania':'')+'</td></tr>'}).join('')+
+ R_.map(p=>{const n=komN(p);return'<tr><td><b>'+esc(p.name)+'</b> <span class="small mut">K'+p.k+' Ch'+p.c+'</span></td>'+KOMS.map(K=>{const on=(S.kom[K.k]||[]).includes(p.id),full=!on&&komMem(K.k).length>=KOMMAX,last=on&&n<=1&&paid;return'<td><input type="checkbox" data-a="komT" data-k="'+K.k+'" data-p="'+p.id+'" '+(on?'checked':'')+(full||last||(paid&&S.ap<1)?' disabled':'')+' aria-label="'+esc(K.n)+'"></td>'}).join('')+(()=>{const c=komCost(n);return'<td class="'+(c>=ENMAX?'dn':'')+'">'+'●'.repeat(Math.max(0,ENMAX-c))+'<span class="mut">'+'○'.repeat(Math.min(ENMAX,c))+'</span>'+(c>=ENMAX?' · zero na inne zadania':'')+'</td></tr>'})()}).join('')+
  '</tbody></table></div><div class="komlist">'+KOMS.map(K=>{const m=komMem(K.k);return'<div class="'+(m.length?'':'empty')+'"><b>'+esc(K.n)+'</b><span class="small">'+esc(K.d)+'</span><span class="small '+(m.length?'up':'dn')+'">'+(m.length?'Wasi: '+m.map(p=>esc(p.name)).join(', '):'Nie macie tu nikogo: sprawy z tej komisji was ominą, a część okazji przepadnie.')+'</span></div>'}).join('')+'</div>'}
 function vKom(){const err=komErr();return'<div class="story bip" style="max-width:1000px">'+bipBar('Rada Miasta Wierzbin · I sesja kadencji 2024–2029')+'<div class="top"><small>Inauguracja rady za wami</small><h1>Skład komisji</h1></div><div class="txt" style="font-size:15px">'+
  '<p>Ślubowanie złożone, kwiaty rozdane. Teraz najważniejsze: kto z waszych radnych zasiądzie w której komisji. W komisjach dzieje się prawdziwa praca: tam trafiają sprawy, zanim wyjdą na sesję.</p>'+
- '<p class="small">Każdy radny musi być w co najmniej jednej komisji, najwyżej w dwóch. Wasz klub może mieć najwyżej '+KOMMAX+' osoby w jednej komisji. Praca w komisji zabiera radnemu jedno zadanie w każdym półroczu, więc radny w dwóch komisjach nie ma już czasu na nic innego. Za to działacze bez mandatu mają więcej swobody. Gdzie was nie będzie, tam przepadną wam okazje i część wydarzeń.</p>'+
+ '<p class="small">Każdy radny musi być w co najmniej jednej komisji, może zasiadać w kilku. Wasz klub może mieć najwyżej '+KOMMAX+' osoby w jednej komisji. Jedna komisja nie zabiera radnemu energii. Druga komisja zabiera jeden punkt energii w każdym półroczu, a radny w trzech lub więcej komisjach traci oba punkty i nie ma już czasu na nic innego. Za to działacze bez mandatu mają więcej swobody. Gdzie was nie będzie, tam przepadną wam okazje i część wydarzeń.</p>'+
  komTable(false)+'<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" data-a="komOk" '+(err?'disabled':'')+'>Zatwierdź skład komisji</button></div>'+(err?'<p class="small dn">'+esc(err)+'</p>':'')+'</div></div>'}
 function komCard(){if(!S.kom)S.kom={};return'<div class="card" style="margin-top:16px"><h2>Komisje rady</h2><p class="small mut">Zmiana składu w trakcie kadencji kosztuje 1 PA za każdą zmianę. Każdy radny musi zostać w co najmniej jednej komisji.</p>'+komTable(true)+'</div>'}
 function komTurn(){if(!S.kom)return;komRadni().forEach(p=>{if(komN(p)){p.used=S.turn}})}
@@ -840,7 +841,7 @@ function komTurn(){if(!S.kom)return;komRadni().forEach(p=>{if(komN(p)){p.used=S.
   e.opts.push({t:'Sprawa na '+K.n.replace('Komisja','komisji').replace('komisji ','komisji: '),h:'Wasz radny z komisji zna dokumenty. Kapitał +3, wizerunek +1',ok:()=>komHas(K.k),kom:K.k,r:()=>{const m=komMem(K.k);cap(3);img(1);m.forEach(p=>loy(p,2));return(m[0]?m[0].name:'Wasz radny')+' rozkłada sprawę na komisji. Urzędnicy muszą się tłumaczyć, a lokalne media to odnotowują.'}})})})})();
 
 const out=p=>!!(p&&p.out&&p.out>S.turn);
-const emax=p=>Math.max(0,ENMAX-komN(p));
+const emax=p=>Math.max(0,ENMAX-komCost(komN(p)));
 const en=p=>!p||p.gone||out(p)||busy(p.id)?0:(p.enT===S.turn?p.en:emax(p));
 function useP(p){if(!p||en(p)<1)return false;if(p.enT!==S.turn){p.enT=S.turn;p.en=emax(p)}p.en--;p.used=S.turn;p.idle=0;S.f.lastP=p.id;return true}
 const idleNow=p=>p.used===S.turn||p.role||p.pos||busy(p.id)||out(p)||komN(p)>0?0:(p.idle||0);
@@ -1482,7 +1483,7 @@ function change(a,ds,el){
  else if(a==='skiptut'){skipTut(el.checked);return}
  else if(a==='terP')S.terP=+el.value;
  else if(a==='komT'){const k=ds.k,pid=+ds.p,p=pp(pid);S.kom=S.kom||{};const L=(S.kom[k]=S.kom[k]||[]),on=L.includes(pid),paid=S.phase!=='kom';
-  if(el.checked&&!on){if(komMem(k).length>=KOMMAX||komN(p)>=2||(paid&&S.ap<1)){render();return}L.push(pid);if(paid){S.ap--;log(p.name+' wchodzi do: '+KOMS.find(K=>K.k===k).n+'.','e')}}
+  if(el.checked&&!on){if(komMem(k).length>=KOMMAX||(paid&&S.ap<1)){render();return}L.push(pid);if(paid){S.ap--;log(p.name+' wchodzi do: '+KOMS.find(K=>K.k===k).n+'.','e')}}
   else if(!el.checked&&on){if(paid&&(komN(p)<=1||S.ap<1)){render();return}L.splice(L.indexOf(pid),1);if(paid){S.ap--;log(p.name+' odchodzi z: '+KOMS.find(K=>K.k===k).n+'.','e')}}}
  else return;
  save();render();
