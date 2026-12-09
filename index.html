@@ -133,7 +133,7 @@ select{border:2px solid var(--ink);border-radius:10px;background:#fff}
 .tag{background:var(--mint);color:var(--ink)}
 th{font-family:Rubik,sans-serif}
 .goal{background:var(--lemon);color:var(--ink);border:2px solid var(--ink)}.goal h3,.goal .big{color:var(--ink);font-family:Rubik,sans-serif}
-.goal.dsk{position:relative;overflow:hidden;isolation:isolate}.goal.dsk::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--dsk);background-size:cover;background-position:right center;background-repeat:no-repeat;opacity:.38;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent 5%,#000 60%);mask-image:linear-gradient(to right,transparent 5%,#000 60%)}.goal.dsk[data-fade]::before{animation:dskIn .6s ease-out}
+.goal.dsk{position:relative;overflow:hidden;isolation:isolate}.goal.dsk::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--dsk);background-size:auto 100%;background-position:right center;background-repeat:no-repeat;opacity:.38;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent 5%,#000 60%);mask-image:linear-gradient(to right,transparent 5%,#000 60%)}.goal.dsk[data-fade]::before{animation:dskIn .6s ease-out}
 @keyframes dskIn{from{opacity:0}to{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.goal.dsk[data-fade]::before{animation:none}}
 .log div{background:#fff;border-left-width:5px}
