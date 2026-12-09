@@ -218,6 +218,343 @@ th{font-family:Rubik,sans-serif}
 </head>
 <body>
 <div id="root"><p style="padding:24px">Ładowanie gry Samorząd Manager…</p></div>
+<!-- ===== TESTY: moduł tymczasowy (panel testowy + „Zgłoś uwagę”). Usunięcie: skasuj wszystko od tej linii do linii „/TESTY”. Haczyki TH(...) w grze same staną się puste. ===== -->
+<style>
+.tdbg{margin:0 28px 22px;border:2px dashed #d4213d;background:#fffaf2;font-family:'PT Sans',Tahoma,sans-serif;font-size:14px;color:#1f1f1f}
+.tdbg .th{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fbe9e9;padding:8px 14px;border-bottom:1px solid #e7b9b9;flex-wrap:wrap}
+.tdbg .th b{color:#8a1022;font-size:15px}.tdbg .th span{font-size:12px;color:#8a1022}
+.tdbg .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tdbg .tc{padding:12px 14px;border-right:1px solid #eee2cf}.tdbg .tc:last-child{border-right:0}
+.tdbg h4{margin:0 0 8px;font:700 13px 'PT Sans',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#123c8c}
+.tdbg label.tl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.tdbg select,.tdbg input[type=number],.tdbg input[type=text]{font:13px 'PT Sans',sans-serif;padding:3px 4px;border:1px solid #b9b5aa;width:120px;background:#fff;color:#1f1f1f;box-sizing:border-box}
+.tdbg .tw{width:160px!important}.tdbg .tn{width:54px!important}
+.tdbg button{border:1px solid #9fb2d9;background:#eef3fc;color:#123c8c;padding:4px 9px;margin:3px 3px 0 0;font:13px 'PT Sans',sans-serif;border-radius:2px;cursor:pointer}
+.tdbg button.tp{background:#123c8c;color:#fff;border-color:#0c2a63}.tdbg button:disabled{opacity:.45;cursor:default}
+.tdbg .tm{font-size:12px;color:#6b675d;margin-top:6px}
+.tdbg .tr{display:flex;gap:6px;align-items:center;font-size:13px;margin:5px 0}
+.tdbg .tmsg{padding:6px 14px;background:#fff3cd;color:#5a4300;font-size:13px;border-top:1px solid #eee2cf}
+@media(max-width:860px){.tdbg .tg{grid-template-columns:1fr}.tdbg .tc{border-right:0;border-bottom:1px solid #eee2cf}}
+.tnav{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.tnav button{justify-content:center!important;text-align:center!important;font-weight:600}
+.tnav .tzgl{background:#d4213d!important;color:#fff!important}.tnav .tzgl:hover{background:#b01a32!important}
+.tnav .tnar{background:#3d4c53!important;color:#fff!important}
+.tdot{display:inline-block;background:#f7d774;color:#2e3a40;border-radius:9px;padding:0 7px;font-size:11px;font-weight:700;margin-left:6px}
+.tfab{position:fixed;left:12px;bottom:12px;z-index:150;background:#d4213d;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:600 13px 'Rubik',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+.tlink{font-size:13px}
+.tmdl{position:fixed;inset:0;background:rgba(20,30,35,.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:12px}
+.tmdl .tw0{background:#fffdf8;width:600px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:'Rubik',sans-serif;color:#2e3a40;overflow:hidden}
+.tmdl .tw0.wide{width:1040px;background:#fffaf2}
+.tmdl .ttabs{display:flex;border-bottom:1px solid #e5d9c6;align-items:stretch}
+.tmdl .ttabs button{background:none;border:0;padding:12px 18px;font:600 15px 'Rubik',sans-serif;color:#66727a;cursor:pointer;border-bottom:3px solid transparent}
+.tmdl .ttabs button.on{color:#2e3a40;border-bottom-color:#d4213d}
+.tmdl .ttabs .tx{margin-left:auto;font-size:20px}
+.tmdl .tbd{padding:14px 20px;overflow:auto}
+.tmdl label.tf{display:block;font-size:13px;color:#66727a;margin:10px 0 4px}
+.tmdl .tchips button{padding:5px 11px;border-radius:14px;background:#f4ede2;margin:0 6px 6px 0;font:13px 'Rubik',sans-serif;border:0;cursor:pointer;color:#2e3a40}
+.tmdl .tchips button.on{background:#2e3a40;color:#fff}
+.tmdl textarea{width:100%;height:110px;border:1px solid #e5d9c6;border-radius:8px;padding:8px;font:14px 'Rubik',sans-serif;box-sizing:border-box;resize:vertical}
+.tmdl input[type=text]{width:100%;border:1px solid #e5d9c6;border-radius:8px;padding:7px;font:14px 'Rubik',sans-serif;box-sizing:border-box}
+.tmdl .tctx{background:#f4ede2;border-radius:8px;padding:8px 10px;font-size:12px;color:#66727a;margin-top:10px;display:flex;gap:8px;align-items:flex-start}
+.tmdl .tft{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #e5d9c6;align-items:center}
+.tmdl .tbt{padding:8px 16px;border-radius:8px;border:1px solid #e5d9c6;background:#fff;font:600 14px 'Rubik',sans-serif;cursor:pointer;color:#2e3a40}
+.tmdl .tbt.p{background:#d4213d;color:#fff;border-color:#d4213d}.tmdl .tbt:disabled{opacity:.5;cursor:default}
+.tmdl .terr{color:#c2412d;font-size:13px;margin-right:auto}
+.tmdl .tok{background:#e3f3ea;border-radius:10px;padding:14px;font-size:14px}
+.tmdl .tok .tkod{font:700 22px 'Rubik',sans-serif;letter-spacing:.06em;color:#1c5a3a}
+.tit{border:1px solid #e5d9c6;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.tit .ttop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#66727a}
+.tit p{margin:6px 0;font-size:14px;white-space:pre-wrap}.tit .tans{background:#f4ede2;border-left:3px solid #2e3a40;padding:6px 9px;font-size:13px;border-radius:4px}
+.tit.tnew{border-color:#f7d774;box-shadow:0 0 0 2px #f7d77466}
+.tst{font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.tst.s1{background:#e9edf5;color:#123c8c}.tst.s2{background:#bfe6d4;color:#1c5a3a}.tst.s3{background:#2f8a4f;color:#fff}.tst.s4{background:#e5e1da;color:#66727a}
+.thid{position:fixed;right:10px;top:96px;z-index:45;background:rgba(19,37,43,.93);color:#e4ecea;border-radius:10px;padding:8px 10px;font:12px/1.45 'Rubik',sans-serif;max-width:250px;pointer-events:none}
+.thid b{color:#f7d774}.thid table{border-collapse:collapse;width:100%}.thid td{padding:0 4px}.thid td:not(:first-child){text-align:right}
+.tbusy{position:fixed;inset:0;background:rgba(255,253,248,.85);z-index:300;display:flex;align-items:center;justify-content:center;font:600 18px 'Rubik',sans-serif;color:#2e3a40}
+</style>
+<script>
+(function(){
+'use strict';
+/* ---------- USTAWIENIA ---------- */
+// Adres aplikacji Apps Script (…/exec), patrz narzedzia/zgloszenia-apps-script.gs. Pusty = zgłoszenia niepodłączone.
+const ZGL_URL='';
+// Przycisk „Zgłoś uwagę” widoczny dla wszystkich (na czas testów). Panel testowy tylko z ?test w adresie.
+const ZGL_WLACZONE=true;
+const STATUSY={'Do zrobienia':'s1','W trakcie':'s2','Zrobione':'s3','Odrzucone':'s4'};
+const TYPY=['Błąd','Balans','Tekst / literówka','Grafika','Pomysł'];
+const STYLE={dobry:'zrównoważony',wladza:'goni władzę (przewrót)',lapowki:'łapówki i synekury',nic:'bierny (tylko wydarzenia)',mieszana:'losowy'};
+
+/* ---------- pamięć ---------- */
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+{const q=new URLSearchParams(location.search);if(q.has('test')){if(q.get('test')==='0')ls.del('samorzad-test');else ls.set('samorzad-test',1)}}
+const ON=!!ls.get('samorzad-test',0);
+const OPT=Object.assign({turn:9,mode:'bot',style:'dobry',gov:'',govT:5,budget:'',cap:'',ap:'',teczka:'',image:'',rRP:'',rBO:'',rPL:'',loy:'',hidden:false,free:false,seedOn:false,seed:1234,ev:'',url:''},ls.get('samorzad-test-opt',{}));
+const saveOpt=()=>ls.set('samorzad-test-opt',OPT);
+const url=()=>ZGL_URL||(ON&&OPT.url)||'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+/* ---------- losowość z ziarnem (tylko w trybie testowym) ---------- */
+const orig=Math.random;let rng=orig;
+if(ON)Math.random=()=>rng();
+function seed(n){let s=(n>>>0)||1;rng=()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const G=()=>window.__G;
+
+/* ================= BOT (port testy/bot.js) ================= */
+const B=(function(){
+ const h=(g,o,c)=>{const v=typeof o.h==='function'?o.h(g.S,c):o.h;return v||''};
+ const people=g=>g.S.people.filter(p=>!p.gone);
+ const avail=(g,p)=>!(p.out>g.S.turn)&&!g.S.proj.some(x=>x.pid===p.id)&&(p.enT!==g.S.turn||p.en>0);
+ const best=(g,f)=>people(g).filter(p=>avail(g,p)).sort((a,b)=>f(b)-f(a))[0];
+ function evPolicy(g,style){const S=g.S,p=S.pending[0],E=g.EV[p.id];
+  const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;if(o.ap&&(S.ap<o.ap||!people(g).some(q=>avail(g,q))))return false;const t=h(g,o,p.ctx);let m;
+   if((m=t.match(/apitał −(\d+)/i))&&S.cap<+m[1])return false;if((m=t.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return false;if((m=t.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return false;return true});
+  let pk=ok[0];
+  if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(g,E.opts[i],p.ctx)));if(c!=null)pk=c}
+  else if(style==='clean'){const c=ok.filter(i=>!/Teczka \+/.test(h(g,E.opts[i],p.ctx)));if(c.length)pk=c[0]}
+  else if(style==='random'){pk=ok[Math.floor(Math.random()*ok.length)]}
+  if(pk==null)g.act('evskip',{});else g.act('evopt',{i:pk});g.act('evok',{})}
+ function setLeads(g){const S=g.S;const used=new Set();
+  people(g).forEach(p=>{if(p.exp&&p.exp.type==='jedynka'&&S.d[p.exp.d].lead==null&&!used.has(p.id)){S.d[p.exp.d].lead=p.id;used.add(p.id)}});
+  S.d.forEach((x,i)=>{if(x.lead!=null&&!used.has(x.lead)&&g.S.people.find(p=>p.id===x.lead&&!p.gone)){used.add(x.lead);return}x.lead=null;const c=people(g).filter(p=>!used.has(p.id)).sort((a,b)=>(b.c/8+b.pr*.5+(b.d===i?1:0))-(a.c/8+a.pr*.5+(a.d===i?1:0)))[0];if(c){x.lead=c.id;used.add(c.id)}})}
+ function freshD(g){const D=g.S.f.dem;if(D&&!g.S.f.demOk)return D.d;return g.S.d.map((x,i)=>[(x.fat||0)*10+x.trust*.3-[30,55,40,35,25,20][i]*.1,i]).sort((a,b)=>a[0]-b[0])[0][1]}
+ function ter(g,k){const S=g.S;if(!S.terOffer.includes(k)||S.terDone[k])return false;const ap=S.ap;S.selD=freshD(g);g.act('ter',{k});return S.ap<ap}
+ function generic(g){const S=g.S;const low=people(g).sort((a,b)=>a.loy-b.loy)[0];if(low&&low.loy<30&&S.ap>0)g.A.talk(low.id)}
+ const meetLoop=(g,n)=>{const S=g.S;let k=0;while(S.ap>0&&k++<n){const ap=S.ap;const d=freshD(g);const p=best(g,p=>p.c+p.pr*5+(p.d===d?12:0));if(!p)break;g.A.meet(d,p.id);if(S.ap===ap)break}};
+ const STRATS={
+  nic:{ev:'clean',turn(){}},
+  dobry:{ev:'clean',turn(g){const S=g.S;let k=0;
+    if(!S.gov&&S.cap>=20&&S.ap>=2&&g.chanceFlip()>=.6)g.A.flip();
+    for(const t of ['happ','townhall','petition'])ter(g,t);
+    if(S.rel.PL<45&&S.cap>=5)g.A.club('PL');if(S.rel.BO<30&&S.cap>=15)g.A.club('BO');
+    for(let i=0;i<2;i++)g.A.inter();
+    if(S.turn>=9){while(S.ap>0&&S.budget>=40000&&k++<10)g.A.camp(freshD(g))}
+    meetLoop(g,30)}},
+  wladza:{ev:'clean',turn(g){const S=g.S;let k=0;
+    if(!S.gov){if(S.cap>=20&&S.ap>=2&&g.chanceFlip()>=.5)g.A.flip();while(!S.gov&&S.cap>=5&&S.ap>0&&k++<5)g.A.club(S.rel.BO<=S.rel.PL?'BO':'PL')}
+    if(S.gov){const W=people(g).sort((a,b)=>b.k-a.k)[0];if(S.pos.wice==null&&W)g.A.assign('wice',W.id);
+     const INV=[['hala',40],['park',13],['szk',10],['rower',8],['chod',3],['plac',1]];let j=0;while(S.ap>0&&j++<10){const v=INV.find(x=>x[1]<=S.cityFund);if(!v)break;g.A.invest(v[0],freshD(g))}}
+    meetLoop(g,30)}},
+  lapowki:{ev:'corrupt',turn(g){const S=g.S;
+    ['dev','gar','spa'].forEach(k=>{if(S.syn[k]==null){const p=people(g).filter(p=>!p.syn).sort((a,b)=>a.loy-b.loy)[0];if(p)g.A.syn(k,p.id)}});
+    people(g).forEach(p=>{if(!p.promise)g.A.promise(p.id)});
+    let k=0;while(S.ap>0&&k++<20){const ap=S.ap;if(S.turn>=9&&S.budget>=40000)g.A.camp(freshD(g));else{const e=['dev','gar','spa'].find(e=>S.elite[e]>=10);if(e)g.A.raise(e);else g.A.elite('dev')}if(S.ap===ap)break}}},
+  mieszana:{ev:'random',turn(g){const S=g.S;for(const t of ['happ','petition','townhall','clean','picnic'])ter(g,t);
+    if(!S.gov&&S.cap>=25&&S.ap>=2&&g.chanceFlip()>=.6)g.A.flip();
+    if(S.turn>=9){let k=0;while(S.ap>0&&S.budget>=40000&&k++<10)g.A.camp(freshD(g))}
+    let k=0;while(S.ap>0&&k++<20){const ap=S.ap;const d=freshD(g);const p=best(g,p=>p.c+p.pr*5+(p.d===d?12:0));if(k%3===0&&S.cap>=5&&!S.gov)g.A.club(S.rel.BO<=S.rel.PL?'BO':'PL');else if(k%4===1)g.A.inter();else if(p)g.A.meet(d,p.id);if(S.ap===ap)break}}}
+ };
+ function yearPlan(g,name){const S=g.S;g.act('ysum',{});const sel=S.yr.sel;const free=people(g).filter(p=>!Object.values(sel).includes(p.id));
+  const want={lapowki:['biz','rwl'],wladza:['rwl','dyz'],mieszana:['dyz','fun','fmo'],dobry:['dyz','fun']}[name]||[];
+  for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!g.confirmPlanDry()){delete sel[id]}}
+  if(!g.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)g.confirmPlan()}
+  if(S.phase==='year')S.phase='play'}
+ function campaign(g,name){const S=g.S,C=S.camp;
+  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=g.darkMax()):0;
+  g.act('cnext',{});
+  const ps=people(g);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
+  C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin&&p.id!==C.roles.pel).sort((a,b)=>b.c-a.c)[0].id;C.mayor=C.roles.deb;
+  const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);['spo','med','pla','ulo'].forEach(t=>C.roles[t]=[]);let k=0;for(const t of ['spo','med','pla','ulo'])for(let j=0;j<3;j++){const p=rest[k%rest.length];if(rest.length&&g.cTeamOf(p)<1&&!C.roles[t].includes(p.id)){C.roles[t].push(p.id)}k++}
+  g.act('cnext',{});if(S.camp.step!=='lists')throw new Error('Bot utknął na sztabie: '+g.campErr('roles'));
+  g.act('cnext',{});if(S.camp.step!=='events')throw new Error('Bot utknął na listach: '+g.campErr(S.camp.step));
+  while(S.camp.step==='events'){const e=g.CEV[S.camp.ev[S.camp.evi]];const i=e.o.findIndex(o=>!o.need||o.need());g.act('cev',{i});g.act('cevok',{})}
+  g.act('cnext',{})}
+ function election(g){const S=g.S;S.elec.shown=6;const s=S.elec.r.seats;
+  if(s.WM>=16){g.negotiate();return}
+  const combos=[['RP'],['BO'],['PL'],['BO','PL'],['RP','BO'],['RP','PL']];
+  for(let t=0;t<3&&S.phase==='election';t++){let bc=null,bv=-1;
+   for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*g.chance(k),1);if(v>bv){bv=v;bc=c}}
+   if(!bc){g.finishLose();return}
+   Object.keys(S.elec.sel).forEach(k=>S.elec.sel[k]=bc.includes(k));g.negotiate()}}
+ // Start nowej gry: samouczek pominięty, komisje rozdane automatycznie.
+ function fresh(g){g.newGame();const S=g.S;S.tut=0;S.hint=null;S.view='pulpit';S.kom={};S.phase='kom';
+  const rad=S.people.filter(p=>p.radny&&!p.gone),K=['rew','bud','inf','zdr','kul'];rad.forEach((p,i)=>g.change('komT',{k:K[i%5],p:String(p.id)},{checked:true}));g.act('komOk',{});
+  if(S.phase!=='play')S.phase='play'}
+ // Gra botem, dopóki stop(S) nie zwróci true. hook(S) wywoływany na początku każdej tury.
+ function play(g,name,stop,hook){const st=STRATS[name]||STRATS.dobry;let guard=0;
+  while(guard++<400){const S=g.S;if(stop(S)||S.phase==='end')return;
+   if(S.phase==='year'){yearPlan(g,name);continue}
+   if(S.phase==='camp'){campaign(g,name);continue}
+   if(S.phase==='election'){election(g);continue}
+   if(hook)hook(S);
+   while(S.pending.length&&S.phase==='play')evPolicy(g,st.ev);
+   if(S.phase!=='play')continue;
+   if(S.turn>=9)setLeads(g);
+   generic(g);st.turn(g);if(S.turn>=9)setLeads(g);
+   g.act('end',{})}}
+ return{fresh,play};
+})();
+
+/* ================= PANEL TESTOWY ================= */
+let MSG='',BUSY=false;
+function forceGov(S,g){if(S.gov)return;S.gov=true;S.cityFund=Math.max(S.cityFund||0,30);g.log('[TEST] Przewrót wymuszony z panelu testowego: Wspólne Miasto współrządzi.','g')}
+function applyRes(){const g=G(),S=g.S;if(!S)return;const n=v=>v!==''&&v!=null&&!isNaN(+v);
+ if(n(OPT.budget))S.budget=+OPT.budget;if(n(OPT.cap))S.cap=+OPT.cap;if(n(OPT.ap))S.ap=+OPT.ap;if(n(OPT.teczka))S.teczka=+OPT.teczka;if(n(OPT.image))S.image=+OPT.image;
+ ['RP','BO','PL'].forEach(k=>{if(n(OPT['r'+k]))S.rel[k]=+OPT['r'+k]});
+ if(OPT.loy){const v={high:85,mid:55,edge:22}[OPT.loy];S.people.filter(p=>!p.gone).forEach(p=>p.loy=v)}}
+function busy(t){BUSY=!!t;let el=document.getElementById('tbusy');if(t){if(!el){el=document.createElement('div');el.id='tbusy';el.className='tbusy';document.body.appendChild(el)}el.textContent=t}else if(el)el.remove()}
+// Główne wejście: skok do tury albo fazy.
+function jump(target){const g=G();if(!g)return;if(OPT.seedOn)seed(+OPT.seed||1);
+ const wasT=window.__TEST__;busy('Bot rozgrywa tury…');
+ setTimeout(()=>{try{window.__TEST__=true;
+   B.fresh(g);const govHook=S=>{if(OPT.gov==='od'&&S.turn>=+OPT.govT)forceGov(S,g)};
+   if(target==='turn'&&OPT.mode==='czysty'){const S=g.S;S.turn=+OPT.turn;S.ap=g.maxAP();S.pending=[];S.evQ=[];if(OPT.gov==='od'&&S.turn>=+OPT.govT)forceGov(S,g);g.log('[TEST] Czysty skok do tury '+S.turn+' ('+g.qlabel(S.turn)+'). Poprzednie tury nie zostały rozegrane.','e')}
+   else{const stop={turn:S=>S.phase==='play'&&S.turn>=+OPT.turn,year:S=>S.phase==='year',camp:S=>S.phase==='camp',election:S=>S.phase==='election',win:S=>S.phase==='election',lose:S=>S.phase==='election'}[target];
+    B.play(g,OPT.style,stop,govHook);
+    const S=g.S;
+    if(S.phase==='play')govHook(S);
+    if(target==='win'&&S.phase==='election')g.finish(true,'koalicja',['BO','PL']);
+    if(target==='lose'&&S.phase==='election')g.finish(false,'bez',null);
+    if(target==='election'&&S.elec)S.elec.shown=0;
+    if(target==='turn'&&S.phase==='end')MSG='Bot przegrał wcześniej (np. rozpad klubu albo bunt), zanim doszedł do tury '+OPT.turn+'. Spróbuj innego stylu bota.'}
+   applyRes();const S=g.S;S.showEv=true;
+   window.__TEST__=wasT;g.save();busy(null);g.render();
+  }catch(e){window.__TEST__=wasT;busy(null);console.error(e);MSG='Błąd podczas skoku: '+e.message;try{g.render()}catch(e2){}}
+ },30)}
+function sel(k,opts,cls){return'<select data-tk="'+k+'" class="'+(cls||'')+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(OPT[k])===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'}
+const inp=(k,cls,ph)=>'<input type="'+(cls==='txt'?'text':'number')+'" data-tk="'+k+'" class="'+(cls||'')+'" value="'+esc(OPT[k])+'" placeholder="'+esc(ph||'bez zmian')+'">';
+const chk=(k,t)=>'<div class="tr"><label><input type="checkbox" data-tk="'+k+'"'+(OPT[k]?' checked':'')+'> '+t+'</label></div>';
+function panelHTML(inGame){const g=G();const S=g&&g.S;
+ const turns=Array.from({length:10},(_,i)=>[i+1,(i+1)+' · '+(g?g.qlabel(i+1):'')]);
+ const evs=g?Object.entries(g.EV).map(([id,e])=>[id,e.title||id]).sort((a,b)=>a[1].localeCompare(b[1],'pl')):[];
+ const play=S&&S.phase==='play';
+ return'<div class="tdbg"><div class="th"><b>🔧 Panel testowy</b><span>widoczny tylko w trybie testowym (adres z ?test, wyłączenie: ?test=0)</span></div>'+
+ (MSG?'<div class="tmsg">'+esc(MSG)+'</div>':'')+'<div class="tg">'+
+ '<div class="tc"><h4>Skok w czasie</h4>'+
+ '<label class="tl">Zacznij od tury '+sel('turn',turns,'tw')+'</label>'+
+ '<label class="tl">Jak dojść do tej tury '+sel('mode',[['bot','bot gra za mnie'],['czysty','czysty skok (bez rozgrywki)']],'tw')+'</label>'+
+ '<label class="tl">Styl bota '+sel('style',Object.entries(STYLE),'tw')+'</label>'+
+ '<div><button class="tp" data-t="jump" data-x="turn">▶ Nowa gra od tury '+OPT.turn+'</button></div>'+
+ '<div style="margin-top:8px"><button data-t="jump" data-x="year">Podsumowanie roku</button><button data-t="jump" data-x="camp">Kampania</button><button data-t="jump" data-x="election">Wieczór wyborczy</button><button data-t="jump" data-x="win">Ekran wygranej</button><button data-t="jump" data-x="lose">Ekran porażki</button><button disabled title="Poziom 2 jeszcze nie istnieje">Poziom 2 (wkrótce)</button></div>'+
+ '<div class="tm">Każdy skok zaczyna NOWĄ grę. Bot rozgrywa wcześniejsze tury w kilka sekund, więc stan jest prawdziwy: radni, plotki, projekty, sondaże. Ustawienia z kolumny obok nakładają się po skoku.</div></div>'+
+ '<div class="tc"><h4>Scenariusz i zasoby</h4>'+
+ '<label class="tl">Pozycja klubu '+sel('gov',[['','jak w grze'],['od','w koalicji od tury…']],'tw')+'</label>'+
+ (OPT.gov==='od'?'<label class="tl">Koalicja od tury '+sel('govT',turns.slice(0,9),'tw')+'</label>':'')+
+ '<label class="tl">Budżet klubu (zł) '+inp('budget')+'</label>'+
+ '<label class="tl">Kapitał polityczny '+inp('cap')+'</label>'+
+ '<label class="tl">Punkty akcji w tej turze '+inp('ap')+'</label>'+
+ '<label class="tl">Teczka '+inp('teczka')+'</label>'+
+ '<label class="tl">Wizerunek '+inp('image')+'</label>'+
+ '<label class="tl">Relacje RP / BO / PL <span>'+inp('rRP','tn','–')+' '+inp('rBO','tn','–')+' '+inp('rPL','tn','–')+'</span></label>'+
+ '<label class="tl">Lojalność działaczy '+sel('loy',[['','bez zmian'],['high','wszyscy wysoka (85)'],['mid','wszyscy średnia (55)'],['edge','na krawędzi buntu (22)']],'tw')+'</label>'+
+ (inGame&&S&&S.phase!=='intro'?'<div><button class="tp" data-t="apply">Zastosuj teraz</button>'+(play&&!S.gov?'<button data-t="gov">Koalicja od teraz</button>':'')+'</div>':'')+
+ '<div class="tm">Puste pole = bez zmian.'+(inGame?'':' W trakcie gry te same pola są pod przyciskiem „Narzędzia testowe”.')+'</div></div>'+
+ '<div class="tc"><h4>Narzędzia</h4>'+
+ chk('hidden','Pokaż ukryte liczby (zaufanie, prognoza mandatów)')+
+ chk('free','Akcje nie zużywają punktów akcji')+
+ '<div class="tr"><label><input type="checkbox" data-tk="seedOn"'+(OPT.seedOn?' checked':'')+'> Stałe ziarno losowości</label> '+inp('seed','tn','1234')+'</div>'+
+ (play?'<label class="tl">Wymuś wydarzenie '+sel('ev',[['','wybierz…']].concat(evs),'tw')+'</label><div><button data-t="ev"'+(OPT.ev?'':' disabled')+'>Wywołaj teraz</button></div>':'<div class="tm">Wymuszanie wydarzeń działa w trakcie tury (przycisk „Narzędzia testowe”).</div>')+
+ '<div style="margin-top:8px">'+(S&&S.phase!=='intro'?'<button data-t="dl">Zapisz stan do pliku</button>':'')+'<button data-t="ul">Wczytaj stan z pliku</button></div>'+
+ '<div class="tr" style="margin-top:6px">Kod zgłoszenia <input type="text" data-tk="kod" class="tn" style="width:90px!important" placeholder="WRZ-…"><button data-t="fromrep">Wczytaj stan</button></div>'+
+ (ZGL_URL?'':'<label class="tl" style="margin-top:8px">Adres arkusza zgłoszeń '+inp('url','txt tw','https://script.google.com/…/exec')+'</label><div class="tm">Do wypróbowania zgłoszeń, zanim adres trafi na stałe do gry.</div>')+
+ '</div></div></div>'}
+function drawer(open){let m=document.getElementById('tdrawer');if(!open){if(m)m.remove();return}
+ if(!m){m=document.createElement('div');m.id='tdrawer';m.className='tmdl';document.body.appendChild(m)}
+ m.innerHTML='<div class="tw0 wide"><div class="ttabs"><button class="on">🔧 Narzędzia testowe</button><button class="tx" data-t="dclose" aria-label="Zamknij">×</button></div><div class="tbd" style="padding:12px 0">'+panelHTML(true).replace('class="tdbg"','class="tdbg" style="margin:0 12px"')+'</div></div>'}
+function refreshPanels(){if(document.getElementById('tdrawer'))drawer(true);const p=document.querySelector('.bipstart .tdbg');if(p){p.outerHTML=panelHTML(false)}}
+function hiddenBox(){let el=document.getElementById('thid');const g=G(),S=g&&g.S;
+ if(!(ON&&OPT.hidden&&S&&['play','camp','year'].includes(S.phase))){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='thid';el.className='thid';document.body.appendChild(el)}
+ let c;try{c=g.compute(false)}catch(e){return}
+ const pc=v=>Math.round(v*100)+'%';
+ el.innerHTML='<b>Ukryte liczby</b> (test)<table>'+g.DIST.map((D,i)=>'<tr><td>'+esc(D.n)+'</td><td>zauf. '+Math.round(S.d[i].trust)+'</td><td>'+pc(c.ds[i].sh.WM||0)+'</td></tr>').join('')+'</table>'+
+ 'Miasto: WM <b>'+pc(c.city.WM)+'</b> · mandaty: '+Object.entries(c.seats).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')+'<br>Teczka '+Math.round(S.teczka)+' · wizerunek '+Math.round(S.image)+' · lojalność '+Math.round(g.avgLoy())+'<br>Relacje RP '+S.rel.RP+' / BO '+S.rel.BO+' / PL '+S.rel.PL+(S.gov?'<br>Fundusz miasta '+S.cityFund+' mln':'')}
+function download(){const S=G().S;const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-tura'+S.turn+'-'+S.phase+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function loadState(obj){const g=G();const S=obj&&obj.S?obj.S:obj;if(!S||!S.people||!S.d)throw new Error('To nie jest zapis gry.');g.S=S;drawer(false);MSG='';g.save();g.render()}
+function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
+async function fromReport(){const k=String(OPT.kod||'').trim().toUpperCase();if(!k)return;if(!url()){MSG='Brak adresu arkusza zgłoszeń.';refreshPanels();return}
+ busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
+
+/* ================= ZGŁOŚ UWAGĘ ================= */
+const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:true,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
+const tester=()=>{let t=ls.get('samorzad-tester','');if(!t){t='T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set('samorzad-tester',t)}return t};
+const myCodes=()=>ls.get('samorzad-zgl-kody',[]);
+const seen=()=>ls.get('samorzad-zgl-widziane',{});
+function ctxInfo(){const g=G(),S=g&&g.S;if(!S)return{};const ev=S.pending&&S.pending[0]&&g.EV[S.pending[0].id];
+ const ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'inna',os=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
+ return{tura:S.phase==='intro'?null:S.turn,faza:S.phase,widok:S.view,wydarzenie:S.showEv!==false&&ev?ev.title:null,przegladarka:br+' / '+os+' / '+innerWidth+'×'+innerHeight,wersja:document.lastModified}}
+function ctxLine(c){const g=G();return[c.tura?'tura '+c.tura+' ('+g.qlabel(c.tura)+')':'ekran startowy',c.faza!=='play'&&c.faza!=='intro'?'faza: '+c.faza:'',c.faza==='play'?'zakładka: '+c.widok:'',c.wydarzenie?'wydarzenie: „'+c.wydarzenie+'”':'',c.przegladarka].filter(Boolean).join(' · ')}
+function itemHTML(it,sn){const cls=STATUSY[it.status]||'s1',nw=it.odp&&it.zm&&(!sn[it.kod]||sn[it.kod]<it.zm);
+ return'<div class="tit'+(nw?' tnew':'')+'"><div class="ttop"><span>#'+esc(it.nr)+' · '+esc(it.kod)+' · '+esc(it.typ)+' · '+esc(new Date(it.data).toLocaleDateString('pl-PL',{day:'numeric',month:'long'}))+(nw?' · <b style="color:#a86a12">nowa odpowiedź</b>':'')+'</span><span class="tst '+cls+'">'+esc(it.status||'Do zrobienia')+'</span></div><p>'+esc(it.opis)+'</p>'+
+ (it.odp?'<div class="tans"><b>'+(it.status==='Zrobione'||it.status==='Odrzucone'?'Uzasadnienie':'Odpowiedź')+':</b> '+esc(it.odp)+'</div>':'')+'</div>'}
+function zglHTML(){const n=myCodes().length,c=ctxInfo();let b='',ft='';
+ if(ZG.tab==='new'){
+  if(ZG.ok){b='<div class="tok">Dziękujemy! Zgłoszenie przyjęte jako <b>#'+esc(ZG.ok.nr)+'</b>.<br>Kod zgłoszenia: <span class="tkod">'+esc(ZG.ok.kod)+'</span><br><span class="small">Status i naszą odpowiedź zobaczysz w zakładce „Moje zgłoszenia” w tej przeglądarce. Na innym urządzeniu wpisz tam ten kod.</span></div>';ft='<button class="tbt" data-t="znew">Napisz kolejne</button><button class="tbt p" data-t="zclose">Zamknij</button>'}
+  else{b=(url()?'':'<div class="tctx" style="background:#fbe9e9;color:#8a1022">Zgłoszenia nie są jeszcze podłączone do arkusza. Formularz zadziała, gdy adres arkusza zostanie dodany do gry.</div>')+
+   '<label class="tf">Czego dotyczy?</label><div class="tchips">'+TYPY.map(t=>'<button data-t="ztyp" data-x="'+esc(t)+'" class="'+(ZG.typ===t?'on':'')+'">'+esc(t==='Balans'?'Balans: za łatwo, za trudno':t)+'</button>').join('')+'</div>'+
+   '<label class="tf" for="tzopis">Opis: co się stało albo co proponujesz</label><textarea id="tzopis" data-tz="opis" maxlength="4000">'+esc(ZG.opis)+'</textarea>'+
+   '<label class="tf" for="tzpod">Podpis (opcjonalnie)</label><input id="tzpod" type="text" data-tz="podpis" maxlength="60" value="'+esc(ZG.podpis)+'">'+
+   '<label class="tctx"><input type="checkbox" data-tz="stan"'+(ZG.stan?' checked':'')+'><span>Dołącz stan gry: '+esc(ctxLine(c))+'. Pozwoli nam odtworzyć sytuację.</span></label>';
+   ft=(ZG.err?'<span class="terr">'+esc(ZG.err)+'</span>':'')+'<button class="tbt" data-t="zclose">Anuluj</button><button class="tbt p" data-t="zsend"'+(ZG.sending||!url()?' disabled':'')+'>'+(ZG.sending?'Wysyłam…':'Wyślij')+'</button>'}}
+ else{const sn=seen();
+  b=(ZG.loading?'<p>Wczytuję…</p>':ZG.err?'<p class="terr">'+esc(ZG.err)+'</p>':'')+
+   (ZG.list&&ZG.list.length?ZG.list.slice().sort((a,b)=>b.nr-a.nr).map(it=>itemHTML(it,sn)).join(''):(!ZG.loading&&!ZG.err?'<p>Nie masz jeszcze zgłoszeń z tej przeglądarki.</p>':''))+
+   '<label class="tf">Zgłaszałeś z innego urządzenia? Wpisz kod zgłoszenia</label><div style="display:flex;gap:8px"><input type="text" data-tz="kod" placeholder="WRZ-…" value="'+esc(ZG.kod)+'" style="max-width:160px"><button class="tbt" data-t="zaddkod">Dodaj</button></div>';
+  ft='<button class="tbt" data-t="zrefresh">Odśwież</button><button class="tbt p" data-t="zclose">Zamknij</button>'}
+ return'<div class="tw0" role="dialog" aria-label="Zgłoś uwagę"><div class="ttabs"><button data-t="ztab" data-x="new" class="'+(ZG.tab==='new'?'on':'')+'">Nowe zgłoszenie</button><button data-t="ztab" data-x="my" class="'+(ZG.tab==='my'?'on':'')+'">Moje zgłoszenia'+(n?' ('+n+')':'')+(ZG.unseen?'<span class="tdot">'+ZG.unseen+' nowe</span>':'')+'</button><button class="tx" data-t="zclose" aria-label="Zamknij">×</button></div><div class="tbd">'+b+'</div><div class="tft">'+ft+'</div></div>'}
+function zgl(open){let m=document.getElementById('tzgl');if(open===false){if(m)m.remove();return}
+ if(!m){m=document.createElement('div');m.id='tzgl';m.className='tmdl';document.body.appendChild(m)}
+ const ta=document.getElementById('tzopis'),pos=ta&&document.activeElement===ta?ta.selectionStart:null;
+ m.innerHTML=zglHTML();if(pos!=null){const t=document.getElementById('tzopis');t.focus();t.setSelectionRange(pos,pos)}}
+async function fetchList(mark){if(!url())return;const codes=myCodes();const t=ls.get('samorzad-tester','');if(!codes.length&&!t)return;
+ ZG.loading=true;ZG.err='';if(document.getElementById('tzgl'))zgl();
+ try{const r=await fetch(url()+'?akcja=lista&tester='+encodeURIComponent(t)+'&kody='+encodeURIComponent(codes.join(',')));const j=await r.json();if(!j.ok)throw new Error(j.blad||'błąd serwera');ZG.list=j.lista||[];
+  const kc=new Set(codes);ZG.list.forEach(it=>kc.add(it.kod));ls.set('samorzad-zgl-kody',[...kc]);
+  const sn=seen();ZG.unseen=ZG.list.filter(it=>it.odp&&it.zm&&(!sn[it.kod]||sn[it.kod]<it.zm)).length;
+  if(mark){const s2=seen();ZG.list.forEach(it=>{if(it.zm)s2[it.kod]=it.zm});ls.set('samorzad-zgl-widziane',s2);setTimeout(()=>{ZG.unseen=0;badge()},0)}
+ }catch(e){ZG.err='Nie udało się pobrać zgłoszeń ('+e.message+').'}
+ ZG.loading=false;if(document.getElementById('tzgl'))zgl();badge()}
+async function send(){const opis=ZG.opis.trim();if(opis.length<5){ZG.err='Opisz proszę, o co chodzi.';zgl();return}
+ ZG.sending=true;ZG.err='';zgl();const c=ctxInfo();let stan=null;if(ZG.stan){try{stan=JSON.stringify(G().S)}catch(e){}}
+ ls.set('samorzad-podpis',ZG.podpis);
+ try{const r=await fetch(url(),{method:'POST',body:JSON.stringify({akcja:'dodaj',tester:tester(),typ:ZG.typ,opis,podpis:ZG.podpis.trim(),kontekst:ctxLine(c)+' · wersja '+c.wersja,stan})});const j=await r.json();if(!j.ok)throw new Error(j.blad||'błąd serwera');
+  ZG.ok=j;ZG.opis='';const k=myCodes();k.push(j.kod);ls.set('samorzad-zgl-kody',k);
+ }catch(e){ZG.err='Nie udało się wysłać ('+e.message+'). Spróbuj za chwilę.'}
+ ZG.sending=false;zgl()}
+function badge(){document.querySelectorAll('[data-t="zopen"] .tdot').forEach(e=>e.remove());if(ZG.unseen)document.querySelectorAll('[data-t="zopen"]').forEach(b=>b.insertAdjacentHTML('beforeend','<span class="tdot">nowa odpowiedź</span>'))}
+
+/* ================= HACZYKI WYWOŁYWANE PRZEZ GRĘ ================= */
+window.TESTY={
+ on:ON,
+ intro(){return(ZGL_WLACZONE?'<p class="tlink" style="margin:-8px 28px 16px"><a href="#" data-t="zopen">✉ Zgłoś błąd albo uwagę</a> · wersja testowa gry</p>':'')+(ON?panelHTML(false):'')},
+ nav(){if(!ZGL_WLACZONE&&!ON)return'';return'<div class="tnav">'+(ON?'<button class="tnar" data-t="dopen">🔧 Narzędzia testowe</button>':'')+(ZGL_WLACZONE?'<button class="tzgl" data-t="zopen">✉ Zgłoś uwagę</button>':'')+'</div>'},
+ post(){const S=G()&&G().S;if(!S)return;
+  let f=document.getElementById('tfab');const need=ZGL_WLACZONE&&S.phase!=='intro'&&(S.phase!=='play'||!!document.querySelector('.modalbg'));
+  if(need&&!f){f=document.createElement('button');f.id='tfab';f.className='tfab';f.dataset.t='zopen';f.textContent='✉ Zgłoś uwagę';document.body.appendChild(f)}else if(!need&&f)f.remove();
+  if(ON){hiddenBox();if(document.getElementById('tdrawer'))drawer(true)}badge()},
+ after(a){if(!ON||!OPT.free)return;const g=G(),S=g.S;if(!S||S.phase!=='play'||a==='end')return;const mx=g.maxAP();if(S.ap<mx){const k=mx-S.ap;S.ap+=k;S.ap0=(S.ap0||0)+k}}
+};
+
+/* ================= ZDARZENIA ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;const t=b.dataset.t,x=b.dataset.x,g=G();
+ if(b.tagName==='A')e.preventDefault();
+ switch(t){
+  case'jump':MSG='';jump(x);break;
+  case'apply':applyRes();g.save();g.render();break;
+  case'gov':forceGov(g.S,g);g.save();g.render();break;
+  case'ev':{const S=g.S,n=S.pending.length;g.addEv(OPT.ev);if(S.pending.length===n){MSG='Wydarzenie „'+OPT.ev+'” nie może teraz wystąpić (warunki niespełnione).';refreshPanels();return}MSG='';S.showEv=true;drawer(false);g.save();g.render();break}
+  case'dl':download();break;case'ul':upload();break;case'fromrep':fromReport();break;
+  case'dopen':MSG='';drawer(true);break;case'dclose':drawer(false);break;
+  case'zopen':ZG.ok=null;ZG.err='';ZG.tab=ZG.unseen?'my':'new';zgl(true);if(ZG.tab==='my')fetchList(true);break;
+  case'zclose':zgl(false);break;
+  case'ztab':ZG.tab=x;ZG.err='';zgl();if(x==='my')fetchList(true);break;
+  case'ztyp':ZG.typ=x;zgl();break;
+  case'zsend':send();break;
+  case'znew':ZG.ok=null;zgl();break;
+  case'zrefresh':fetchList(true);break;
+  case'zaddkod':{const k=ZG.kod.trim().toUpperCase();if(!/^WRZ-[A-Z0-9]{4}$/.test(k)){ZG.err='Kod wygląda tak: WRZ-7K3Q.';zgl();return}const c=myCodes();if(!c.includes(k))c.push(k);ls.set('samorzad-zgl-kody',c);ZG.kod='';fetchList(true);break}
+ }});
+document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('tmdl')){if(e.target.id==='tzgl')zgl(false);else drawer(false)}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.tz){const k=el.dataset.tz;ZG[k]=el.type==='checkbox'?el.checked:el.value}});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.tz==='stan'){ZG.stan=el.checked;return}
+ if(!el.dataset.tk)return;const k=el.dataset.tk;OPT[k]=el.type==='checkbox'?el.checked:el.value;if(k!=='kod')saveOpt();
+ if(['turn','gov','ev','hidden'].includes(k)){if(k==='hidden')hiddenBox();refreshPanels()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('tzgl')){zgl(false);e.stopPropagation()}else if(document.getElementById('tdrawer')){drawer(false);e.stopPropagation()}}},true);
+// Po starcie: sprawdź, czy są nowe odpowiedzi na zgłoszenia z tej przeglądarki.
+if(ZGL_WLACZONE)setTimeout(()=>{if(myCodes().length)fetchList(false)},1500);
+})();
+</script>
+<!-- ===== /TESTY ===== -->
 <script>
 {
 /* ================= DANE ================= */
@@ -284,8 +621,10 @@ const RECRUITS=[
 const START={RP:[38,45,36,43,34,38],BO:[12,10,8,12,14,6],PL:[15,20,35,22,24,42],TR:[55,38,30,35,48,22]};
 
 /* ================= NARZĘDZIA ================= */
-const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=()=>Math.random(),rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(R()*a.length)];
+// Haczyki modułu testowego (blok TESTY na początku strony). Bez niego zwracają ''.
+const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window.TESTY[k]?window.TESTY[k](...a)||'':''}catch(e){console.error(e);return''}};
 const zl=v=>(Math.round(v/1000)).toLocaleString('pl-PL')+' tys. zł';
 const sg=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString('pl-PL');
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
@@ -1338,7 +1677,7 @@ function vIntro(){const has=load(),can=has&&has.v===3&&has.phase!=='intro'&&has.
  return'<div class="bipstart">'+bipBar('Samorząd Manager · gra o władzy lokalnej')+
  '<div class="bipmain"><div class="bipt"><div class="bipcrumb">Strona główna › Gry › Samorząd Manager</div><h1>Samorząd Manager</h1><p class="bipsub">Symulacja klubu radnych w fikcyjnym mieście Wierzbin. Jakiekolwiek podobieństwo do prawdziwych sesji rady jest niestety zamierzone.</p>'+
  '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><label><input type="checkbox" data-a="skiptut" '+(skipTut()?'checked':'')+'> Pomiń samouczek</label></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+')</a></p>':'')+'</div>'+
- '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+
+ '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+TH('intro')+
  '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Data wytworzenia: 06.12.2026</span><span>Liczba odwiedzin: 048 213</span><span><a href="#" data-a="credits">Autorzy i licencje muzyki</a></span></div></div>'}
 
 function vYear(){const Y=S.yr,s=Y.sum;
@@ -1387,7 +1726,7 @@ function tutLayer(){const H=S.hint&&!S.tut?HINT[S.hint]:null,T=H||TUT[S.tut-1];i
   const wide=innerWidth>820,bw=Math.min(340,innerWidth-16);bx.style.width=bw+'px';
   if(wide){bx.style.left=(rc.right+18)+'px';bx.style.top=Math.max(8,Math.min(rc.top-10,innerHeight-260))+'px'}else{bx.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}}
  L.querySelector('.tutbox .btn.pri').focus()}
-function render(){render0();if(typeof document!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST__)){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
+function render(){render0();TH('post');if(typeof document!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST__)){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
 function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
@@ -1409,7 +1748,7 @@ function render0(){const root=document.getElementById('root');
  (S.pending.length?'<button class="inboxbtn" data-a="inbox">Decyzje: '+S.pending.length+'</button>':'')+
  '<button class="endbtn" data-a="end" '+(S.pending.length?'disabled':'')+'>'+(S.turn>=10?'Ruszaj z kampanią':'Zakończ półrocze')+'</button></header>'+
  '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
- '<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.showEv!==false&&S.pending.length?vEvent():'');
+ TH('nav')+'<button data-a="newgame" style="'+(TH('nav')?'':'margin-top:auto;')+'opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.showEv!==false&&S.pending.length?vEvent():'');
 }
 
 /* ================= OBSŁUGA ================= */
@@ -1461,7 +1800,7 @@ function act(a,ds,el){
   case 'nego':negotiate();return;
   default:return;
  }
- save();render();
+ TH('after',a);save();render();
 }
 function change(a,ds,el){
  if(a==='role')A.role(+ds.p,el.value);
@@ -1485,7 +1824,7 @@ function change(a,ds,el){
   if(el.checked&&!on){if(komMem(k).length>=KOMMAX||komN(p)>=2||(paid&&S.ap<1)){render();return}L.push(pid);if(paid){S.ap--;log(p.name+' wchodzi do: '+KOMS.find(K=>K.k===k).n+'.','e')}}
   else if(!el.checked&&on){if(paid&&(komN(p)<=1||S.ap<1)){render();return}L.splice(L.indexOf(pid),1);if(paid){S.ap--;log(p.name+' odchodzi z: '+KOMS.find(K=>K.k===k).n+'.','e')}}}
  else return;
- save();render();
+ TH('after',a);save();render();
 }
 if(typeof document!=='undefined'&&!window.__TEST__){
  addEventListener('resize',()=>{if(S&&(S.tut||S.hint)&&S.phase==='play')tutLayer()});
@@ -1494,7 +1833,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
  newGame();S.phase='intro';render();
 }
-if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={get S(){return S},set S(v){S=v},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>cl(.2+(S.rel.BO+S.rel.PL)/250+S.cap/300,.05,.85),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
