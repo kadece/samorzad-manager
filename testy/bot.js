@@ -82,7 +82,7 @@ function election(G){const S=G.S;S.elec.shown=6;const s=S.elec.r.seats;
   for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*G.chance(k),1);if(v>bv){bv=v;bestC=c}}
   if(!bestC){G.finishLose();return}
   Object.keys(S.elec.sel).forEach(k=>S.elec.sel[k]=bestC.includes(k));G.negotiate()}}
-function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();G.act('go',{});if(G.S.phase==='kom'){const rad=G.S.people.filter(p=>p.radny&&!p.gone);const K=['rew','bud','inf','zdr','kul'];rad.forEach((p,i)=>{const el={checked:true};G.change('komT',{k:K[i%5],p:String(p.id)},el)});G.act('komOk',{})}G.S.phase='play';let guard=0;const tr={};
+function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();if(process.env.DIFF)G.S.diff=process.env.DIFF;G.act('go',{});if(G.S.phase==='kom'){const rad=G.S.people.filter(p=>p.radny&&!p.gone);const K=['rew','bud','inf','zdr','kul'];rad.forEach((p,i)=>{const el={checked:true};G.change('komT',{k:K[i%5],p:String(p.id)},el)});G.act('komOk',{})}G.S.phase='play';let guard=0;const tr={};
  while(G.S.phase!=='end'&&guard++<200){const S=G.S;
   if(S.phase==='year'){yearPlan(G,name);continue}
   if(S.phase==='camp'){campaign(G,name);continue}
@@ -97,7 +97,7 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   const views=['pulpit','teren','kadra','miasto','rada','media','sondaze','kampania','wladza'];for(const v of views){S.view=v;G.render()}S.view='pulpit';
   G.act('end',{});
  }
- const S=G.S;return{sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null}}
+ const S=G.S;return{sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
 module.exports={run,STRATS};
 if(require.main===module){const names=ONLY?ONLY.split(','):Object.keys(STRATS);
  for(const n of names){let SL=0,SY=0,rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
