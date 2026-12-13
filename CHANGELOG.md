@@ -1,5 +1,50 @@
 # Dziennik zmian
 
+## 1.3 „Ludzie, ludzie…”, część 1/5: profile postaci (wersja testowa)
+
+Zakres: moduł 3 specyfikacji, część 1 (profile radnych i działaczy). Mechanika poziomów trudności z 1.2 bez zmian.
+
+### Akta osobowe
+- Kliknięcie nazwiska albo portretu (Kadra, synekury, rynek działaczy, Komisje) otwiera kartę w stylu akt osobowych z pieczątką „POUFNE”: I. Dane osobowe, II. Charakterystyka, III. Kariera polityczna, IV. Obowiązki, V. Oczekiwania, VI. Historia. Zamykanie przyciskiem ✕, „Zamknij akta” albo klawiszem Esc. Otwarte akta zostają po odświeżeniu strony.
+- Każda z 22 postaci (12 startowych, 8 z rynku działaczy, Marcin Gaweł i Krzysztof Zięba z wydarzeń) ma ręcznie napisaną biografię (3–5 zdań), wykształcenie, staż w samorządzie, poprzednią działalność polityczną oraz historię funkcji i kandydowania sprzed 2025 r. Postaci z rynku działaczy mają profil przypisany do portretu, bo imię i nazwisko losuje gra.
+- Historia w trakcie gry zapisuje się sama, wyłącznie z rzeczywistych zdarzeń: funkcje w klubie, stanowiska i odwołania, obietnice, synekury, komisje, przystąpienie do klubu, odwołanie przewodniczącego oraz kandydowanie z prawdziwym wynikiem wyborów (miejsce na liście, liczba głosów, mandat lub jego brak; kandydatura na prezydenta z wynikiem I tury).
+
+### Nowe parametry (0–100)
+- Ambicja, uczciwość, odporność na stres, popularność lokalna, wpływy wewnętrzne. Wartości przypisane ręcznie do każdej postaci, stałe w każdej grze (bez losowania).
+- Ambicja zastępuje dotychczasową ambicję 1–20 (stara wartość = ambicja / 5, więc istniejące mechaniki działają jak dotąd). Wartości dobrane tak, żeby odpowiadały dotychczasowym średnim. Losowe wahanie ambicji ±4 przy nowej grze zniknęło; pozostałe losowanie (lojalność, dyskrecja, rynek działaczy, oczekiwania) jest identyczne jak w 1.2.
+- W tej części parametry są opisem postaci; ich wpływ na mechaniki (nepotyzm, kryzysy, wynik indywidualny, wpływ na innych) przyjdzie w kolejnych częściach 1.3.
+
+### Widoczność wg poziomu
+- Samorządowiec: dokładne liczby z paskiem.
+- Stary wyjadacz: bardzo niska / niska / przeciętna / wysoka / bardzo wysoka (wpływy: bardzo małe … bardzo duże). Progi: 0–19, 20–39, 40–59, 60–79, 80–100.
+- Polska powiatowa: obserwacje zachowania (75 tekstów: 5 parametrów × 5 progów × 3 warianty, z formami męskimi i żeńskimi), stałe w obrębie półrocza.
+
+### Kadra
+- Widok główny bez zmian w układzie. Doszło sortowanie: ambicja, uczciwość, odporność na stres, popularność lokalna, wpływy wewnętrzne. Na łatwym według wartości, na normalnym i trudnym według progu, a w obrębie progu alfabetycznie, więc kolejność nie zdradza ukrytych wartości. Wybrany parametr pokazuje się pod nazwiskiem.
+- Skrót „A” zniknął z wiersza cech (K, Ch, D); ambicja jest w aktach i w sortowaniu.
+
+### Zapisy
+- Zapis w wersji 6. Zapisy v3–v5 dostają profile bez zmiany dotychczasowych cech (kompetencje, charyzma, ambicja, dyskrecja, lojalność); ambicja 0–100 liczona z zapisanej ambicji, pozostałe parametry z profilu; historia gry pusta (bez dorabiania przeszłości).
+- Struktury pod kolejne części: `traits` (cechy osobowości), `ties` (relacje między ludźmi), `fac` (frakcja) przy każdej osobie i `S.facs` w stanie gry.
+
+### Konfiguracja
+- Profile: obiekt `PROF` w `index.html` (klucz: imię i nazwisko albo plik portretu; `v` = [ambicja, uczciwość, odporność, popularność, wpływy]).
+- Nazwy parametrów: `PRM`, nazwy progów: `PRBL`, obserwacje: `PRO` (`[forma męska|forma żeńska]`).
+
+### Pliki
+- Zmienione: `index.html`, `CHANGELOG.md`, `testy/przegladarka-1.2.js` (sprawdza zapis w wersji co najmniej 5).
+- Nowe: `testy/test-1.3-profile.js`, `testy/przegladarka-1.3-profile.js`, `testy/wyniki-balansu-1.3.txt`.
+
+### Testy
+- `node testy/test-1.3-profile.js ../index.html /tmp/old12.html`: 497 zaliczonych, 0 niezaliczonych (komplet profili, długość i unikalność biografii, stałe parametry, zgodność losowania z 1.2, progi i obserwacje, niezmienność widoku i sortowania w obrębie progu, sekcje akt na 3 poziomach dla wszystkich postaci, historia funkcji i kandydowania z pełnej kadencji bota, migracja v4 i v5, odświeżenie).
+- `node testy/test-1.2.js`: 160/160. Regresja łatwy = normalny: 48/48 identycznych gier.
+- Przeglądarka: `przegladarka-1.3-profile.js` 68/68 (otwieranie z portretu, nazwiska, rynku działaczy i Komisji, ✕, Esc, odświeżenie, sortowanie na 3 poziomach, historia nowej funkcji, telefon bez przewijania w bok, brak błędów JS); `przegladarka-1.2.js` 65/65.
+
+### Znane ograniczenia i balans
+- Wiek postaci się nie zmienia w trakcie kadencji (jak dotąd).
+- Bez losowego wahania ambicji wyniki botów lekko się przesunęły (np. strategia „teren” na łatwym 12% → 28% wygranych, „dobry” 55% → 50%; 60 gier na strategię, więc część to szum). Szczegóły: `testy/wyniki-balansu-1.3.txt`.
+- Na trudnym bot „dobry” nadal nie przeprowadza przewrotu (0%), co zostało z 1.2 do dalszego balansu.
+
 ## 1.2 „Polityka to sztuka niewiedzy” (wersja testowa)
 
 Zakres: moduł 2 specyfikacji Samorząd Manager 2.0 (poziomy trudności i informacja niepełna), punkty 1–21.

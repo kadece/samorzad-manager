@@ -1,0 +1,42 @@
+Wyniki symulacji botów, wersja 1.3 część 1/5 (60 gier na strategię, ziarna stałe)
+Uwaga: strategia 'mieszana' losuje decyzje własnym, nieustalonym generatorem bota.
+
+== easy
+happeningi     wygr  23% mand   8.4 udział  26.4 zauf 40.1 RP 35.2 tecz 1 przewrót 0% słupy 14.6 symp 12.2 relBO/PL 15/-11 {"bez":46,"koalicja":14} 
+teren          wygr  28% mand  11.2 udział  32.7 zauf 50.0 RP 33.9 tecz 0 przewrót 0% słupy 1.1 symp 25.7 relBO/PL 20/-23 {"bez":43,"koalicja":17} 
+dogadywanie    wygr  43% mand   8.8 udział  27.4 zauf 40.0 RP 35.1 tecz 0 przewrót 0% słupy 6.3 symp 20.5 relBO/PL 39/28 {"bez":34,"koalicja":26} 
+lapowki        wygr   5% mand   8.3 udział  26.0 zauf 32.2 RP 35.1 tecz 100 przewrót 0% słupy 16.6 symp 9.7 relBO/PL 6/5 {"bez":57,"koalicja":3} 
+lapowki_umiar  wygr  33% mand  10.0 udział  30.2 zauf 45.8 RP 35.1 tecz 84 przewrót 0% słupy 0.0 symp 26.7 relBO/PL 6/-4 {"bez":40,"koalicja":20} 
+media          wygr  10% mand   8.6 udział  27.1 zauf 37.0 RP 34.9 tecz 0 przewrót 0% słupy 16.5 symp 10.1 relBO/PL 12/-12 {"bez":54,"koalicja":6} 
+atak           wygr   3% mand   7.7 udział  26.3 zauf 33.1 RP 19.9 tecz 97 przewrót 0% słupy 16.8 symp 10.0 relBO/PL 15/-13 {"bez":58,"koalicja":2} 
+interpelacje   wygr  28% mand   9.8 udział  28.7 zauf 36.4 RP 27.6 tecz 0 przewrót 0% słupy 16.3 symp 10.3 relBO/PL 12/-16 {"bez":43,"koalicja":17} 
+kasa_kampania  wygr  28% mand   9.7 udział  29.0 zauf 34.1 RP 35.0 tecz 15 przewrót 0% słupy 16.6 symp 10.3 relBO/PL 21/-22 {"bez":43,"koalicja":17} 
+dobry          wygr  50% mand   9.9 udział  29.7 zauf 44.1 RP 32.4 tecz 0 przewrót 17% słupy 4.7 symp 22.1 relBO/PL 30/35 {"koalicja":30,"bez":30} 
+wladza         wygr  43% mand   9.7 udział  29.2 zauf 48.1 RP 35.1 tecz 0 przewrót 3% słupy 0.1 symp 26.8 relBO/PL 34/24 {"bez":34,"koalicja":26} 
+mieszana       wygr  47% mand  10.3 udział  30.3 zauf 50.5 RP 33.6 tecz 4 przewrót 2% słupy 0.0 symp 26.6 relBO/PL 17/1 {"koalicja":28,"bez":32} 
+== normal
+happeningi     wygr  23% mand   8.4 udział  26.4 zauf 40.1 RP 35.2 tecz 1 przewrót 0% słupy 14.6 symp 12.2 relBO/PL 15/-11 {"bez":46,"koalicja":14} 
+teren          wygr  28% mand  11.2 udział  32.7 zauf 50.0 RP 33.9 tecz 0 przewrót 0% słupy 1.1 symp 25.7 relBO/PL 20/-23 {"bez":43,"koalicja":17} 
+dogadywanie    wygr  43% mand   8.8 udział  27.4 zauf 40.0 RP 35.1 tecz 0 przewrót 0% słupy 6.3 symp 20.5 relBO/PL 39/28 {"bez":34,"koalicja":26} 
+lapowki        wygr   5% mand   8.3 udział  26.0 zauf 32.2 RP 35.1 tecz 100 przewrót 0% słupy 16.6 symp 9.7 relBO/PL 6/5 {"bez":57,"koalicja":3} 
+lapowki_umiar  wygr  33% mand  10.0 udział  30.2 zauf 45.8 RP 35.1 tecz 84 przewrót 0% słupy 0.0 symp 26.7 relBO/PL 6/-4 {"bez":40,"koalicja":20} 
+media          wygr  10% mand   8.6 udział  27.1 zauf 37.0 RP 34.9 tecz 0 przewrót 0% słupy 16.5 symp 10.1 relBO/PL 12/-12 {"bez":54,"koalicja":6} 
+atak           wygr   3% mand   7.7 udział  26.3 zauf 33.1 RP 19.9 tecz 97 przewrót 0% słupy 16.8 symp 10.0 relBO/PL 15/-13 {"bez":58,"koalicja":2} 
+interpelacje   wygr  28% mand   9.8 udział  28.7 zauf 36.4 RP 27.6 tecz 0 przewrót 0% słupy 16.3 symp 10.3 relBO/PL 12/-16 {"bez":43,"koalicja":17} 
+kasa_kampania  wygr  28% mand   9.7 udział  29.0 zauf 34.1 RP 35.0 tecz 15 przewrót 0% słupy 16.6 symp 10.3 relBO/PL 21/-22 {"bez":43,"koalicja":17} 
+dobry          wygr  50% mand   9.9 udział  29.7 zauf 44.1 RP 32.4 tecz 0 przewrót 17% słupy 4.7 symp 22.1 relBO/PL 30/35 {"koalicja":30,"bez":30} 
+wladza         wygr  43% mand   9.7 udział  29.2 zauf 48.1 RP 35.1 tecz 0 przewrót 3% słupy 0.1 symp 26.8 relBO/PL 34/24 {"bez":34,"koalicja":26} 
+mieszana       wygr  48% mand  10.2 udział  30.0 zauf 50.3 RP 33.7 tecz 4 przewrót 0% słupy 0.0 symp 26.6 relBO/PL 17/5 {"koalicja":29,"bez":31} 
+== hard
+happeningi     wygr  13% mand   8.3 udział  26.3 zauf 40.2 RP 35.1 tecz 1 przewrót 0% słupy 14.8 symp 12.2 relBO/PL 14/-9 {"bez":52,"koalicja":8} 
+teren          wygr  25% mand  11.3 udział  32.7 zauf 50.2 RP 33.8 tecz 0 przewrót 0% słupy 0.8 symp 26.4 relBO/PL 21/-24 {"koalicja":15,"bez":45} 
+dogadywanie    wygr  30% mand   8.8 udział  27.2 zauf 40.4 RP 35.1 tecz 0 przewrót 0% słupy 6.3 symp 20.6 relBO/PL 36/24 {"bez":42,"koalicja":18} 
+lapowki        wygr  15% mand   8.1 udział  25.7 zauf 32.4 RP 34.9 tecz 100 przewrót 0% słupy 17.0 symp 9.7 relBO/PL 7/3 {"bez":51,"koalicja":9} 
+lapowki_umiar  wygr  27% mand   9.9 udział  29.9 zauf 45.0 RP 35.0 tecz 85 przewrót 0% słupy 0.0 symp 26.9 relBO/PL 7/-4 {"bez":44,"koalicja":16} 
+media          wygr  20% mand   8.4 udział  26.9 zauf 36.9 RP 35.0 tecz 0 przewrót 0% słupy 16.9 symp 10.1 relBO/PL 14/-12 {"bez":48,"koalicja":12} 
+atak           wygr   3% mand   7.6 udział  25.8 zauf 33.2 RP 21.0 tecz 96 przewrót 0% słupy 16.9 symp 10.1 relBO/PL 14/-11 {"bez":58,"koalicja":2} 
+interpelacje   wygr  23% mand   9.6 udział  28.5 zauf 36.3 RP 28.1 tecz 0 przewrót 0% słupy 16.8 symp 10.0 relBO/PL 12/-17 {"bez":46,"koalicja":14} 
+kasa_kampania  wygr  30% mand   9.4 udział  29.0 zauf 34.3 RP 35.2 tecz 14 przewrót 0% słupy 17.0 symp 10.1 relBO/PL 20/-24 {"bez":42,"koalicja":18} 
+dobry          wygr  42% mand  10.0 udział  29.5 zauf 44.1 RP 32.4 tecz 0 przewrót 0% słupy 4.8 symp 22.3 relBO/PL 31/33 {"bez":35,"koalicja":25} 
+wladza         wygr  40% mand   9.9 udział  29.4 zauf 47.7 RP 34.8 tecz 0 przewrót 0% słupy 0.0 symp 27.0 relBO/PL 33/23 {"bez":36,"koalicja":24} 
+mieszana       wygr  47% mand  10.4 udział  30.1 zauf 50.3 RP 33.8 tecz 4 przewrót 0% słupy 0.0 symp 26.8 relBO/PL 15/1 {"bez":32,"koalicja":28} 

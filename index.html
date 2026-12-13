@@ -269,6 +269,35 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .dstamp{position:absolute;right:14px;top:12px;transform:rotate(-12deg);border:3px solid #b3261e;color:#b3261e;font:700 17px 'PT Sans',sans-serif;padding:2px 10px;letter-spacing:2px;border-radius:4px;opacity:.85}
 .declass dl{margin:10px 0}.declass dl div{margin:0 0 9px}.declass dt{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px}.declass dd{margin:2px 0 0}
 @media (max-width:820px){.dgrid{grid-template-columns:1fr}.dform{padding:14px}.dbtns{flex-direction:column-reverse;align-items:stretch}.declass h3{padding-right:0;margin-top:26px}.loyc{min-width:0}}
+/* 1.3 akta osobowe */
+.plink{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;border-radius:8px}
+.plink:hover b,.plink:focus-visible b{text-decoration:underline}
+.plink:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.modal.akta{max-width:760px;background:#fbf8f1;border-radius:6px;font-family:inherit}
+.akhead{position:relative;background:#efe7d6;border-bottom:2px solid var(--ink);padding:14px 56px 12px 20px}
+.akhead small{display:block;font:600 11px/1.3 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b5f48}
+.akhead h2{margin:4px 0 0;font-size:24px}
+.akst{position:absolute;right:58px;top:14px;border:2px solid #b3261e;color:#b3261e;font:700 12px 'Archivo Narrow',sans-serif;letter-spacing:.15em;padding:2px 8px;transform:rotate(-6deg);border-radius:3px}
+.akx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:16px;cursor:pointer}
+.akbody{display:grid;grid-template-columns:160px 1fr;gap:18px;padding:16px 20px}
+.akmain h3{font:700 13px 'Archivo Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #cdbf9f;padding-bottom:3px;margin:16px 0 8px}
+.akmain h3:first-child{margin-top:0}
+.akmain h4{font-size:13px;margin:10px 0 4px}
+.akt{width:100%;border-collapse:collapse;font-size:14px}
+.akt th{text-align:left;font-weight:500;color:#5f5a4e;width:42%;padding:4px 8px 4px 0;vertical-align:top;border-bottom:1px dotted #d9cfb8}
+.akt td{padding:4px 0;border-bottom:1px dotted #d9cfb8}
+.akbio{font-style:italic;background:#fff;border-left:3px solid #cdbf9f;padding:8px 12px;margin:0 0 8px}
+.phist{list-style:none;padding:0;margin:0;font-size:14px}
+.phist li{padding:3px 0;border-bottom:1px dotted #d9cfb8;display:flex;gap:10px}
+.pyr{flex:0 0 96px;color:#6b5f48;font-variant-numeric:tabular-nums}
+.pnum{display:inline-flex;align-items:center;gap:8px}
+.pbar{display:inline-block;width:80px;height:6px;background:#e5d9c6;border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.akfoot{padding:0 20px 8px;text-align:right}
+.akta .sign{padding:0 20px 14px;margin:0}
+.ksort{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.kprm{margin-top:2px}
+@media (max-width:820px){.akbody{grid-template-columns:1fr;padding:12px 14px}.akside{display:flex;justify-content:center}.akside .pt-m{width:112px;height:150px}.akhead{padding:12px 52px 10px 14px}.akst{position:static;display:inline-block;margin-top:6px}.akta .sign{padding-bottom:80px}.akt th{width:46%}.pyr{flex-basis:84px}.akhead h2{font-size:20px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -687,7 +716,7 @@ function mkPool(){
  const sur=RSURN.filter(x=>!used.has(x)).sort(()=>R()-.5);
  return RECRUITS.map(a=>a.slice()).sort(()=>R()-.5).map((a,i)=>{const g=a[0],gen=a[1]<36?0:a[1]<55?1:2;
   const fn=pick(RNAMES[g][gen].filter(x=>!usedF.has(x)));usedF.add(fn);let sn=sur[i];if(g==='k')sn=sn.replace(/ki$/,'ka');
-  a[0]=fn+' '+sn;const p=mkPerson(a,100+i);p.pk=a[11];return p});
+  a[0]=fn+' '+sn;return mkPerson(a,100+i,a[11])});
 }
 const START={RP:[38,45,36,43,34,38],BO:[12,10,8,12,14,6],PL:[15,20,35,22,24,42],TR:[55,38,30,35,48,22]};
 
@@ -699,19 +728,19 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.2',SAVE_V=5;
+const VER='1.3',SAVE_V=6;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  ui:{clickGuard:450,riskLoy:35,peopleMax:3,dueSoon:1},
  fin:{lowCash:30000,stallLoy:-3,stallImg:-1,suspLoy:-6,dropImg:-2,dropLoy:-10,loanIn:30000,loanBack:36000,loanDue:2,loanLoy:-2,loanMax:2,loanLastTurn:8,unpaidLoy:-3,crisisAfter:2,crisisCd:3,donorMin:30000,donorMax:50000,donorTz:4,donorEli:-3,skarbLoy:-5,campNeed:[60000,90000],horizon:4,histN:4}
 };
 /* Migracja zapisu: zapisy v3 (sprzed 1.1) dostają brakujące pola i działają dalej */
-function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
-const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===SAVE_V));
+function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
+const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===SAVE_V));
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
-const VER_NAME='Polityka to sztuka niewiedzy';
+const VER_NAME='Ludzie, ludzie…';
 const DIFF={
  easy:{n:'Samorządowiec',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
@@ -731,6 +760,170 @@ const DIFF={
   mod:{negEv:1.15,posEv:.9,pollErr:1.25,nego:.9,scandal:1.15,unmet:1.15,rival:1.15}}
 };
 const DORDER=['easy','normal','hard'];
+/* ================= 1.3 PROFILE POSTACI ================= */
+/* Stałe dane profilu: klucz = imię i nazwisko (postaci stałe) albo plik portretu (rynek działaczy, imiona losowane).
+   v: [ambicja, uczciwość, odporność na stres, popularność lokalna, wpływy wewnętrzne], skala 0–100, przypisane ręcznie.
+   staz: lata w samorządzie na początku 2025 r.; fh: funkcje przed 2025 r.; ch: kandydowanie przed 2025 r. */
+const PROF={
+ 'Anna Wrzosek':{edu:'wyższe, filologia polska',staz:11,prev:'Dwie kadencje w radzie osiedla Stare Miasto, potem współzałożycielka Wspólnego Miasta.',
+  bio:'Uczy polskiego w liceum przy rynku od piętnastu lat i potrafi uciszyć salę sesyjną tym samym spojrzeniem, którym ucisza trzecią klasę. Do polityki weszła przez protest w obronie kasztanowców na Plantach, które zresztą wycięto, ale z przeprosinami w lokalnej gazecie. Prowadzi klub jak wycieczkę szkolną: wszyscy mają wrócić w komplecie i nikt nie może zgubić legitymacji. Ma słabość do uchwał pisanych pełnymi zdaniami.',
+  v:[45,80,65,70,85],fh:[[2014,'radna osiedla Stare Miasto'],[2018,'przewodnicząca rady osiedla Stare Miasto'],[2021,'współzałożycielka i pierwsza przewodnicząca Wspólnego Miasta']],ch:[[2018,'rada miasta, Stare Miasto, 4. miejsce: bez mandatu (612 głosów)'],[2024,'rada miasta, Stare Miasto, „jedynka”: mandat']]},
+ 'Tomasz Kęsik':{edu:'średnie techniczne, kursy zarządzania',staz:1,prev:'Członek cechu kupców, wcześniej krótko w młodzieżówce partii, której dziś nikt nie pamięta.',
+  bio:'Prowadzi hurtownię chemii gospodarczej na Garbarni i ma w telefonie numer do każdego, kto w Wierzbinie cokolwiek sprzedaje albo kupuje. W polityce widzi przede wszystkim okazję do poznania właściwych ludzi, co zresztą otwarcie przyznaje. Na pierwszej sesji zapytał, kto zatwierdza przetargi, i nie był to żart. Zawsze płaci za kawę, ale zapamiętuje, kto pił.',
+  v:[80,35,60,50,55],fh:[[2019,'skarbnik cechu kupców i rzemieślników']],ch:[[2024,'rada miasta, Garbarnia, 2. miejsce: mandat']]},
+ 'dr Marek Olszyna':{edu:'wyższe medyczne, specjalizacja z chorób wewnętrznych',staz:6,prev:'Społeczny członek rady szpitala, autor petycji w obronie oddziału wewnętrznego.',
+  bio:'Od dwudziestu lat przyjmuje w przychodni na Lipkach, więc połowa wyborców zna go od strony ciśnieniomierza. Do rady trafił, bo uznał, że łatwiej będzie leczyć miasto niż każdego pacjenta osobno. Na sesjach mówi spokojnie i krótko, jakby przekazywał niedobre wyniki badań. Nie lubi konferencji prasowych, bo „nikt nie przychodzi na nie zdrowszy”.',
+  v:[40,75,70,75,60],fh:[[2019,'społeczny członek rady szpitala powiatowego'],[2021,'ekspert klubu ds. zdrowia']],ch:[[2018,'rada miasta, Lipki, lista bezpartyjna: bez mandatu'],[2024,'rada miasta, Lipki, „jedynka”: mandat']]},
+ 'Ewa Pszczółka':{edu:'wyższe, inżynieria drogowa',staz:1,prev:'Brak. Wcześniej w związkach zawodowych urzędu, z których wystąpiła po pierwszym zebraniu.',
+  bio:'Pracuje w zarządzie dróg i zna stan każdego krawężnika na Osiedlu Słonecznym, łącznie z tym, którego naprawę zlecano trzy razy. Do polityki weszła, gdy po raz czwarty zobaczyła w budżecie ten sam remont pod inną nazwą. Prezentacje przygotowuje w arkuszu kalkulacyjnym, łącznie z prezentacjami urodzinowymi. Ciężko znosi krzyki na sesjach, ale zapamiętuje, kto krzyczał i dlaczego nie miał racji.',
+  v:[60,70,45,35,45],fh:[[2022,'ekspertka klubu ds. drogowych']],ch:[[2024,'rada miasta, Osiedle Słoneczne, 3. miejsce: mandat']]},
+ 'Jerzy Sowa':{edu:'średnie leśne, technikum w Rogowie',staz:10,prev:'Sołtys części Wólki przed jej przyłączeniem do miasta, wcześniej w ludowcach.',
+  bio:'Leśnik z trzydziestoletnim stażem i myśliwy, który jak sam mówi, „strzela rzadziej, niż opowiada”. Był sołtysem, dopóki Wólka nie została dzielnicą miasta, i do dziś nie wybaczył tego urzędnikom z ratusza. W klubie broni wsi przed miastem, a w mieście broni klubu przed wsią. Zna wszystkie leśne drogi, łącznie z tymi, które nie istnieją na mapach.',
+  v:[55,55,75,65,50],fh:[[2006,'sołtys Wólki Górnej'],[2015,'członek zarządu koła łowieckiego „Bażant”'],[2019,'przewodniczący rady dzielnicy Wólka']],ch:[[2014,'rada gminy, okręg Wólka: mandat'],[2018,'rada miasta, Wólka, z listy ludowców: bez mandatu'],[2024,'rada miasta, Wólka, „jedynka”: mandat']]},
+ 'Kamila Dziedzic':{edu:'wyższe, socjologia (magisterium w trakcie od czterech lat)',staz:1,prev:'Organizatorka Masy Krytycznej i protestu przeciwko wycince w parku na Słonecznym.',
+  bio:'Najgłośniejszy megafon Osiedla Słonecznego i autorka transparentu „Drzewa nie głosują, ale my tak”. Ma dwa tysiące obserwujących, co w Wierzbinie oznacza prawie władzę. Uważa, że klub działa za wolno, a ostrożność to tylko ładniejsze słowo na tchórzostwo. Każdą przegraną traktuje jak dowód, że trzeba było krzyczeć głośniej.',
+  v:[85,70,40,60,35],fh:[[2020,'koordynatorka Masy Krytycznej w Wierzbinie'],[2022,'liderka komitetu obrony parku na Słonecznym']],ch:[[2024,'rada miasta, Osiedle Słoneczne, 2. miejsce: mandat']]},
+ 'Paweł Lis':{edu:'wyższe prawnicze, aplikacja radcowska',staz:0,prev:'Pełnomocnik mieszkańców w sporze z deweloperem o Lipki. Oficjalnie apolityczny.',
+  bio:'Radca prawny, który czyta statut miasta dla przyjemności i znalazł w nim przecinek, który kosztował ratusz przegraną w sądzie. Wyborców przekonuje słabo, za to radnych innych klubów przekonuje zaskakująco skutecznie, najczęściej w kuluarach. Mówi, że nie interesują go stanowiska, i zawsze dodaje „na razie”. Ma najdłuższe maile w klubie, zawsze z załącznikami.',
+  v:[70,50,80,25,65],fh:[[2023,'pełnomocnik prawny klubu (społecznie)']],ch:[[2024,'rada miasta, Stare Miasto, 3. miejsce: bez mandatu (288 głosów)']]},
+ 'Grażyna Mirek':{edu:'średnie ekonomiczne',staz:17,prev:'Przewodnicząca rady osiedla Zagórze od 2008 roku. Bezpartyjna od czasu opuszczenia trzeciej partii.',
+  bio:'Od siedemnastu lat przewodniczy radzie osiedla Zagórze i zna każdego mieszkańca z imienia, a każdego psa z rasy. Zasłynęła skuteczną walką o przywrócenie autobusu linii 14, co do dziś uważa za największe osiągnięcie samorządu po 1990 roku. Spotkania zaczyna od ciasta, a kończy od listy spraw, której nikt nie odważy się przerwać. Do Wspólnego Miasta przystąpiła, bo „ktoś musi was pilnować”.',
+  v:[50,65,55,85,55],fh:[[2008,'przewodnicząca rady osiedla Zagórze'],[2012,'członkini zarządu stowarzyszenia „Zagórze Razem”']],ch:[[2010,'rada miasta, Zagórze, z listy partyjnej: bez mandatu'],[2014,'rada miasta, Zagórze, z innej listy partyjnej: bez mandatu'],[2018,'rada miasta, Zagórze, z jeszcze innej listy: bez mandatu (411 głosów)'],[2024,'rada miasta, Zagórze, 2. miejsce: bez mandatu (530 głosów)']]},
+ 'Bartosz Nowik':{edu:'w trakcie, informatyka (trzeci rok od trzech lat)',staz:0,prev:'Administrator grupy „Wierzbin – co się dzieje” do czasu sporu o moderację.',
+  bio:'Prowadzi media społecznościowe klubu i każdą uchwałę potrafi zamienić w mema, czasem zanim ktoś ją przeczyta. Wierzy, że kampanię wygrywa się zasięgami, a spotkania z mieszkańcami to „treści offline”. Jest przekonany, że za pięć lat będzie posłem, i nie widzi powodu, żeby to ukrywać. Ma klucze do skrzynki mailowej klubu i dobrze o tym wie.',
+  v:[90,50,35,30,20],fh:[[2023,'administrator profili klubu w mediach społecznościowych']],ch:[]},
+ 'Zofia Kruk':{edu:'wyższe ekonomiczne, certyfikat księgowy',staz:3,prev:'Skarbniczka parafialnego koła Caritas i rady rodziców w szkole na Lipkach.',
+  bio:'Księgowa, która sprawdza rachunek w restauracji dwa razy, a raz jeszcze w domu. W klubie pilnuje każdej złotówki i każdej faktury, zwłaszcza tych, które ktoś chciałby „rozliczyć później”. Nie znosi wystąpień publicznych, ale gdy już mówi, sala słucha, bo zwykle mówi o pieniądzach, których nie ma. Jest najlojalniejszą osobą w klubie, dopóki wszystko się zgadza.',
+  v:[35,90,70,20,50],fh:[[2016,'skarbniczka rady rodziców w SP nr 4'],[2019,'skarbniczka parafialnego koła Caritas'],[2022,'audytorka wewnętrzna Wspólnego Miasta (społecznie)']],ch:[]},
+ 'Ryszard Pająk':{edu:'zasadnicze zawodowe, mechanik; kurs dowódców OSP',staz:5,prev:'Prezes OSP Wólka, członek rady dzielnicy.',
+  bio:'Prezes OSP Wólka, który w ciągu kwadransa potrafi zebrać na festyn dwudziestu strażaków i jedną orkiestrę dętą. W Wólce jest bardziej znany niż prezydent miasta i wie o tym. Do klubu przyszedł, bo poprzednia władza obiecała nowy wóz bojowy, a przysłała pismo z podziękowaniami. Zapisuje obietnice w zeszycie i rozlicza je co do dnia.',
+  v:[65,55,80,80,45],fh:[[2012,'naczelnik OSP Wólka'],[2017,'prezes OSP Wólka'],[2020,'członek rady dzielnicy Wólka']],ch:[[2024,'rada miasta, Wólka, 2. miejsce: bez mandatu (447 głosów)']]},
+ 'Helena Bąk':{edu:'wyższe, architektura i urbanistyka',staz:0,prev:'Autorka społecznej koncepcji zagospodarowania Garbarni, odrzuconej przez ratusz bez czytania.',
+  bio:'Architektka, która na każdej sesji wyciąga z teczki rysunek, jak mogłoby wyglądać to, o czym właśnie dyskutują. Mieszka na Zagórzu w domu, który sama zaprojektowała, i do dziś kłóci się z kierownikiem budowy. W polityce irytuje ją brak planu, w życiu nadmiar planów cudzych. Wierzy, że dobry projekt obroni się sam, i co sesję przekonuje się, że jednak nie.',
+  v:[65,75,55,40,40],fh:[[2023,'ekspertka klubu ds. planowania przestrzennego']],ch:[[2024,'rada miasta, Zagórze, 4. miejsce: bez mandatu (203 głosy)']]},
+ 'Marcin Gaweł':{edu:'wyższe, wychowanie fizyczne (AWF)',staz:6,prev:'Radny Bloku Obywatelskiego z Zagórza, wcześniej działacz klubu sportowego Sparta.',
+  bio:'Nauczyciel WF i trener młodzików, który na sesjach siedzi tak, jakby za chwilę miał zarządzić rozgrzewkę. W Bloku Obywatelskim czuł się „na ławce rezerwowych” i do dziś to powtarza. Gwizdek nosi w kieszeni marynarki, na wszelki wypadek. Zmienia drużynę bez sentymentów, ale za każdym razem wymaga koszulki z numerem jeden.',
+  v:[70,50,65,70,40],fh:[[2016,'członek zarządu KS Sparta Wierzbin'],[2019,'radny Bloku Obywatelskiego']],ch:[[2018,'rada miasta, Zagórze, Blok Obywatelski: mandat'],[2024,'rada miasta, Zagórze, Blok Obywatelski: mandat']]},
+ 'Krzysztof Zięba':{edu:'średnie, przerwane studia z dziennikarstwa',staz:0,prev:'Brak. Ma kanał „Zięba sprawdza” o lokalnych absurdach.',
+  bio:'Youtuber z kanałem „Zięba sprawdza”, na którym mierzy dziury w jezdni linijką i wysyła wyniki do ratusza. Ma więcej subskrybentów niż Wierzbin mieszkańców, choć głównie spoza Wierzbina. O polityce mówi „content”, o wyborcach „widzowie”. Gotów jest kandydować wszędzie, gdzie jest dobre światło.',
+  v:[95,35,30,55,15],fh:[],ch:[]},
+ /* rynek działaczy: kluczem jest portret, imię i nazwisko losuje gra */
+ 'agnieszka-wilk':{edu:'wyższe pedagogiczne, studia podyplomowe z zarządzania oświatą',staz:0,prev:'Bez przynależności. Szefowa związku dyrektorów szkół w powiecie.',
+  bio:'Dyrektorka szkoły na Zagórzu, która wygrała z kuratorium dwa spory i z sanepidem jeden, czego nikt wcześniej nie dokonał. Rodzice ją uwielbiają, nauczyciele szanują, a woźny boi się bardziej niż komornika. Do polityki ciągnie ją remont sali gimnastycznej obiecywany od 2011 roku. Przyjdzie do klubu z listą spraw i z terminami.',
+  v:[60,75,70,70,30],fh:[[2015,'dyrektorka SP nr 2 na Zagórzu']],ch:[]},
+ 'iwona-czajka':{edu:'wyższe farmaceutyczne',staz:0,prev:'Brak. Organizuje bezpłatne pomiary ciśnienia w aptece na Lipkach.',
+  bio:'Farmaceutka z apteki na Lipkach, do której chodzi się bardziej po radę niż po leki. Wie, kto w dzielnicy choruje, kto się rozwodzi i kto znowu kupił tabletki na kaca, ale nigdy nikomu tego nie powie. Polityka interesuje ją od czasu, gdy miasto zamknęło jedyną przychodnię na osiedlu. Mówi cicho, a ludzie i tak się nachylają.',
+  v:[45,80,60,55,25],fh:[[2018,'kierowniczka apteki „Pod Lipą”']],ch:[]},
+ 'stanislaw-rogal':{edu:'wyższe wojskowe',staz:0,prev:'Wieloletni prezes koła kombatantów, wcześniej w komisji obrony cywilnej.',
+  bio:'Emerytowany oficer, który do dziś składa gazetę w kostkę i zwraca uwagę, gdy ktoś spóźnia się na zebranie o dwie minuty. Na Garbarni prowadzi koło kombatantów, w którym jest najmłodszym członkiem. W klubie chce przywrócić „porządek w szeregach”, nawet jeśli klub nie ma szeregów. Kryzysy przyjmuje ze spokojem człowieka, który widział gorsze.',
+  v:[50,70,90,40,35],fh:[[2016,'prezes koła kombatantów na Garbarni']],ch:[[2018,'rada miasta, Garbarnia, lista emerytów: bez mandatu (156 głosów)']]},
+ 'lukasz-biel':{edu:'wyższe, informatyka',staz:0,prev:'Brak. Sponsor turnieju e-sportowego i dwóch drużyn orlików.',
+  bio:'Właściciel firmy programistycznej na Starym Mieście, która zatrudnia więcej ludzi niż miejski ośrodek kultury. Chce „zdigitalizować ratusz” i nie rozumie, czemu wszyscy wzdychają. Na spotkania przychodzi z laptopem i wykresem, a wychodzi z poczuciem, że świat jest analogowy. Ma pieniądze, pomysły i zero cierpliwości do procedur.',
+  v:[75,55,60,30,30],fh:[[2019,'założyciel i prezes software house’u „Biel-IT”']],ch:[]},
+ 'julia-sikora':{edu:'w trakcie, studia z pracy socjalnej',staz:0,prev:'Wolontariuszka w schronisku i w banku żywności.',
+  bio:'Studentka i wolontariuszka, która w jednym tygodniu potrafi wyprowadzić psy ze schroniska, rozwieźć paczki z banku żywności i jeszcze zebrać podpisy pod petycją. Nie zna politycznych układów i nie zamierza ich poznawać. Na pierwsze spotkanie klubu przyniosła ulotki o adopcji kotów. Szczerość ma wypisaną na twarzy, co w polityce bywa wadą.',
+  v:[75,85,40,35,15],fh:[[2022,'koordynatorka wolontariuszy schroniska']],ch:[]},
+ 'henryk-grab':{edu:'średnie techniczne',staz:12,prev:'Trzy kadencje w radzie osiedla Stare Miasto, kronikarz Towarzystwa Przyjaciół Wierzbina.',
+  bio:'Emeryt i społecznik, który pamięta, gdzie stał każdy kiosk w Wierzbinie i dlaczego go rozebrano. Pisze do ratusza listy odręcznie, a urzędnicy odpisują mu z szacunkiem i lękiem. Nie chce żadnych stanowisk, chce tylko, żeby ktoś wreszcie naprawił zegar na ratuszu. Jego wnuczka twierdzi, że dołączył do klubu, żeby mieć z kim się kłócić.',
+  v:[30,80,65,65,30],fh:[[2007,'radny osiedla Stare Miasto'],[2010,'kronikarz Towarzystwa Przyjaciół Wierzbina']],ch:[[2006,'rada miasta, Stare Miasto: bez mandatu'],[2010,'rada miasta, Stare Miasto: bez mandatu']]},
+ 'danuta-mak':{edu:'zasadnicze zawodowe, piekarz; mistrzyni cechu',staz:0,prev:'Brak. Przewodnicząca rady rodziców i organizatorka festynu na Garbarni.',
+  bio:'Właścicielka piekarni na Garbarni, w której o szóstej rano zapada więcej decyzji niż na sesji rady. Zna ceny mąki, prądu i lokalnych polityków, w tej kolejności. Do klubu przyszła, bo dzielnica po zamknięciu zakładów „potrzebuje kogoś, kto nie przyjeżdża tu tylko przed wyborami”. Pączki na spotkania przynosi sama i liczy, kto zjadł dwa.',
+  v:[50,65,70,75,30],fh:[[2014,'właścicielka piekarni „Mak”'],[2020,'przewodnicząca rady rodziców w SP nr 6']],ch:[]},
+ 'marian-perz':{edu:'średnie rolnicze',staz:4,prev:'Członek izby rolniczej, organizator protestu przeciwko biogazowni.',
+  bio:'Rolnik z Wólki, który wjechał ciągnikiem pod ratusz, kiedy miasto chciało poprowadzić obwodnicę przez jego pole. Obwodnicy nie ma, ciągnik jest, a sprawa urosła do rangi lokalnej legendy. Mówi mało, ale konkretnie, i zawsze o kanalizacji. Ufa ludziom, którzy podają rękę mocno, a nie ufa tym, którzy mają segregator.',
+  v:[55,60,75,60,30],fh:[[2021,'delegat do izby rolniczej']],ch:[[2018,'rada miasta, Wólka, komitet rolników: bez mandatu']]}
+};
+/* parametry: klucz w obiekcie osoby, nazwa, rodzaj gramatyczny (f/pl) */
+const PRM=[['amb','Ambicja','f'],['hon','Uczciwość','f'],['str','Odporność na stres','f'],['pop','Popularność lokalna','f'],['inf','Wpływy wewnętrzne','pl']];
+const PRBL=[['bardzo niska','niska','przeciętna','wysoka','bardzo wysoka'],['bardzo małe','małe','przeciętne','duże','bardzo duże']];
+const prBand5=v=>v<20?0:v<40?1:v<60?2:v<80?3:4;
+/* Polska powiatowa: obserwacje zachowania. [m|ż] = forma męska|żeńska. Co najmniej 2 warianty na próg. */
+const PRO={
+ amb:[['Gdy padają propozycje funkcji, sam[|a] podsuwa kogoś innego.','Na pytanie o listy wyborcze odpowiada, że „miejsce się znajdzie, byle nie pierwsze”.','Nie przychodzi na spotkania, na których dzieli się stanowiska.'],
+  ['Funkcje przyjmuje, ale dopiero gdy nikt inny się nie zgłasza.','Rzadko mówi o sobie, częściej o sprawach dzielnicy.','Wyraźnie woli robić niż być wymienian[y|a] z nazwiska.'],
+  ['Czasem napomyka, że w przyszłej kadencji „można by pomyśleć o czymś więcej”.','Pyta o listy, ale dopiero po kawie.','Lubi, gdy [jego|jej] nazwisko pada w komunikacie klubu, ale się o to nie upomina.'],
+  ['Uważnie słucha, gdy ktoś mówi o stanowiskach w ratuszu.','Pyta, kto będzie „twarzą” kampanii, zanim ktokolwiek o tym pomyśli.','Ma już opinię na temat tego, kto powinien być przewodniczącym. Przypadkiem pasuje do [niego|niej].'],
+  ['Podczas każdego spotkania znajduje pretekst, żeby zapytać o podział stanowisk po wyborach.','Wie, ile zarabia wiceprezydent, i nie wie, skąd to wie.','Na zdjęciach klubu zawsze stoi w środku. Zawsze.']],
+ hon:[['Faktury z [jego|jej] wydatków mają podejrzanie okrągłe kwoty.','Uważa, że „przysługa za przysługę” to po prostu dobre wychowanie.','Zna kogoś w każdym przetargu i nie widzi w tym nic dziwnego.'],
+  ['Mówi, że „wszyscy tak robią”, zanim ktokolwiek o coś zapytał.','Na pytanie o szwagra w spółce miejskiej odpowiada pytaniem o pogodę.','Chętnie pomaga znajomym, zwłaszcza w godzinach pracy urzędu.'],
+  ['Nepotyzm potępia głośno, choć zatrudnienie kuzyna uważa za wyjątek.','Rozlicza się terminowo, ale zawsze w ostatniej chwili.','Gdy coś „można załatwić”, pyta najpierw, czy trzeba.'],
+  ['Zwraca uwagę, gdy ktoś proponuje „nieformalną rozmowę” z deweloperem.','Oddaje drobne do kasy klubu co do grosza.','Na sesji przyzna[ł|ła] się do błędu, choć nikt [go|jej] o to nie prosił.'],
+  ['Odmówi[ł|ła] przyjęcia nawet kalendarza od spółdzielni mieszkaniowej.','Każdą nominację znajomego traktuje jak osobistą zniewagę.','Ma w telefonie numer do rzecznika dyscypliny finansów publicznych. Na wszelki wypadek.']],
+ str:[['Po krytycznym komentarzu w internecie przez dwa dni nie odbiera telefonu.','Na nerwowej sesji wychodzi „na chwilę” i już nie wraca.','Każdy artykuł o klubie czyta trzy razy, za każdym razem gorzej.'],
+  ['Przed ważnym głosowaniem pyta, czy na pewno musi być na sali.','Źle śpi przed konferencjami prasowymi i wszyscy o tym wiedzą.','Kiedy ktoś podnosi głos, zaczyna przepraszać, nawet jeśli to nie [jego|jej] wina.'],
+  ['Krytykę przyjmuje, ale potem długo o niej opowiada.','W kryzysie działa sprawnie, choć dzwoni do wszystkich po kolei.','Po trudnym tygodniu bierze urlop na działkę.'],
+  ['Gdy wybucha awantura, pierwsz[y|a] proponuje przerwę na kawę.','Złośliwe pytania dziennikarzy kwituje uśmiechem i liczbami.','Nie traci rezonu, nawet gdy mikrofon przestaje działać.'],
+  ['Podczas ostatniej awantury na sesji spokojnie dokończy[ł|ła] kanapkę.','Hejt w internecie czyta na głos, jako ciekawostkę.','Gdy ratusz grozi pozwem, pyta tylko, do którego sądu.']],
+ pop:[['Na spotkaniu w [jego|jej] dzielnicy nikt [go|jej] nie rozpoznał.','Sąsiedzi pytają, czy to ta osoba z ulotki.','W sklepie osiedlowym nikt się [z nim|z nią] nie wita.'],
+  ['Kilka osób kojarzy twarz, ale myli nazwisko.','Na festynie zatrzymują [go|ją] głównie znajomi.','W lokalnej grupie [jego|jej] wpisy zbierają kilka polubień, w tym od mamy.'],
+  ['Na rynku ktoś czasem zagaduje o sprawy dzielnicy.','Ma swoje grono stałych rozmówców przy ławce przed blokiem.','W dzielnicy wiedzą, kim jest, choć nie zawsze wiedzą po co.'],
+  ['Droga przez osiedle zajmuje [mu|jej] pół godziny, bo co chwilę ktoś zaczepia.','Na zebraniach mieszkańców sala cichnie, gdy zabiera głos.','Proboszcz wspomina [go|ją] w ogłoszeniach. Przychylnie.'],
+  ['W [jego|jej] dzielnicy ludzie przychodzą na spotkanie, zanim powiesi się plakat.','Ekspedientka odkłada [mu|jej] świeży chleb bez pytania.','Dzieci na osiedlu mówią na [niego|nią] po imieniu, dorośli też.']],
+ inf:[['Gdy zabiera głos na zebraniu klubu, ktoś zawsze akurat wychodzi do toalety.','Nikt nie pyta [go|jej] o zdanie przed głosowaniem.','Dowiaduje się o decyzjach klubu z lokalnego portalu.'],
+  ['Jest zapraszan[y|a] na spotkania, ale rzadko ostatnie słowo należy do [niego|niej].','Inni wysłuchują [go|jej] uprzejmie, po czym robią swoje.','[Jego|Jej] propozycje wracają na listę spraw „na później”.'],
+  ['Ma kilku sojuszników w klubie, z którymi zwykle głosuje.','Czasem przekona kogoś do swojej racji, zwykle przy kawie.','Jest pytan[y|a] o zdanie, choć nie zawsze słuchan[y|a].'],
+  ['Gdy coś proponuje, kilka osób od razu kiwa głowami.','Spory w klubie często kończą się w [jego|jej] pokoju.','Zanim ktoś przyjdzie z pomysłem do przewodniczącej, idzie najpierw do [niego|niej].'],
+  ['Gdy milczy na zebraniu, wszyscy czekają, co powie.','Bez [jego|jej] zgody w klubie nie zapada żadna ważna decyzja.','Ludzie z klubu dzwonią do [niego|niej] po radę, zanim zadzwonią do rodziny.']]
+};
+
+const gt=(p,s)=>String(s).replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>fem(p)?f:m);
+const profKey=p=>PROF[p.name]?p.name:p.pk&&PROF[p.pk]?p.pk:null;
+const profOf=p=>PROF[profKey(p)]||null;
+/* uzupełnia profil osoby; nie losuje (bez Math.random) i nie zmienia istniejących cech.
+   keepA: zachowaj dotychczasową ambicję 1–20 (stare zapisy) i przelicz z niej skalę 0–100 */
+function profInit(p,keepA){const P=profOf(p);
+ if(p.amb==null){const v=P?P.v:[p.a*5,cl(30+p.ds*3,0,100),50,cl(p.pr*20,0,100),30];['amb','hon','str','pop','inf'].forEach((k,i)=>p[k]=v[i]);
+  if(keepA&&p.a!=null)p.amb=cl(Math.round(p.a*5),0,100);else p.a=cl(Math.round(p.amb/5),1,20)}
+ p.fh=p.fh||[];p.ch=p.ch||[];
+ /* pod kolejne części 1.3: cechy osobowości, relacje między ludźmi, frakcje */
+ p.traits=p.traits||[];p.ties=p.ties||{};if(p.fac===undefined)p.fac=null;return p}
+/* historia w trakcie gry: {t: tura, x: tekst}; bez duplikatów w tej samej turze */
+function fhAdd(p,x){if(!p||!S)return;p.fh=p.fh||[];if(p.fh.some(h=>h.t===S.turn&&h.x===x))return;p.fh.push({t:S.turn,x})}
+const yearOf=t=>2025+Math.floor((t-1)/2);
+function chAdd(p,o){p.ch=p.ch||[];if(p.ch.some(h=>h.t===S.turn&&!!h.mayor===!!o.mayor))return;p.ch.push(Object.assign({t:S.turn},o))}
+/* parametr 0–100 wg poziomu trudności */
+function fmtPrm(p,k,o){o=o||{};const v=p[k];if(v==null)return'<span class="mut">brak danych</span>';const i=PRM.findIndex(x=>x[0]===k),b=prBand5(v);
+ if(DK()==='easy')return o.bar?'<span class="pnum"><b>'+Math.round(v)+'</b><span class="pbar" aria-hidden="true"><i style="width:'+cl(v,0,100)+'%"></i></span></span>':String(Math.round(v));
+ if(DK()==='hard'){const L=PRO[k][b];return'<span class="obs">'+esc(gt(p,L[hsh(p.id+'|'+k+'|'+b+'|'+S.turn)%L.length]))+'</span>'}
+ return PRBL[PRM[i][2]==='pl'?1:0][b]}
+const prmSortV=(p,k)=>DK()==='easy'?(p[k]||0):prBand5(p[k]||0);
+const KSORT=[['','kolejność w klubie'],['amb','ambicja'],['hon','uczciwość'],['str','odporność na stres'],['pop','popularność lokalna'],['inf','wpływy wewnętrzne']];
+function kadraSorted(ps){const k=S.ui&&S.ui.ksort;if(!k||!PRM.some(x=>x[0]===k))return ps;
+ return ps.slice().sort((a,b)=>prmSortV(b,k)-prmSortV(a,k)||a.name.replace(/^dr /,'').split(' ').reverse().join(' ').localeCompare(b.name.replace(/^dr /,'').split(' ').reverse().join(' '),'pl'))}
+/* staż: lata sprzed gry + pełne lata kadencji */
+function stazTxt(p){const P=profOf(p),b=P?P.staz:0,inG=p.joinT!=null?Math.floor((S.turn-p.joinT)/2):Math.floor((S.turn-1)/2),y=b+(p.radny||b?inG:0);
+ const L=n=>n+' '+(n===1?'rok':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'lata':'lat');
+ return y?L(y)+(b===0?' (od tej kadencji)':''):'debiut: bez stażu w samorządzie'}
+function profHistF(p){const P=profOf(p),pre=(P?P.fh:[]).map(h=>'<li><span class="pyr">'+h[0]+'</span>'+esc(gt(p,h[1]))+'</li>'),inG=(p.fh||[]).map(h=>'<li><span class="pyr">'+qlabel(h.t)+'</span>'+esc(gt(p,h.x))+'</li>');
+ const a=pre.concat(inG);return a.length?'<ul class="phist">'+a.join('')+'</ul>':'<p class="small mut">Brak wpisów. Funkcje otrzymane w trakcie gry pojawią się tutaj.</p>'}
+function profHistC(p){const P=profOf(p),pre=(P?P.ch:[]).map(h=>'<li><span class="pyr">'+h[0]+'</span>'+esc(h[1])+'</li>'),inG=(p.ch||[]).map(h=>'<li><span class="pyr">'+yearOf(h.t)+'</span>'+(h.mayor?'wybory prezydenta miasta, '+h.pl+'. miejsce w I turze ('+pc(h.sh)+')'+(h.r2?', II tura':''):'rada miasta, '+NAME(h.d)+', '+(h.pos+1)+'. miejsce na liście Wspólnego Miasta: '+(h.won?'mandat':'bez mandatu')+(h.v!=null?' ('+h.v+' '+(h.v===1?'głos':h.v%10>=2&&h.v%10<=4&&(h.v%100<10||h.v%100>=20)?'głosy':'głosów')+')':''))+'</li>');
+ const a=pre.concat(inG);return a.length?'<ul class="phist">'+a.join('')+'</ul>':'<p class="small mut">Jeszcze nigdy nie '+gx(p,'kandydował','kandydowała')+'.</p>'}
+function profDuties(p){const a=[];if(p.role)a.push('Funkcja w klubie: '+ROLES[p.role]);if(S.f.przBan===p.id)a.push(gx(p,'Odwołany','Odwołana')+' z funkcji przewodniczącego klubu');
+ if(p.pos){const P_=POSITIONS.find(x=>x.id===p.pos);if(P_)a.push('Stanowisko: '+P_.n)}if(p.syn&&SYNS[p.syn])a.push('Posada: '+SYNS[p.syn].n+' ('+ELITE[SYNS[p.syn].e].n+')');
+ const ks=komOf(p);if(p.radny)a.push(ks.length?'Komisje: '+ks.map(K=>K.n.replace('Komisja ','')).join(', '):'Komisje: żadnej');
+ if(S.komNext){const nx=KOMS.filter(K=>(S.komNext[K.k]||[]).includes(p.id)).map(K=>K.n.replace('Komisja ',''));if(nx.join()!==ks.map(K=>K.n.replace('Komisja ','')).join())a.push('Od przyszłego półrocza: '+(nx.join(', ')||'bez komisji'))}
+ if(typeof busy==='function'&&busy(p.id)){const pr=S.proj.find(x=>x.pid===p.id);if(pr)a.push('Koordynuje: '+PROJ[pr.id].n)}
+ if(p.jed!=null)a.push('„Jedynka” w dzielnicy '+NAME(p.jed));
+ return a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="small mut">Bez funkcji i obowiązków. '+(idleNow(p)>=1?'Ostatnio bez zadań.':'')+'</p>'}
+function vProf(){const id=S.ui&&S.ui.prof;if(id==null)return'';const p=pp(id);if(!p)return'';const P=profOf(p),no='WM/'+String(p.id+1).padStart(3,'0')+'/2025';
+ const row=(l,v)=>'<tr><th scope="row">'+l+'</th><td>'+v+'</td></tr>';
+ const ch=row('Kompetencje ('+ab('K')+')',formatTrait(p.k))+row('Charyzma ('+ab('Ch')+')',formatTrait(p.c))+row('Dyskrecja ('+ab('D')+')',formatTrait(p.ds))+row('Siły na zadania',out(p)?gx(p,'niedostępny','niedostępna'):'<span aria-label="'+en(p)+' z '+ENMAX+'">'+'●'.repeat(en(p))+'○'.repeat(ENMAX-en(p))+'</span>')+row('Lojalność','<div class="loyc">'+formatLoyalty(p)+'</div>')+
+  PRM.map(([k,n])=>row(n,fmtPrm(p,k,{bar:1}))).join('');
+ return'<div class="modalbg"><div class="modal akta" role="dialog" aria-modal="true" aria-labelledby="akh">'+
+ '<div class="akhead"><small>Klub Radnych Wspólne Miasto · Akta osobowe · teczka nr '+no+'</small><h2 id="akh">'+esc(p.name)+'</h2><span class="akst">'+(p.gone?'ARCHIWUM':'POUFNE')+'</span><button class="akx" data-a="profX" aria-label="Zamknij akta">✕</button></div>'+
+ '<div class="akbody"><div class="akside">'+portrait(p,'m')+'</div><div class="akmain">'+
+ '<h3>I. Dane osobowe</h3><table class="akt"><tbody>'+row('Imię i nazwisko',esc(p.name))+row('Wiek',p.age+' l.')+row('Zawód',esc(p.job)+' <span title="prestiż zawodu">'+'★'.repeat(p.pr)+'</span>')+row('Wykształcenie',esc(P?P.edu:'brak danych'))+row('Dzielnica pochodzenia',NAME(p.d))+'</tbody></table>'+
+ '<h3>II. Charakterystyka</h3><p class="akbio">'+esc(P?gt(p,P.bio):'Akta niekompletne. Sekretariat obiecał uzupełnić je „po sezonie urlopowym”.')+'</p><table class="akt"><tbody>'+ch+'</tbody></table>'+
+ (DK()==='hard'?'<p class="small mut">Polska powiatowa: o ludziach wiecie tyle, ile widać na zebraniach.</p>':DK()==='normal'?'<p class="small mut">Ocena przybliżona na podstawie obserwacji klubu.</p>':'')+
+ '<h3>III. Kariera polityczna</h3><table class="akt"><tbody>'+row('Mandat',p.radny?gx(p,'radny','radna')+' Rady Miasta Wierzbin':'bez mandatu, działa w klubie')+row('Staż w samorządzie',stazTxt(p))+row('Poprzednia działalność',esc(P?gt(p,P.prev):'brak danych'))+'</tbody></table>'+
+ '<h3>IV. Obowiązki</h3>'+profDuties(p)+
+ '<h3>V. Oczekiwania</h3><div>'+expText(p)+(p.promise?' <span class="tag">ma obietnicę stanowiska</span>':'')+'</div>'+
+ '<h3>VI. Historia</h3><h4>Otrzymane funkcje</h4>'+profHistF(p)+'<h4>Kandydowanie w wyborach</h4>'+profHistC(p)+
+ '</div></div><div class="akfoot"><button class="btn pri" data-a="profX">Zamknij akta</button></div><p class="sign">Sporządził: sekretariat klubu · Udostępniać wyłącznie przewodniczącemu · '+qlabel(S.turn)+'</p></div></div>'}
+/* nazwisko i portret jako przycisk do akt */
+const plink=(p,inner)=>'<button type="button" class="plink" data-a="prof" data-p="'+p.id+'" title="Akta osobowe: '+esc(p.name)+'">'+inner+'</button>';
+function migrate13(s){if(!s)return s;(s.people||[]).concat(s.pool||[]).forEach(p=>profInit(p,true));s.facs=s.facs||{};s.ui=s.ui||{};return s}
+
 const DK=()=>S&&DIFF[S.diff]?S.diff:'easy';
 const DF=()=>DIFF[DK()];
 const SH=k=>DF().show[k];
@@ -827,7 +1020,7 @@ const trBand=v=>v<=5?0:v<=9?1:v<=13?2:v<=17?3:4;
 function formatTrait(v,o){if(SH('trait')==='num')return String(v);const b=trBand(v);return'<span class="pips" role="img" aria-label="'+TRB[b]+'" title="'+TRB[b]+'">'+'●'.repeat(b+1)+'<span class="mut">'+'○'.repeat(4-b)+'</span></span>'}
 const traitTxt=v=>SH('trait')==='num'?String(v):TRB[trBand(v)];
 /* wiersz cech K/Ch/A/D */
-function traitsLine(p,br){const T=(a,v)=>ab(a)+' '+formatTrait(v);return T('K',p.k)+' · '+T('Ch',p.c)+(br?'<br>':' · ')+T('A',p.a)+' · '+T('D',p.ds)}
+function traitsLine(p,br){const T=(a,v)=>ab(a)+' '+formatTrait(v);return T('K',p.k)+' · '+T('Ch',p.c)+(br?'<br>':' · ')+T('D',p.ds)}
 
 /* ---------- wizerunek i ton mediów ---------- */
 const toneWord=()=>S.image>12?'przychylny':S.image>-6?'neutralny':'krytyczny';
@@ -990,7 +1183,7 @@ function hxTurn(){const H=hxInit(S);act_().forEach(p=>{const a=(H.loy[p.id]=H.lo
 /* zmiana rzeczywistego poparcia WM (w pkt proc.) przez decyzję; compute(false) nie losuje */
 const realWM=()=>compute(false).city.WM;
 function hxDec(title,choice,w0){const H=hxInit(S),d=Math.round((realWM()-w0)*1000)/10;if(Math.abs(d)>=.1)H.dec.push({t:S.turn,title,choice,d});if(H.dec.length>120)H.dec.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).length=120}
-function hxGift(p,what){if(!p)return;hxInit(S).gift.push({t:S.turn,id:p.id,what,loy:Math.round(p.loy)})}
+function hxGift(p,what){if(!p)return;fhAdd(p,what);hxInit(S).gift.push({t:S.turn,id:p.id,what,loy:Math.round(p.loy)})}
 /* migracja stanu do 1.2: brakujące pola, puste struktury historii, bez fikcyjnych danych */
 function migrate12(s){if(!s)return s;if(!DIFF[s.diff])s.diff='easy';hxInit(s);s.dq=s.dq||[];
  if(s.delayed&&s.delayed.length){s.delayed.forEach(z=>{s.dqN=(s.dqN||0)+1;s.dq.push({id:'dq'+s.dqN,src:'zapis sprzed 1.2',t0:s.turn,at:z.t,fx:{rp:z.rp||0,tr:z.tr?[[z.d,z.tr]]:[]},msg:z.msg,lbl:'Sprawa z wcześniejszej decyzji',done:0,vis:1,k:'g'})});s.delayed=[]}
@@ -1368,15 +1561,15 @@ function fcTable(F){if(!F.rows.length)return'';return'<div class="scroll"><table
 
 const fem=p=>/a$/.test(p.name.replace('dr ','').split(' ')[0]);
 const gx=(p,m,f)=>fem(p)?f:m;
-function mkPerson(a,id){return{id,name:a[0],age:a[1],job:a[2],pr:a[3],radny:!!a[4],d:a[5],k:a[6],c:a[7],a:a[8],ds:a[9],loy:a[10],role:null,pos:null,exp:null,gone:null,talk:0,promise:0}}
+function mkPerson(a,id,pk){const p={id,name:a[0],age:a[1],job:a[2],pr:a[3],radny:!!a[4],d:a[5],k:a[6],c:a[7],a:a[8],ds:a[9],loy:a[10],role:null,pos:null,exp:null,gone:null,talk:0,promise:0};if(pk)p.pk=pk;return profInit(p)}
 function newGame(){
  S={v:SAVE_V,fin:[],debt:[],ui:{},fx:{},turn:1,phase:'intro',view:'pulpit',ap:8,budget:120000,cap:20,image:0,teczka:5,gov:false,cityFund:0,
   d:DIST.map((x,i)=>({trust:START.TR[i],rp:START.RP[i],bo:START.BO[i],pl:START.PL[i],camp:0,low:0,rm:0,lead:null,fat:0,sym:[2,2,2,1,1,1][i]})),
   council:{RP:14,BO:3,PL:8},rel:{RP:-20,BO:10,PL:-5},media:{kur:5,por:-10,tv:10},elite:{dev:0,gar:5,spa:10,kos:0,szp:5},
   people:PEOPLE0.map((a,i)=>mkPerson(a,i)),pool:mkPool(),
-  diff:'easy',dq:[],pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
+  diff:'easy',dq:[],facs:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
  const P=S.people;
- P.forEach(p=>{p.a=cl(p.a+ri(-4,4),3,20);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
+ P.forEach(p=>{ri(-4,4);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
  {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[2].exp={type:'uwaga',due:2,from:0};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
  P[0].role='prz';
  S.polls=[];mkPoll('wyb');S.polls[0].t=0;S.hist.push(snapshot());S.yy=yearStart();S.ap=maxAP();hxInit(S);hxTurn();
@@ -1756,7 +1949,7 @@ const EV={
    {t:S=>S.gov?'Tnij kursy':'Odpuść',h:S=>S.gov?'Fundusz +3 mln, Wólka −5, Osiedle Słoneczne −2':'Wólka −3',r:()=>{if(S.gov){S.cityFund+=3;trust(5,-5);trust(1,-2);return'Ostatni pociąg wypluwa ludzi na pusty plac przed dworcem.'}trust(5,-3);return'W Wólce zapamiętują, że nikt się za nimi nie ujął.'}}]},
  celeb:{u:1,w:()=>S.turn>=3&&S.image>3?2:0,src:'Wiadomość prywatna',title:'Youtuber chce startować z waszej listy',
   text:()=>'Krzysztof „Kristof” Zięba, 31 lat, 120 tys. subskrybentów, chce dołączyć do Wspólnego Miasta. Charyzmatyczny, ale nieprzewidywalny.',
-  opts:[{t:'Przyjmij',h:'Nowa osoba: charyzma 19, dyskrecja 4, ambicja 19; wizerunek +4',r:()=>{const p=mkPerson(['Krzysztof Zięba',31,'youtuber',1,0,1,7,19,19,4,55],200);p.exp={type:'jedynka',d:1,due:10};S.people.push(p);img(4);return'Pierwszy film o klubie ma 40 tys. wyświetleń.'}},
+  opts:[{t:'Przyjmij',h:'Nowa osoba: charyzma 19, dyskrecja 4, ambicja 95; wizerunek +4',r:()=>{const p=mkPerson(['Krzysztof Zięba',31,'youtuber',1,0,1,7,19,19,4,55],200);p.exp={type:'jedynka',d:1,due:10};p.joinT=S.turn;fhAdd(p,'przystąpienie do klubu Wspólne Miasto');S.people.push(p);img(4);return'Pierwszy film o klubie ma 40 tys. wyświetleń.'}},
    {t:'Odmów',h:'Nic się nie dzieje',r:()=>'Kristof nagrywa film o „zabetonowanej polityce”.'}]},
  infl:{w:()=>1,cd:10,src:'Kurier Wierzbiński',title:'Inflacja i drożejąca energia',
   text:()=>'Rachunki za ciepło rosną o 30%. '+(S.gov?'Miasto musi zdecydować, skąd wziąć pieniądze.':'Mieszkańcy szukają winnych.'),
@@ -1823,7 +2016,7 @@ const EV={
    {t:'Nie komentuj',h:'Osiedle Słoneczne −2',r:()=>{trust(1,-2);return'Na grupie osiedlowej ktoś pyta: „a gdzie są nasi radni?”.'}}]},
  boDef:{u:1,w:()=>!S.gov&&S.turn>=3&&S.turn<=8&&S.council.BO>=2?1.5:0,src:'Poufna wiadomość',title:'Radny Bloku Obywatelskiego puka do waszych drzwi',
   text:()=>'Marcin Gaweł, radny BO z Zagórza, nauczyciel WF i trener młodzików, chce przejść do Wspólnego Miasta. Ma jeden warunek: „jedynkę” w Zagórzu w następnych wyborach. Blok Obywatelski się wścieknie.',
-  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz tylko 16 głosów. W ratuszu nerwowo liczą szable.'}},
+  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};p.joinT=S.turn;fhAdd(p,'przejście z klubu Bloku Obywatelskiego do Wspólnego Miasta');S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz tylko 16 głosów. W ratuszu nerwowo liczą szable.'}},
    {t:'Odmów i powiedz o tym szefowi BO',h:'Relacje z BO +12',r:()=>{rel('BO',12);return'BO docenia waszą lojalność. Gaweł już mniej.'}},
    {t:'Odmów po cichu',h:'Bez zmian',r:()=>'Gaweł zostaje w BO i będzie to pamiętał.'}]},
  school:{u:1,w:()=>S.turn>=2?1.3:0,src:'Rozmowa w kuluarach',title:'Konkurs na dyrektora szkoły',
@@ -1838,7 +2031,7 @@ const EV={
    {t:'Zaufaj partnerom',h:'Ryzyko utraty większości',r:()=>{if(R()<.6-S.rel.BO/200){S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);S.cityFund=0;return'BO wraca do Ruchu Prezydenckiego. Tracicie władzę.'}return'BO odrzuca ofertę.'}}]}
 };
 function coup(){const z=roleHolder('prz');const c=act_().filter(p=>p!==z).sort((a,b)=>(b.a+b.k)-(a.a+a.k))[0];let t='';
- if(z){z.role=null;z.loy=Math.min(z.loy,15);S.f.przBan=z.id;t=z.name+' traci fotel przewodniczącego klubu i do końca kadencji go nie odzyska. Lojalność spada do 15. Jeśli nie odbudujecie jej przynajmniej do 50, przed wyborami może odejść na listy konkurencji (mniejsze ryzyko, jeśli dostanie „jedynkę”). ';log(z.name+' odwołany z funkcji przewodniczącego klubu.','b')}
+ if(z){z.role=null;z.loy=Math.min(z.loy,15);S.f.przBan=z.id;fhAdd(z,'odwołanie z funkcji przewodniczącego klubu');t=z.name+' traci fotel przewodniczącego klubu i do końca kadencji go nie odzyska. Lojalność spada do 15. Jeśli nie odbudujecie jej przynajmniej do 50, przed wyborami może odejść na listy konkurencji (mniejsze ryzyko, jeśli dostanie „jedynkę”). ';log(z.name+' odwołany z funkcji przewodniczącego klubu.','b')}
  if(c){if(c.role)c.role=null;c.role='prz';loy(c,15);t+='Nowym przewodniczącym zostaje '+c.name+'.'}return t}
 const DEMT=[[['lokatorzy kamienicy przy Rynku 7 boją się, że strop się zawali','inf'],['kupcy z rynku skarżą się na pustostany','bud'],['dom kultury chce co miesiąc zamykać rynek na festyny','kul']],[['brakuje miejsc parkingowych, sąsiedzi kłócą się o każde','inf'],['rada osiedla chce rozmawiać o zieleni między blokami','inf'],['w przychodni na osiedlu na lekarza czeka się miesiąc','zdr']],[['rodzice skarżą się na dziurawą drogę do szkoły','inf'],['szkoła pęka w szwach, dzieci uczą się na zmiany','zdr'],['klub piłkarski z Zagórza traci boisko','kul']],[['zwolnieni z zakładów pytają, co dalej','zdr'],['pustoszeje stara hala targowa','bud'],['nad garbarnią znowu czuć chemię','inf']],[['mieszkańcy boją się zabudowy łąk','inf'],['emeryci skarżą się na podatek od nieruchomości','bud'],['parafia zbiera na remont kościoła i liczy na miasto','kul']],[['szambiarki jeżdżą częściej niż autobus','inf'],['autobus nr 12 kursuje trzy razy dziennie','bud'],['punkt pocztowy w Wólce ma zniknąć','zdr']]];
 const demKom=()=>S.f.dem&&S.f.dem.kom?KOMS.find(K=>K.k===S.f.dem.kom):null;
@@ -1928,10 +2121,10 @@ const komSrc=paid=>paid?komPlan():(S.kom=S.kom||{});
 const komNIn=(src,p)=>KOMS.filter(K=>(src[K.k]||[]).includes(p.id)).length;
 const komMemIn=(src,k)=>(src[k]||[]).map(pp).filter(p=>p&&!p.gone&&p.radny);
 function komApply(){if(!S.komNext)return;if(komSame()){delete S.komNext;return}const old=S.kom||{},nx=S.komNext,ch=[];
- KOMS.forEach(K=>{const a=old[K.k]||[],b=nx[K.k]||[];b.filter(id=>!a.includes(id)).forEach(id=>{const p=pp(id);if(p)ch.push(p.name+' wchodzi do: '+K.n)});a.filter(id=>!b.includes(id)).forEach(id=>{const p=pp(id);if(p)ch.push(p.name+' odchodzi z: '+K.n)})});
+ KOMS.forEach(K=>{const a=old[K.k]||[],b=nx[K.k]||[];b.filter(id=>!a.includes(id)).forEach(id=>{const p=pp(id);if(p){ch.push(p.name+' wchodzi do: '+K.n);fhAdd(p,'członkostwo: '+K.n)}});a.filter(id=>!b.includes(id)).forEach(id=>{const p=pp(id);if(p){ch.push(p.name+' odchodzi z: '+K.n);fhAdd(p,'koniec członkostwa: '+K.n)}})});
  S.kom=nx;delete S.komNext;if(ch.length)log('Nowy skład komisji od tego półrocza. '+ch.join('. ')+'.','e')}
 function komTable(paid){const R_=komRadni(),src=komSrc(paid);return'<div class="scroll"><table class="stack komt"><thead><tr><th>Radny</th>'+KOMS.map(K=>'<th title="'+esc(K.d)+'">'+esc(K.n.replace('Komisja ',''))+'</th>').join('')+'<th>Energia na zadania</th></tr></thead><tbody>'+
- R_.map(p=>{const n=komNIn(src,p),n0=komN(p);return'<tr><td><b>'+esc(p.name)+'</b> <span class="small mut">'+ab('K')+' '+formatTrait(p.k)+' '+ab('Ch')+' '+formatTrait(p.c)+'</span></td>'+KOMS.map(K=>{const on=(src[K.k]||[]).includes(p.id),full=!on&&komMemIn(src,K.k).length>=komMax(K.k),last=on&&K.k==='rew'&&komMemIn(src,'rew').length<=1;return'<td><input type="checkbox" data-a="komT" data-k="'+K.k+'" data-p="'+p.id+'" '+(on?'checked':'')+(full||last?' disabled':'')+' aria-label="'+esc(K.n)+'"></td>'}).join('')+(()=>{const dots=c=>'●'.repeat(Math.max(0,ENMAX-c))+'<span class="mut">'+'○'.repeat(Math.min(ENMAX,c))+'</span>',c=komCost(n),c0=komCost(n0);return'<td class="'+(c>=ENMAX?'dn':'')+'">'+(paid&&c!==c0?dots(c0)+' → '+dots(c)+' <span class="small">od kolejnego półrocza</span>':dots(c))+(c>=ENMAX&&!(paid&&c!==c0)?' · zero na inne zadania':'')+'</td></tr>'})()}).join('')+
+ R_.map(p=>{const n=komNIn(src,p),n0=komN(p);return'<tr><td>'+(S.phase==='play'?plink(p,'<b>'+esc(p.name)+'</b>'):'<b>'+esc(p.name)+'</b>')+' <span class="small mut">'+ab('K')+' '+formatTrait(p.k)+' '+ab('Ch')+' '+formatTrait(p.c)+'</span></td>'+KOMS.map(K=>{const on=(src[K.k]||[]).includes(p.id),full=!on&&komMemIn(src,K.k).length>=komMax(K.k),last=on&&K.k==='rew'&&komMemIn(src,'rew').length<=1;return'<td><input type="checkbox" data-a="komT" data-k="'+K.k+'" data-p="'+p.id+'" '+(on?'checked':'')+(full||last?' disabled':'')+' aria-label="'+esc(K.n)+'"></td>'}).join('')+(()=>{const dots=c=>'●'.repeat(Math.max(0,ENMAX-c))+'<span class="mut">'+'○'.repeat(Math.min(ENMAX,c))+'</span>',c=komCost(n),c0=komCost(n0);return'<td class="'+(c>=ENMAX?'dn':'')+'">'+(paid&&c!==c0?dots(c0)+' → '+dots(c)+' <span class="small">od kolejnego półrocza</span>':dots(c))+(c>=ENMAX&&!(paid&&c!==c0)?' · zero na inne zadania':'')+'</td></tr>'})()}).join('')+
  '</tbody></table></div><div class="komlist">'+KOMS.map(K=>{const m=komMem(K.k);return'<div class="'+(m.length?'':'empty')+'"><b>'+esc(K.n)+'</b><span class="small">'+esc(K.d)+'</span><span class="small '+(m.length?'up':'dn')+'">'+(m.length?'Wasi: '+m.map(p=>esc(p.name)).join(', '):'Nie macie tu nikogo: sprawy z tej komisji was ominą, a część okazji przepadnie.')+'</span></div>'}).join('')+'</div>'}
 function vKom(){const err=komErr();return'<div class="story bip" style="max-width:1000px">'+bipBar('Rada Miasta Wierzbin · I sesja kadencji 2024–2029')+'<div class="top"><small>Inauguracja rady za wami</small><h1>Skład komisji</h1></div><div class="txt" style="font-size:15px">'+
  '<p>Ślubowanie złożone, kwiaty rozdane. Teraz najważniejsze: kto z waszych radnych zasiądzie w której komisji. W komisjach dzieje się prawdziwa praca: tam trafiają sprawy, zanim wyjdą na sesję.</p>'+
@@ -1959,9 +2152,9 @@ const A={
  talk(pid){if(!spend(1))return;const p=pp(pid);loy(p,7);p.talk=S.turn;log('Rozmowa z: '+p.name+'. Lojalność +7.','g')},
  promise(pid){const p=pp(pid);if(p.promise||!spend(1))return;p.promise=1;S.promises++;loy(p,15);tz(2);hxGift(p,'obietnica stanowiska po wyborach');log('Obiecujesz stanowisko po wyborach: '+p.name+'. Lojalność +15, rośnie lista długów.','e')},
  syn(k,pid){const p=pp(pid);if(!SYNS[k]||!synFree(k)||!p||p.gone||p.syn||!spend(1))return;const m0=metr();loy(p,25);tz(6);dqAdd({src:'syn|'+k,at:S.turn+2,fx:{tz:4},msg:'Wierzbin24.pl pyta, jak '+p.name+' '+gx(p,'dostał','dostała')+' '+SYNS[k].sh+'. Ktoś w redakcji dobrze pamięta datę nominacji.',lbl:'Nominacja: '+p.name+' ('+SYNS[k].sh+')',k:'b',vis:0});hxGift(p,lc1(SYNS[k].n));eli(SYNS[k].e,-10);p.syn=k;S.syn[k]=p.id;log(p.name+' dostaje: '+lc1(SYNS[k].n)+'. Lojalność +25, Teczka rośnie.','e');remember('Synekura: '+lc1(SYNS[k].n),p.name,m0)},
- role(pid,r){if(r==='prz'&&S.f.przBan===+pid)return;act_().forEach(p=>{if(p.role===r)p.role=null});const p=pp(pid);if(p.role)p.role=null;if(r){p.role=r;loy(p,8)}log(p.name+(r?' obejmuje funkcję: '+ROLES[r]:' bez funkcji')+'.','')},
+ role(pid,r){if(r==='prz'&&S.f.przBan===+pid)return;act_().forEach(p=>{if(p.role===r)p.role=null});const p=pp(pid);if(p.role)p.role=null;if(r){p.role=r;loy(p,8);fhAdd(p,'funkcja w klubie: '+ROLES[r])}log(p.name+(r?' obejmuje funkcję: '+ROLES[r]:' bez funkcji')+'.','')},
  fire(pid){const p=pp(pid);lose(p,gx(p,'usunięty','usunięta')+' z klubu',p.radny?'PL':null);loyAll(-3)},
- recruit(pid){const i=S.pool.findIndex(p=>p.id===+pid);if(i<0)return;const c=recCost(S.pool[i]);if(S.cap<c||!spend(2))return;const p=S.pool.splice(i,1)[0];cap(-c);S.people.push(p);log('Do klubu dołącza: '+p.name+' ('+p.job+').','g')},
+ recruit(pid){const i=S.pool.findIndex(p=>p.id===+pid);if(i<0)return;const c=recCost(S.pool[i]);if(S.cap<c||!spend(2))return;const p=S.pool.splice(i,1)[0];cap(-c);p.joinT=S.turn;fhAdd(p,'przystąpienie do klubu Wspólne Miasto');S.people.push(p);log('Do klubu dołącza: '+p.name+' ('+p.job+').','g')},
  conf(){const r0=roleHolder('rze'),r=r0&&en(r0)>0?r0:autoP(p=>p.c);if(!r)return tired();if(!spend(1))return;useP(r);const c=r?r.c:8;if(R()<.12-(r?r.ds/250:0)){img(-4);cap(-2);log('Konferencja prasowa kończy się wpadką. Memy krążą po mieście. Kapitał −2 pkt.','b')}else{const g=(1.5+c/6)*rnd(.6,1.4)*cl(1-S.image/50,.15,1.3);img(g);if(g>3)cap(2);log('Konferencja prasowa. '+(g>3?'Cytują was wszystkie lokalne media. Kapitał +2.':'Krótka wzmianka w wiadomościach.'),'g')}},
  inter(){const ip=autoP(p=>p.k);if(!ip)return tired();if((S.f.intT===S.turn?S.f.intN:0)>=3||!spend(1))return;if(S.f.intT!==S.turn){S.f.intT=S.turn;S.f.intN=0}S.f.intN++;useP(ip);const k=ip.k;if(R()<.3+k/40+(komHas('rew')?.1:0)){const n=S.f.rpN||0;hitRP(-.5);img(2/(1+n*.5));const cg=n<2?3:n<4?1:0;cap(cg);log('Interpelacja trafia w czuły punkt ratusza. '+(n<2?'Prezydent musi się tłumaczyć.':'Ratusz odpowiada już rutynowo, media mniej to obchodzi.')+(cg?' Kapitał +'+cg+'.':''),'g')}else log('Interpelacja przechodzi bez echa.','')},
  bill(d,pid){const bp=pid!=null&&!isNaN(pid)?pp(pid):autoP(p=>p.k);if(en(bp)<1)return tiredP(bp);if(!spend(2))return;useP(bp);demHit(+d,'bill');const ch=cl((S.rel.PL+S.rel.BO)/200+.1+bp.k/80,.05,.9);if(R()<ch){trust(+d,6);img(2);log('Wasza uchwała dla dzielnicy '+NAME(+d)+' przechodzi! Mieszkańcy dowiedzą się, komu to zawdzięczają. Kapitał +4.','g');cap(4)}else{trust(+d,2);img(1);rel('RP',-3);cap(-1);log('Projekt uchwały ('+bp.name+') dla dzielnicy '+NAME(+d)+' odrzucony głosami koalicji. Mieszkańcy widzą jednak, że walczyliście o ich sprawę. Kapitał −1.','b')}},
@@ -1996,7 +2189,7 @@ const A={
   else{img(-2);log('Minister odwołał wizytę w ostatniej chwili. Plakaty już wisiały.','b')}},
  lead(d,pid){S.d[+d].lead=pid===''?null:+pid;checkJed()},
  invest(id,d){const v=INV.find(x=>x.id===id);if(!S.gov||S.cityFund<v.cost||!spend(1))return;S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=Math.max(1,v.t-(w&&w.k>=14?1:0)+(R()<(w?.15:.35)?1:0));S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
- assign(pos,pid){const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if(old!=null){const o=pp(old);o.pos=null;loy(o,-15)}
+ assign(pos,pid){const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
   if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;loy(p,P.loy);tz(P.tz);hxGift(p,'stanowisko: '+lc1(P.n));if(p.promise){p.promise=0;S.promises=Math.max(0,S.promises-1)}log(p.name+' obejmuje: '+P.n+'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:'')+'.',P.tier==='synekura'?'e':'g')}
 };
 
@@ -2185,7 +2378,9 @@ function candVotes(i){const C=S.camp,sh=S.elec.r.ds[i].sh.WM||0,V=Math.round(DIS
  const su=Math.min(symUse(i),n-c.length),sl=Math.max(0,n-c.length-su);for(let k=0;k<su;k++)E.push({sym:1,w:(PW[c.length+k]||.8)*.55*rnd(.8,1.2)});for(let k=0;k<sl;k++)E.push({slup:1,w:(PW[c.length+su+k]||.8)*.35*rnd(.8,1.2)});
  const W=E.reduce((a,x)=>a+x.w,0);E.forEach(x=>x.v=Math.round(V*x.w/W));const seats=S.elec.r.ds[i].seats.WM||0;E.slice().sort((a,b)=>b.v-a.v).slice(0,seats).forEach(x=>x.el=1);
  return{V,named:E.filter(x=>x.id!=null).map(x=>({id:x.id,name:x.name,v:x.v,el:x.el||0})),sym:{n:su,v:E.filter(x=>x.sym).reduce((a,x)=>a+x.v,0),el:E.filter(x=>x.sym&&x.el).length},slup:{n:sl,v:E.filter(x=>x.slup).reduce((a,x)=>a+x.v,0),el:E.filter(x=>x.slup&&x.el).length}}}
-function startElection(){S.phase='election';S.f.final=1;S.f.tzPen=S.teczka>40?Math.min(3,(S.teczka-40)*.07):0;S.elec={r:compute(true),shown:0,tries:0,offer:{RP:0,BO:0,PL:0},sel:{RP:false,BO:false,PL:false},msg:''};S.elec.fx=factors();S.elec.why=DIST.map((D,i)=>distWhy(i));S.elec.mr=mayorRace();S.elec.cv=DIST.map((D,i)=>candVotes(i));
+function elecHist(){S.elec.cv.forEach((c,i)=>{if(!c)return;const L=cands(i);c.named.forEach(x=>{const p=pp(x.id);if(p)chAdd(p,{d:i,pos:L.findIndex(q=>q.id===x.id),won:x.el?1:0,v:x.v})})});
+ const C=S.camp,M=C&&C.mayor!=null&&C.mayor!=='none'?pp(C.mayor):null;if(M&&S.elec.mr){const L=S.elec.mr.L,k=L.findIndex(x=>x[0]==='WM');if(k>=0)chAdd(M,{mayor:1,pl:k+1,sh:L[k][2],r2:!!(S.elec.mr.round2&&S.elec.mr.round2.includes('WM'))})}}
+function startElection(){S.phase='election';S.f.final=1;S.f.tzPen=S.teczka>40?Math.min(3,(S.teczka-40)*.07):0;S.elec={r:compute(true),shown:0,tries:0,offer:{RP:0,BO:0,PL:0},sel:{RP:false,BO:false,PL:false},msg:''};S.elec.fx=factors();S.elec.why=DIST.map((D,i)=>distWhy(i));S.elec.mr=mayorRace();S.elec.cv=DIST.map((D,i)=>candVotes(i));elecHist();
  act_().forEach(p=>{const jd=p.jed!=null?p.jed:(p.exp&&p.exp.type==='jedynka'?p.exp.d:null);if(jd!=null){if(S.d[jd].lead===p.id){if(p.jed==null)loy(p,10)}else{loy(p,-20);log(p.name+gx(p,' nie dostał „jedynki” i jest wściekły.',' nie dostała „jedynki” i jest wściekła.'),'b')}}});
  save();render()}
 const majWithout=s=>[['RP'],['RP','BO'],['RP','PL'],['RP','BO','PL'],['RP','RM'],['RP','BO','RM']].find(c=>c.reduce((a,k)=>a+(s[k]||0),0)>=16&&(c.length<3||c.every(k=>s[k]>0)));
@@ -2294,13 +2489,14 @@ function vPulpit(){const lp=lastPoll(),D=DIST[S.selD];
  '<div class="card"><h3>Dziennik</h3>'+(()=>{const row=l=>'<div class="'+(l.k==='g'?'g':l.k==='b'?'b':l.k==='e'?'e':'')+'"><span class="mut small">'+qlabel(l.t)+'</span> '+esc(fmtLog(l.txt))+(l.fx?'<span class="fxl">'+formatFeedback(l.fx,l.t+'|'+l.txt.length)+'</span>':'')+'</div>';return'<div class="log">'+S.log.slice(0,6).map(row).join('')+'</div>'+(S.log.length>6?'<details class="adet" data-ui="logmore"'+(S.ui&&S.ui.logmore?' open':'')+'><summary>Starsze wpisy ('+(Math.min(S.log.length,30)-6)+')</summary><div class="log">'+S.log.slice(6,30).map(row).join('')+'</div></details>':'')})()+'</div>'+glossary()+'</div></div>'}
 function expText(p){const e=p.exp;if(!e&&p.jed!=null&&!S.f.final)return'<span class="tag">ma „jedynkę” w: '+NAME(p.jed)+(S.d[p.jed].lead===p.id?'':' (odebraną!)')+'</span>';if(!e)return p.promise?'<span class="tag">ma obietnicę stanowiska</span>':'<span class="mut small">brak</span>';
  const t=e.type==='rola'?'chce być: '+ROLES[e.role]:e.type==='uwaga'?'chce rozmowy z liderem':e.type==='stanowisko'?'chce stanowiska w spółce':'chce „jedynki” w: '+NAME(e.d);return esc(t)+(e.type!=='jedynka'?' <span class="mut small">do '+qlabel(e.due)+'</span>':'')}
-function vKadra(){const ps=act_();return'<div class="card"><div class="row" style="justify-content:space-between"><h2>Kadra klubu</h2><span class="mut small">Lojalność klubu: '+clubLoyShort()+' · Obietnice stanowisk: '+S.promises+'</span></div><p class="small mut">'+ab('K')+' kompetencje, '+ab('Ch')+' charyzma, '+ab('A')+' ambicja, '+ab('D')+' dyskrecja '+(SH('trait')==='num'?'(1–20)':'(od ● do ●●●●●)')+'. Zawód daje prestiż (★), który pomaga na spotkaniach. Funkcje klubowe dają bonusy: '+(SH('trait')==='num'?'przewodniczący z K≥12 daje +1 PA':'kompetentny przewodniczący daje +1 PA')+', rzecznik wzmacnia konferencje, skarbnik zbiórki, szef sztabu kampanię. Każdy działacz ma w półroczu siły na 2 zadania: spotkanie, akcję w terenie, interpelację, konferencję albo reakcję na wydarzenie. Kto przez rok nie dostaje żadnego zadania ani funkcji, traci morale: rozkładajcie pracę równo.</p>'+
+function vKadra(){const ps=kadraSorted(act_()),sk=S.ui&&S.ui.ksort,skN=sk&&PRM.find(x=>x[0]===sk);return'<div class="card"><div class="row" style="justify-content:space-between"><h2>Kadra klubu</h2><span class="mut small">Lojalność klubu: '+clubLoyShort()+' · Obietnice stanowisk: '+S.promises+'</span></div><p class="small mut">'+ab('K')+' kompetencje, '+ab('Ch')+' charyzma, '+ab('D')+' dyskrecja '+(SH('trait')==='num'?'(1–20)':'(od ● do ●●●●●)')+'. Ambicję, uczciwość, odporność na stres, popularność i wpływy w klubie znajdziesz w aktach osobowych: kliknij nazwisko albo portret. Zawód daje prestiż (★), który pomaga na spotkaniach. Funkcje klubowe dają bonusy: '+(SH('trait')==='num'?'przewodniczący z K≥12 daje +1 PA':'kompetentny przewodniczący daje +1 PA')+', rzecznik wzmacnia konferencje, skarbnik zbiórki, szef sztabu kampanię. Każdy działacz ma w półroczu siły na 2 zadania: spotkanie, akcję w terenie, interpelację, konferencję albo reakcję na wydarzenie. Kto przez rok nie dostaje żadnego zadania ani funkcji, traci morale: rozkładajcie pracę równo.</p>'+
+ '<div class="ksort"><label class="small" for="ksort">Sortuj według:</label><select id="ksort" data-a="ksort" aria-label="Sortuj kadrę">'+KSORT.map(([k,n])=>'<option value="'+k+'"'+((sk||'')===k?' selected':'')+'>'+n+'</option>').join('')+'</select>'+(sk&&DK()!=='easy'?'<span class="small mut">'+(DK()==='hard'?'Według wrażenia z obserwacji; w tej samej grupie kolejność alfabetyczna.':'Według przybliżonej oceny; w tej samej grupie kolejność alfabetyczna.')+'</span>':'')+'</div>'+
  '<div class="scroll"><table class="stack"><thead><tr><th>Osoba</th><th>Cechy</th><th>Lojalność</th><th>Oczekuje</th><th>Funkcja i akcje</th></tr></thead><tbody>'+
- ps.map(p=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+portrait(p,'s')+'<div><b>'+esc(p.name)+'</b><div class="small mut">'+p.age+' l., '+NAME(p.d)+(p.radny?' · <b style="color:var(--acc)">'+gx(p,'radny','radna')+'</b>':'')+(p.pos?' · '+esc(POSITIONS.find(x=>x.id===p.pos).n):'')+(p.syn&&SYNS[p.syn]?' · '+SYNS[p.syn].sh:'')+(S.f.przBan===p.id?' · <span class="tag" style="background:var(--salmon)">odwołany z fotela przewodniczącego</span>':'')+(busy(p.id)?' · <span class="tag">koordynuje: '+esc(PROJ[S.proj.find(x=>x.pid===p.id).id].n)+'</span>':'')+(out(p)?' · <span class="tag" style="background:var(--salmon)">'+gx(p,'niedostępny','niedostępna')+' do '+qlabel(p.out)+'</span>':busy(p.id)?'':' · siły: <span aria-label="'+en(p)+' z '+ENMAX+'">'+'●'.repeat(en(p))+'○'.repeat(ENMAX-en(p))+'</span>')+(idleNow(p)>=1?' · <span class="dn">bez zadań od '+(idleNow(p)>=2?'roku':'półrocza')+'</span>':'')+'</div><div class="small mut">'+esc(p.job)+'</div></div></div></td><td class="small" style="white-space:nowrap">'+traitsLine(p,true)+'<br><span title="prestiż zawodu">'+'★'.repeat(p.pr)+'</span></td><td class="loyc">'+formatLoyalty(p)+'</td><td>'+expText(p)+'</td>'+
+ ps.map(p=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+plink(p,portrait(p,'s'))+'<div>'+plink(p,'<b>'+esc(p.name)+'</b>')+'<div class="small mut">'+p.age+' l., '+NAME(p.d)+(p.radny?' · <b style="color:var(--acc)">'+gx(p,'radny','radna')+'</b>':'')+(p.pos?' · '+esc(POSITIONS.find(x=>x.id===p.pos).n):'')+(p.syn&&SYNS[p.syn]?' · '+SYNS[p.syn].sh:'')+(S.f.przBan===p.id?' · <span class="tag" style="background:var(--salmon)">odwołany z fotela przewodniczącego</span>':'')+(busy(p.id)?' · <span class="tag">koordynuje: '+esc(PROJ[S.proj.find(x=>x.pid===p.id).id].n)+'</span>':'')+(out(p)?' · <span class="tag" style="background:var(--salmon)">'+gx(p,'niedostępny','niedostępna')+' do '+qlabel(p.out)+'</span>':busy(p.id)?'':' · siły: <span aria-label="'+en(p)+' z '+ENMAX+'">'+'●'.repeat(en(p))+'○'.repeat(ENMAX-en(p))+'</span>')+(idleNow(p)>=1?' · <span class="dn">bez zadań od '+(idleNow(p)>=2?'roku':'półrocza')+'</span>':'')+'</div><div class="small mut">'+esc(p.job)+'</div>'+(skN?'<div class="small kprm">'+skN[1]+': '+fmtPrm(p,sk)+'</div>':'')+'</div></div></td><td class="small" style="white-space:nowrap">'+traitsLine(p,true)+'<br><span title="prestiż zawodu">'+'★'.repeat(p.pr)+'</span></td><td class="loyc">'+formatLoyalty(p)+'</td><td>'+expText(p)+'</td>'+
  '<td><select data-a="role" data-p="'+p.id+'" aria-label="Funkcja"><option value="">—</option>'+Object.entries(ROLES).map(([k,v])=>'<option value="'+k+'"'+(p.role===k?' selected':'')+(k==='prz'&&S.f.przBan===p.id?' disabled':'')+'>'+v+'</option>').join('')+'</select><div class="acts" style="margin-top:6px"><button class="btn sm" data-a="talk" data-p="'+p.id+'" '+dz(WAP(1))+'>Rozmowa · 1 PA</button><button class="btn sm" data-a="promise" data-p="'+p.id+'" '+dz(p.promise?'Ta osoba ma już waszą obietnicę.':p.pos?'Ta osoba ma już stanowisko.':WAP(1))+' title="'+(EASY()?'1 PA. Lojalność +15.':'1 PA. Wyraźnie poprawia lojalność.')+' Każda niespłacona obietnica utrudni rozmowy koalicyjne po wyborach.">Obietnica · 1 PA</button><button class="btn sm" data-a="fire" data-p="'+p.id+'">Usuń</button></div></td></tr>').join('')+'</tbody></table></div></div>'+
  '<div class="card"><h3>Synekury do obsadzenia</h3><p class="small mut">Posady u lokalnych elit dla waszych ludzi: '+(EASY()?'lojalność +25, ale Teczka rośnie, a elita uważa, że ma u was dług (relacje −10).':'wdzięczność na długo, ale Teczka rośnie, a elita uważa, że ma u was dług, i patrzy na was chłodniej.')+' Posada otwiera się, gdy relacje z daną elitą są przynajmniej ciepłe. Obsadzenie: 1 PA. Raz dana posada zostaje u tej osoby. Ale jeśli odmówicie przysługi elicie, z którą nie macie bardzo dobrych relacji, elita sama może ją odebrać, a skutki poniesie wasz człowiek.</p><div class="scroll"><table class="stack"><thead><tr><th>Posada</th><th>Kto daje</th><th>Obsada</th></tr></thead><tbody>'+Object.entries(SYNS).map(([k,D])=>{const h=S.syn[k]!=null?pp(S.syn[k]):null,f=synFree(k),cand=act_().filter(p=>!p.syn).sort((a,b)=>a.loy-b.loy);
-  return'<tr><td><b>'+esc(D.n)+'</b>'+(f?' <span class="tag" style="background:var(--lemon)">wolna</span>':'')+'</td><td>'+esc(ELITE[D.e].n)+'</td><td>'+(h?'<div class="row" style="flex-wrap:nowrap">'+portrait(h,'s')+'<span>'+esc(h.name)+'</span></div>':f?'<div class="row"><select id="syn_'+k+'" aria-label="Kogo nagrodzić">'+opts(cand)+'</select><button class="btn pri sm" data-a="syn" data-k="'+k+'" '+dz(wy(WAP(1),cand.length?'':'Nie ma kogo nagrodzić.'))+'>Obsadź · 1 PA</button></div>':'<span class="small mut">'+(D.ok&&!D.ok()?'posada zniknęła razem z zakładem':'zamknięta: relacje z '+esc(ELITE[D.e].n)+' za chłodne')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div></div>'+
- '<div class="card"><h3>Rynek działaczy</h3><p class="small mut">Rekrutacja kosztuje 2 PA i kapitał polityczny zależny od prestiżu: ★ 4, ★★ 7, ★★★ 10 pkt.</p>'+glossary()+'<div class="grid">'+(S.pool.length?S.pool.map(p=>'<div class="row poolc">'+portrait(p,'s')+'<div class="pinfo"><b>'+esc(p.name)+'</b><div class="small mut">'+esc(p.job)+', '+NAME(p.d)+' · '+traitsLine(p)+' · '+'★'.repeat(p.pr)+'</div></div><button class="btn" data-a="recruit" data-p="'+p.id+'" '+dz(wy(WAP(2),WCAP(recCost(p))))+'>Zwerbuj · 2 PA, '+pkt(recCost(p))+' kapitału</button></div>').join(''):'<p class="mut">Nikt więcej nie czeka.</p>')+'</div></div>'}
+  return'<tr><td><b>'+esc(D.n)+'</b>'+(f?' <span class="tag" style="background:var(--lemon)">wolna</span>':'')+'</td><td>'+esc(ELITE[D.e].n)+'</td><td>'+(h?'<div class="row" style="flex-wrap:nowrap">'+plink(h,portrait(h,'s')+'<span>'+esc(h.name)+'</span>')+'</div>':f?'<div class="row"><select id="syn_'+k+'" aria-label="Kogo nagrodzić">'+opts(cand)+'</select><button class="btn pri sm" data-a="syn" data-k="'+k+'" '+dz(wy(WAP(1),cand.length?'':'Nie ma kogo nagrodzić.'))+'>Obsadź · 1 PA</button></div>':'<span class="small mut">'+(D.ok&&!D.ok()?'posada zniknęła razem z zakładem':'zamknięta: relacje z '+esc(ELITE[D.e].n)+' za chłodne')+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div></div>'+
+ '<div class="card"><h3>Rynek działaczy</h3><p class="small mut">Rekrutacja kosztuje 2 PA i kapitał polityczny zależny od prestiżu: ★ 4, ★★ 7, ★★★ 10 pkt.</p>'+glossary()+'<div class="grid">'+(S.pool.length?S.pool.map(p=>'<div class="row poolc">'+plink(p,portrait(p,'s'))+'<div class="pinfo">'+plink(p,'<b>'+esc(p.name)+'</b>')+'<div class="small mut">'+esc(p.job)+', '+NAME(p.d)+' · '+traitsLine(p)+' · '+'★'.repeat(p.pr)+'</div></div><button class="btn" data-a="recruit" data-p="'+p.id+'" '+dz(wy(WAP(2),WCAP(recCost(p))))+'>Zwerbuj · 2 PA, '+pkt(recCost(p))+' kapitału</button></div>').join(''):'<p class="mut">Nikt więcej nie czeka.</p>')+'</div></div>'}
 
 function vMiasto(){const lp=lastDistPoll();return'<div class="card"><h2>Dzielnice</h2><p class="small mut">Nastroje mieszkańców zmieniają się z półrocza na półrocze, ale widzisz je tylko w sondażach. Bez waszej obecności poparcie powoli topnieje. Sympatycy to ludzie gotowi wejść na wasze listy w wyborach: lista potrzebuje tylu kandydatów, ile mandatów w dzielnicy, i jeszcze jednego. Przybywa ich ze spotkań i akcji w terenie.</p><div class="scroll"><table class="stack"><thead><tr><th>Dzielnica</th><th>Potrzeba</th><th>WM w ostatnim pomiarze</th><th class="n">Mandaty</th><th class="n" title="Sympatycy gotowi kandydować / potrzebne miejsca na liście">Sympatycy</th><th>Akcje</th></tr></thead><tbody>'+
  S.d.map((x,i)=>'<tr><td><b>'+DIST[i].n+'</b>'+(x.rm?' <span class="tag" style="background:#7d9a1b;color:#fff">komitet</span>':'')+'</td><td class="small">'+DIST[i].need+'</td><td><div class="row" style="flex-wrap:nowrap"><span style="width:36px">'+pc(lp.ds[i].WM)+'</span>'+bar(lp.ds[i].WM*250)+'</div></td><td class="n">'+DIST[i].seats+'</td><td class="n">'+Math.floor(x.sym||0)+' / '+(DIST[i].seats+1)+'</td><td>'+distActs(i)+'</td></tr>').join('')+'</tbody></table></div><p class="small mut">Pomiar: '+POLLSTERS[lp.id].n+' ('+plabel(lp)+'). Projekt uchwały przejdzie tylko z poparciem PL i BO: szansa zależy od relacji z nimi i od kompetencji autora. Nawet odrzucony projekt pokazuje mieszkańcom, że walczycie o ich sprawy.</p></div>'}
@@ -2568,7 +2764,7 @@ function render0(){const root=document.getElementById('root');
  (S.pending.length?'<button class="inboxbtn" data-a="inbox">Decyzje: '+S.pending.length+'</button>':'')+
  '<button class="endbtn" data-a="end"'+dz(S.pending.length?'Najpierw podejmijcie decyzje czekające w skrzynce.':'')+'>'+(S.turn>=10?'Ruszaj z kampanią':'Zakończ półrocze')+'</button></header>'+
  '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
- TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.flipRes?vFlip():S.showEv!==false&&S.pending.length?vEvent():'');
+ TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.flipRes?vFlip():S.showEv!==false&&S.pending.length?vEvent():vProf());
 }
 
 /* ================= OBSŁUGA ================= */
@@ -2583,13 +2779,14 @@ function act(a,ds,el){
   case 'hintok':S.hint=null;break;
   case 'tut':S.tut=(S.tut||0)+1;if(S.tut>TUT.length){skipTut(1);S.tut=0;S.kom=S.kom||{};S.phase='kom'}break;
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
-  case 'komOk':if(komErr())return;S.phase='play';log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
+  case 'komOk':if(komErr())return;S.phase='play';KOMS.forEach(K=>komMem(K.k).forEach(p=>fhAdd(p,'członkostwo: '+K.n)));log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
   case 'qprev':showQuote(-1);return;case 'qnext':showQuote(1);return;
   case 'cont':S=load();if(!saveOk(S)){newGame();S.phase='play'}else{migrate(S);hxTurn()}break;
   case 'ysum':S.yr.step='plan';break;
   case 'yok':if(!confirmPlan())return;break;
   case 'newgame':S.phase='intro';render();return;
-  case 'view':S.view=ds.v;S.banner=(S.banner||[]).filter(b=>b.v!==ds.v);break;
+  case 'prof':S.ui=S.ui||{};S.ui.prof=+ds.p;break;case 'profX':if(S.ui)delete S.ui.prof;break;
+  case 'view':if(S.ui)delete S.ui.prof;S.view=ds.v;S.banner=(S.banner||[]).filter(b=>b.v!==ds.v);break;
   case 'demView':{const D=S.f.dem;if(!D)return;const p=demPick();S.view='teren';S.selD=D.d;if(p){S.terP=p.id;S.demP=p.id}S.banner=(S.banner||[]).filter(b=>b.k!=='dem');break}
   case 'demGo':{const D=S.f.dem,p=demPick();if(!D||!p||S.ap<1)return;S.selD=D.d;A.meet(D.d,p.id);S.demP=null;break}
   case 'selDdem':if(S.f.dem)S.selD=S.f.dem.d;break;
@@ -2636,6 +2833,7 @@ function act(a,ds,el){
 }
 function change(a,ds,el){
  if(a==='role')A.role(+ds.p,el.value);
+ if(a==='ksort'){S.ui=S.ui||{};S.ui.ksort=el.value;save();render();return}
  else if(a==='lead')A.lead(ds.d,el.value);
  else if(a==='assign')A.assign(ds.pos,el.value);
  else if(a==='selP')S.elec.sel[ds.k]=el.checked;
@@ -2664,6 +2862,7 @@ function change(a,ds,el){
 if(typeof document!=='undefined'&&!window.__TEST__){
  addEventListener('resize',()=>{if(S&&(S.tut||S.hint)&&S.phase==='play')tutLayer()});
  let lastK='',lastT=0;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.ui&&S.ui.prof!=null){delete S.ui.prof;save();render()}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.disabled)return;if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();toast(b.dataset.why||'To działanie jest teraz niedostępne.');return}
   const k=JSON.stringify(b.dataset),now=Date.now();if(k===lastK&&now-lastT<BAL.ui.clickGuard)return;lastK=k;lastT=now;act(b.dataset.a,b.dataset,b)});
  document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.ui||!S)return;S.ui=S.ui||{};S.ui[d.dataset.ui]=d.open;save()},true);
@@ -2671,7 +2870,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
  newGame();S.phase='intro';render();
 }
-if(typeof window!=='undefined')window.__G={DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
