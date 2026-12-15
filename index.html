@@ -464,11 +464,11 @@ const B=(function(){
  function campaign(g,name){const S=g.S,C=S.camp;
   C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=g.darkMax()):0;
   g.act('cnext',{});
-  const ps=people(g);const fin=ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(fin){C.list[fin.id]='';C.roles.fin=fin.id}
+  const ps=people(g);const fin=g.cBotStaff();
   C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin&&p.id!==C.roles.pel).sort((a,b)=>b.c-a.c)[0].id;C.mayor=C.roles.deb;
   const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);['spo','med','pla','ulo'].forEach(t=>C.roles[t]=[]);let k=0;for(const t of ['spo','med','pla','ulo'])for(let j=0;j<3;j++){const p=rest[k%rest.length];if(rest.length&&g.cTeamOf(p)<1&&!C.roles[t].includes(p.id)){C.roles[t].push(p.id)}k++}
   g.act('cnext',{});if(S.camp.step!=='lists')throw new Error('Bot utknął na sztabie: '+g.campErr('roles'));
-  g.act('cnext',{});if(S.camp.step!=='events')throw new Error('Bot utknął na listach: '+g.campErr(S.camp.step));
+  g.cBotLists();g.act('cnext',{});if(S.camp.step!=='events')throw new Error('Bot utknął na listach: '+g.campErr(S.camp.step));
   while(S.camp.step==='events'){const e=g.CEV[S.camp.ev[S.camp.evi]];const i=e.o.findIndex(o=>!o.need||o.need());g.act('cev',{i});g.act('cevok',{})}
   g.act('cnext',{})}
  function election(g){const S=g.S;S.elec.shown=6;const s=S.elec.r.seats;
@@ -2703,18 +2703,55 @@ const TEAMS=[['pla','Plakaty','widoczność w całym mieście'],['ulo','Ulotki',
 const cTeamOf=(p)=>TEAMS.filter(t=>(S.camp.roles[t[0]]||[]).includes(p.id)).length;
 const cBusy=pid=>{const r=S.camp.roles;return r.pel===pid?'pełnomocnik wyborczy':r.fin===pid?'pełnomocnik finansowy':S.camp.mayor===pid?'kandydat na prezydenta':r.deb===pid?'debata w TV':''};
 function cStrip(pid){const r=S.camp.roles;TEAMS.forEach(t=>{r[t[0]]=(r[t[0]]||[]).filter(i=>i!==pid)})}
-function cRenum(d){const C=S.camp;C.pos=C.pos||{};cands(d).forEach((p,k)=>C.pos[p.id]=k);const c=cands(d);S.d[d].lead=c.length?c[0].id:null;checkJed()}
+function cRenum(d){
+ const C=S.camp,c=cands(d);C.pos=C.pos||{};
+ c.forEach((p,k)=>C.pos[p.id]=k);
+ S.d[d].lead=c[0]?.id??null;
+}
+function cDrop(pid){
+ const C=S.camp,d=C.list[pid];
+ if(d==null||d==='')return;
+ C.list[pid]='';
+ cRenum(d);
+}
+function cBotStaff(){
+ const ps=act_().sort((a,b)=>b.k-a.k);
+ // W małym klubie nawet wszyscy mogą prowadzić listy.
+ const fin=ps.find(p=>!S.d.some(x=>x.lead===p.id))||ps[0];
+ S.camp.roles.fin=fin.id;
+ return fin;
+}
+function cBotLists(){
+ for(let d=0;d<S.d.length;d++){
+  for(const p of cands(d).slice(listNeed(d))){
+   cDrop(p.id);
+   const target=S.d.findIndex((x,i)=>cands(i).length<listNeed(i));
+   if(target<0)continue;
+   S.camp.list[p.id]=target;S.camp.pos[p.id]=999;cRenum(target);
+  }
+ }
+}
+function cFinNote(p){
+ const d=S.camp.list[p.id];
+ if(d==null||d==='')return '';
+ const list=cands(d);
+ const next=list[0]===p?(list[1]?' Listę otworzy '+esc(list[1].name)+'.':' Na liście zabraknie działaczy klubu.'):'';
+ return ' Po przejściu dalej '+esc(p.name)+' schodzi z listy ('+NAME(d)+').'+next;
+}
 function cListLoy(){const C=S.camp,ok=[],bad=[];act_().forEach(p=>{const d=C.list[p.id],w=(C.want||{})[p.id],jd=p.exp&&p.exp.type==='jedynka';if(d==null||d===''){if(w&&C.roles.fin!==p.id){loy(p,-6);bad.push(p.name+' (poza listą)')}return}const k=cands(d).findIndex(x=>x.id===p.id)+1;let g=k===1?5:k===2?3:k===3?1:0;if(k>1&&(jd||w===1||p.jed===d))ties.list(p,cands(d)[0]);if(w&&k>w&&!jd){g-=(k-w)*5;bad.push(p.name+' (nr '+k+', '+gx(p,'chciał','chciała')+' '+w+')')}else if(w&&k<=w)ok.push(p.name);loy(p,g)});
  if(ok.length)C.sum.push('Zadowoleni z miejsc na listach: '+ok.join(', ')+'.');if(bad.length)C.sum.push('!Urażeni miejscem na liście: '+bad.join(', ')+'. Lojalność spada.')}
 const slupy=d=>Math.max(0,listNeed(d)-cands(d).length-symUse(d));
-const cTasks=p=>{const r=S.camp.roles;return(S.camp.list[p.id]!=null&&S.camp.list[p.id]!==''?1:0)+(r.pel===p.id?1:0)+(r.fin===p.id?1:0)+cTeamOf(p)+(r.deb===p.id?1:0)+(S.camp.mayor===p.id&&r.deb!==p.id?1:0)};
+const cTasks=p=>{const r=S.camp.roles;return(r.fin!==p.id&&S.camp.list[p.id]!=null&&S.camp.list[p.id]!==''?1:0)+(r.pel===p.id?1:0)+(r.fin===p.id?1:0)+cTeamOf(p)+(r.deb===p.id?1:0)+(S.camp.mayor===p.id&&r.deb!==p.id?1:0)};
 function campErr(step){const C=S.camp,r=C.roles;
  if(step==='budget'){if(C.off>S.budget)return'Nie stać was na taki budżet oficjalny.';if(C.off>PKW_LIMIT)return'Limit PKW to '+zl(PKW_LIMIT)+'.';if(C.unoff>darkMax())return'Nie macie tylu sponsorów.'}
  if(step==='roles'){if(r.pel==null)return'Wskaż pełnomocnika wyborczego: bez niego komitet nie zarejestruje list.';if(r.fin==null)return'Wskaż pełnomocnika finansowego: bez niego komitet nie może wydać ani złotówki.';if(C.mayor==null)return'Zdecyduj, czy wystawiacie kandydata na prezydenta.';if(TEAMS.some(t=>(r[t[0]]||[]).length>3))return'Najwyżej 3 osoby w każdym zespole.'}
- if(step==='lists'){if(C.list[r.fin]!=null&&C.list[r.fin]!=='')return'Pełnomocnik finansowy nie może kandydować. Zdejmij tę osobę z listy.';}
+ if(step==='lists'){
+  const full=S.d.findIndex((x,i)=>cands(i).length>listNeed(i));
+  if(full>=0)return NAME(full)+' · za dużo kandydatów. Zdejmij nadmiarowe osoby i dodaj je w innej dzielnicy.';
+  if(C.list[r.fin]!=null&&C.list[r.fin]!=='')return'Pełnomocnik finansowy nie może kandydować. Zdejmij tę osobę z listy.';}
  return''}
 function exPrzRoll(){const p=S.f.przBan!=null&&pp(S.f.przBan);if(!p||p.gone||p.loy>=50)return null;const lead=S.d.findIndex(x=>x.lead===p.id)>=0;if(R()>=(lead?.25:.5)*leaveM(p))return null;
- const C=S.camp;S.d.forEach(x=>{if(x.lead===p.id)x.lead=null});C.list[p.id]='';['pel','fin','deb'].forEach(k=>{if(C.roles[k]===p.id)C.roles[k]=null});cStrip(p.id);if(C.mayor===p.id)C.mayor='none';
+ const C=S.camp;cDrop(p.id);['pel','fin','deb'].forEach(k=>{if(C.roles[k]===p.id)C.roles[k]=null});cStrip(p.id);if(C.mayor===p.id)C.mayor='none';
  lose(p,gx(p,'odszedł','odeszła')+' i startuje z listy Ruchu Prezydenckiego','RP');S.d[p.d].rp+=2+p.c/5+p.pr;C.exprz=p.id;return p}
 const CEV={
  exprz:{t:'Były przewodniczący odchodzi do konkurencji',src:'TV Wierzbin',txt:()=>{const p=pp(S.camp.exprz);return p.name+gx(p,' nie wybaczył',' nie wybaczyła')+' utraty fotela przewodniczącego. Startuje z listy Ruchu Prezydenckiego w dzielnicy '+NAME(p.d)+' i w wieczornym wydaniu opowiada o kulisach waszego klubu.'},
@@ -2729,7 +2766,7 @@ const CEV={
  quit:{t:'Kandydat rezygnuje',src:'Wiadomość od działacza',txt:()=>{const p=pp(S.camp.qp);return p.name+' dzień przed zamknięciem list ogłasza, że „nie ma już siły” i rezygnuje z kandydowania w dzielnicy '+NAME(S.camp.list[p.id])+'. Lojalność: '+Math.round(p.loy)+'.'},
   o:[{t:'Obiecaj stanowisko po wyborach',h:'Lojalność +20, dług: obietnica',r:()=>{const p=pp(S.camp.qp);loy(p,20);if(!p.promise){p.promise=1;S.promises++}return p.name+' zostaje na liście.'}},
    {t:'Zwolnij z plakatów i spotkań',h:'Lojalność +10, zespoły się kurczą',r:()=>{const p=pp(S.camp.qp),r=S.camp.roles;cStrip(p.id);if(r.deb===p.id)r.deb=null;loy(p,10);return'Zostaje na liście, ale tylko na papierze.'}},
-   {t:'Pozwól odejść',h:'Lista słabsza, może wejść słup',r:()=>{const p=pp(S.camp.qp),d=S.camp.list[p.id];S.camp.list[p.id]='';if(S.d[d].lead===p.id)S.d[d].lead=null;S.camp.bonus[d]-=.3;loy(p,-5);return'Na liście zostaje dziura. Pełnomocnik dopisuje kogoś z rodziny.'}}],to:2},
+   {t:'Pozwól odejść',h:'Lista słabsza, może wejść słup',r:()=>{const p=pp(S.camp.qp),d=S.camp.list[p.id];cDrop(p.id);S.camp.bonus[d]-=.3;loy(p,-5);return'Na liście zostaje dziura. Pełnomocnik dopisuje kogoś z rodziny.'}}],to:2},
  pkw:{t:'Kto zapłacił za billboardy?',src:'Wierzbin24.pl',txt:()=>'Iga Mazur pyta, kto zapłacił za 40 billboardów bez stopki komitetu, które od tygodnia wiszą przy wylotówkach.',
   o:[{t:'Zgłoś je jako koszt komitetu',h:S=>'Budżet −'+Math.round(S.camp.unoff/2000)+' tys. zł, ryzyko kary maleje',need:()=>S.budget>=S.camp.unoff/2,r:()=>{bud(-S.camp.unoff/2);S.camp.pkwRisk-=.5;return'Pełnomocnik finansowy dopisuje faktury. Na razie się bilansuje.'}},{t:'To nie nasze billboardy',h:'Ryzyko kary rośnie',r:()=>{S.camp.pkwRisk+=.15;return'Mazur notuje i nie wygląda na przekonaną.'}},{t:'Brak komentarza',h:'Ryzyko kary rośnie mocno',r:()=>{S.camp.pkwRisk+=.25;return'„Komitet odmówił komentarza” brzmi fatalnie.'}}],to:2},
  posters:{t:'Ktoś zakleja wasze plakaty',src:'Grupa: Wierzbin – co się dzieje',txt:()=>'Nocą ktoś zakleił wasze plakaty w Zagórzu i na Osiedlu Słonecznym. Na nowych widać logo Ruchu Prezydenckiego.',
@@ -2792,13 +2829,16 @@ function vCamp(){const C=S.camp,r=C.roles,ps=act_(),si=CSTEPS.findIndex(x=>x[0]=
   '<div class="card"><h3>Budżet nieoficjalny</h3><p class="small mut">Gotówka od „sympatyków” na billboardy bez stopki i ulotki z drukarni szwagra. Działa tak samo jak oficjalny, ale jeśli wyjdzie na jaw, grozi afera tuż przed wyborami albo kara PKW po nich. Ryzyko maleje z kompetentnym pełnomocnikiem finansowym. Sponsorzy gotowi dać: do '+zl(dm)+'.</p><select data-a="cUnoff" aria-label="Budżet nieoficjalny">'+[0,30000,60000,100000].map(v=>'<option value="'+v+'"'+(C.unoff===v?' selected':'')+(v>dm?' disabled':'')+'>'+(v?zl(v):'nie bierzemy')+(v>dm?' (brak chętnych)':'')+'</option>').join('')+'</select></div></div>'+nx('Dalej: pełnomocnicy i sztab',!!err)}
  if(C.step==='lists'){const fin=r.fin,free=ps.filter(p=>p.id!==fin&&(C.list[p.id]==null||C.list[p.id]==='')),W=C.want||{};
   const away=p=>p.d!==C.list[p.id];
-  b='<p class="small">Każda lista musi mieć tylu kandydatów, ile mandatów w dzielnicy, i jeszcze jednego. Kolejność ustalacie sami strzałkami: im wyżej na liście, tym więcej głosów i większa szansa na mandat, a zadowolony działacz jest lojalniejszy. Kto dostanie niższe miejsce, niż chciał, obrazi się. Resztę miejsc biorą sympatycy z dzielnicy, a braki pełnomocnik uzupełni „słupami”. Pełnomocnik finansowy nie może kandydować.</p>'+
+  const count=fn=>S.d.reduce((n,x,i)=>n+fn(i),0);
+  const own=count(i=>cands(i).length),sym=count(symUse),sl=count(slupy);
+  b='<p class="small"><b>Skład list</b> · działacze '+own+' · sympatycy '+sym+' · <span class="'+(sl?'dn':'')+'">„słupy” '+sl+'</span></p>'+
+   '<details class="adet"><summary>Jak działają listy?</summary><p>W każdej dzielnicy potrzeba o jedną osobę więcej niż jest mandatów. Strzałkami zmieniasz kolejność. Wyższe miejsce daje większą szansę na mandat. Działacze, którzy dostaną gorsze miejsce, niż oczekiwali, mogą stracić lojalność. Wolne miejsca zajmują sympatycy, a potem „słupy”, które osłabiają wynik. Pełnomocnik finansowy nie może kandydować.</p></details>'+
   (C.mayor!=null&&C.mayor!=='none'?'<p class="small">Kandydat na prezydenta: <b>'+esc(pp(C.mayor).name)+'</b>.</p>':'<p class="small">Nie wystawiacie kandydata na prezydenta.</p>')+
   '<div class="grid">'+S.d.map((x,i)=>{const c=cands(i),sl=slupy(i),need=listNeed(i),su=symUse(i);return'<div class="card"><h3>'+DIST[i].n+' <span class="small mut">· '+DIST[i].seats+' mandatów · '+need+' miejsc</span></h3>'+
-   '<ol class="small clist">'+c.map((p,k)=>{const w=W[p.id];return'<li><div class="row" style="flex-wrap:nowrap;gap:6px;justify-content:space-between"><span><b>'+esc(p.name)+'</b> '+(k===0?'<span class="tag">jedynka</span> ':'')+(w?'<span class="tag" style="background:'+(k+1<=w?'var(--mint)':'var(--salmon)')+'">chce: '+(w===1?'jedynki':'miejsca '+w+' lub wyżej')+'</span> ':'')+'<br>'+(away(p)?'<span class="tag" style="background:'+(p.c>=15?'var(--lemon)':'var(--salmon)')+'">spoza dzielnicy, z: '+NAME(p.d)+(p.c>=15?', da radę':'')+'</span> ':'<span class="mut">stąd</span> ')+'<span class="mut">Ch '+traitTxt(p.c)+' '+'★'.repeat(p.pr)+(SH('loy')==='num'?' · loj. '+Math.round(p.loy):SH('loy')==='band'?' · '+loyName(p.loy,p).toLowerCase():'')+'</span></span><span class="row" style="flex-wrap:nowrap;gap:3px"><button class="btn sm" data-a="cUp" data-p="'+p.id+'" '+(k===0?'disabled':'')+' aria-label="Wyżej">↑</button><button class="btn sm" data-a="cDown" data-p="'+p.id+'" '+(k===c.length-1?'disabled':'')+' aria-label="Niżej">↓</button><button class="btn sm" data-a="cRem" data-p="'+p.id+'" aria-label="Zdejmij z listy">×</button></span></div></li>'}).join('')+
+   (c.length>need?'<p class="small dn">Nadmiar osób na liście · '+(c.length-need)+'</p>':'')+'<ol class="small clist">'+c.map((p,k)=>{const w=W[p.id];return'<li><div class="row" style="flex-wrap:nowrap;gap:6px;justify-content:space-between"><span><b>'+esc(p.name)+'</b> '+(k===0?'<span class="tag">jedynka</span> ':'')+(w?'<span class="tag" style="background:'+(k+1<=w?'var(--mint)':'var(--salmon)')+'">chce: '+(w===1?'jedynki':'miejsca '+w+' lub wyżej')+'</span> ':'')+'<br>'+(away(p)?'<span class="tag" style="background:'+(p.c>=15?'var(--lemon)':'var(--salmon)')+'">spoza dzielnicy, z: '+NAME(p.d)+(p.c>=15?', da radę':'')+'</span> ':'<span class="mut">stąd</span> ')+'<span class="mut">Ch '+traitTxt(p.c)+' '+'★'.repeat(p.pr)+(SH('loy')==='num'?' · loj. '+Math.round(p.loy):SH('loy')==='band'?' · '+loyName(p.loy,p).toLowerCase():'')+'</span></span><span class="row" style="flex-wrap:nowrap;gap:3px"><button class="btn sm" data-a="cUp" data-p="'+p.id+'" '+(k===0?'disabled':'')+' aria-label="Wyżej">↑</button><button class="btn sm" data-a="cDown" data-p="'+p.id+'" '+(k===c.length-1?'disabled':'')+' aria-label="Niżej">↓</button><button class="btn sm" data-a="cRem" data-p="'+p.id+'" aria-label="Zdejmij z listy">×</button></span></div></li>'}).join('')+
    (su?'<li class="mut">sympatycy z dzielnicy: '+su+'</li>':'')+(sl?'<li class="dn">słupy: '+sl+' (ryzyko)</li>':'')+'</ol>'+
    ps.filter(p=>p.exp&&p.exp.type==='jedynka'&&p.exp.d===i&&(!c.length||c[0].id!==p.id)).map(p=>'<div class="small dn">chce tu „jedynki”: '+esc(p.name)+'</div>').join('')+
-   (free.length?'<select data-a="cAdd" data-d="'+i+'" aria-label="Dodaj działacza"><option value="">+ dodaj działacza…</option>'+free.slice().sort((a,b)=>(b.d===i)-(a.d===i)).map(p=>'<option value="'+p.id+'">'+esc(p.name)+' ('+(p.d===i?'stąd':'z: '+NAME(p.d))+')'+(W[p.id]?' · chce miejsca':'')+'</option>').join('')+'</select>':'')+'</div>'}).join('')+'</div>'+
+   (free.length&&c.length<need?'<select data-a="cAdd" data-d="'+i+'" aria-label="Dodaj działacza"><option value="">+ dodaj działacza…</option>'+free.slice().sort((a,b)=>(b.d===i)-(a.d===i)).map(p=>'<option value="'+p.id+'">'+esc(p.name)+' ('+(p.d===i?'stąd':'z: '+NAME(p.d))+')'+(W[p.id]?' · chce miejsca':'')+'</option>').join('')+'</select>':'')+'</div>'}).join('')+'</div>'+
    '<p class="small mut">Nie kandydują: '+(ps.filter(p=>C.list[p.id]==null||C.list[p.id]==='').map(p=>esc(p.name)+(p.id===fin?' (pełnomocnik finansowy)':W[p.id]?' <span class="dn">(chce startować)</span>':'')).join(', ')||'nikt')+'.</p>'+nx('Zamknij listy i ruszaj',!!err)}
 
  if(C.step==='roles'){TEAMS.forEach(t=>{r[t[0]]=r[t[0]]||[]});const sel=(k,lab,hint)=>'<label class="crole"><b>'+lab+'</b><span class="small mut">'+hint+'</span><select data-a="cRole" data-k="'+k+'" aria-label="'+lab+'"><option value="">— nikt —</option>'+ps.map(p=>'<option value="'+p.id+'"'+(r[k]===p.id?' selected':'')+'>'+esc(p.name)+' · K '+traitTxt(p.k)+' · Ch '+traitTxt(p.c)+'</option>').join('')+'</select></label>';
@@ -2808,7 +2848,7 @@ function vCamp(){const C=S.camp,r=C.roles,ps=act_(),si=CSTEPS.findIndex(x=>x[0]=
    '<button class="mopt'+(C.mayor==='none'?' on':'')+'" data-a="cMayorNone"><b>Wycofujemy się i popieramy prezydenta</b><span class="small"><span class="up">Ruch Prezydencki wyraźnie cieplej patrzy na koalicję z wami.</span> <span class="dn">Ale komentatorzy piszą o „przystawce”, a wasi działacze czują się zawiedzeni.</span></span><span class="tag">'+(C.mayor==='none'?'wybrane':'wybierz')+'</span></button></div></div>';
   b=mayor+'<div class="grid">'+sel('pel','Pełnomocnik wyborczy','Rejestruje listy. Słaby pełnomocnik może zrobić błąd, przez który komisja odrzuci listę w całej dzielnicy.')+sel('fin','Pełnomocnik finansowy','Rozlicza kampanię. Nie może kandydować. Kompetencje zmniejszają ryzyko kary PKW.')+sel('deb','Debata w TV','Jedna osoba, najlepiej kandydat na prezydenta. Liczy się charyzma. Bez nikogo: pusty fotel.')+'</div>'+
   (P?'<p class="small '+(P.k<10?'dn':P.k<14?'':'up')+'">Pełnomocnik wyborczy: '+(P.k<10?'ryzyko poważnego błędu w zgłoszeniu list jest wysokie.':P.k<14?'raczej da radę.':'spokojna głowa.')+'</p>':'')+
-  (F?'<p class="small '+(F.k<10?'dn':'')+'">Pełnomocnik finansowy: '+(F.k<10?'sprawozdanie może mieć błędy'+(C.unoff?', a nieoficjalne pieniądze łatwo wypłyną':'')+'.':'księgi będą w porządku'+(C.unoff?', choć z nieoficjalną gotówką zawsze jest ryzyko':'')+'.')+'</p>':'')+
+  (F?'<p class="small '+(F.k<10?'dn':'')+'">Pełnomocnik finansowy: '+(F.k<10?'sprawozdanie może mieć błędy'+(C.unoff?', a nieoficjalne pieniądze łatwo wypłyną':'')+'.':'księgi będą w porządku'+(C.unoff?', choć z nieoficjalną gotówką zawsze jest ryzyko':'')+'.')+cFinNote(F)+'</p>':'')+
   '<h3 style="margin-top:14px">Zespoły kampanii</h3><p class="small mut">Cztery zespoły, w każdym najwyżej 3 osoby, a każdy może pracować tylko w jednym. Kto pełni funkcję (pełnomocnicy, debata, kandydat na prezydenta), nie ma czasu na zespoły. Ludzi zawsze jest mniej niż miejsc: zdecyduj, co odpuszczacie.</p>'+
   '<div class="row small" style="gap:6px 14px;margin-bottom:6px">'+TEAMS.map(t=>'<span><b>'+t[1]+'</b> '+r[t[0]].length+'/3 <span class="mut">· '+t[2]+'</span></span>').join('')+'</div>'+
   '<div class="scroll"><table class="stack"><thead><tr><th>Osoba</th><th class="n">Ch</th>'+TEAMS.map(t=>'<th>'+t[1]+'</th>').join('')+'<th>Zadań</th></tr></thead><tbody>'+ps.map(p=>{const t=cTasks(p),bz=cBusy(p.id),n2=cTeamOf(p)>=1;return'<tr><td>'+esc(p.name)+' <span class="small mut">'+NAME(p.d)+'</span>'+(bz?' <span class="tag">'+bz+'</span>':'')+'</td><td class="n">'+formatTrait(p.c)+'</td>'+TEAMS.map(T=>{const on=r[T[0]].includes(p.id),dis=!on&&(bz||n2||r[T[0]].length>=3);return'<td><input type="checkbox" data-a="cTeam" data-t="'+T[0]+'" data-p="'+p.id+'" '+(on?'checked':'')+(dis?' disabled':'')+' aria-label="'+T[1]+'"></td>'}).join('')+'<td class="'+(t>=4?'dn':t===3?'warn':'')+'">'+t+(t>=4?' · wypalenie':t===3?' · zmęczenie':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+nx('Dalej: listy',!!err)}
@@ -3299,10 +3339,16 @@ function act(a,ds,el){
   case 'end':if(S.evQ&&S.evQ.length){S.evQ.forEach(q=>S.pending.push(q.e));S.evQ=[];S.showEv=true;log('Zanim zamkniecie półrocze, czekają jeszcze sprawy do załatwienia.','e');save();render();return}S.showEv=true;endTurn();return;
   case 'reveal1':S.elec.shown++;break;
   case 'cnext':{const C=S.camp;if(campErr(C.step))return;
-   if(C.step==='budget')C.step='roles';else if(C.step==='roles')C.step='lists';
-   else if(C.step==='lists'){S.d.forEach((x,i)=>cRenum(i));cListLoy();bud(-C.off);if(C.unoff)tz(Math.round(C.unoff/20000));buildCampEvents();C.step='events'}
+   if(C.step==='budget')C.step='roles';else if(C.step==='roles'){
+    const id=C.roles.fin;
+    if(C.list[id]!=null&&C.list[id]!==''){
+     cDrop(id);log('Pełnomocnik finansowy nie może kandydować: '+pp(id).name+' schodzi z listy.','e');
+    }
+    C.step='lists';
+   }
+   else if(C.step==='lists'){S.d.forEach((x,i)=>cRenum(i));checkJed();cListLoy();bud(-C.off);if(C.unoff)tz(Math.round(C.unoff/20000));buildCampEvents();C.step='events'}
    else if(C.step==='sum'){startElection();return}break}
-  case 'cRem':{const C=S.camp,pid=+ds.p,d=C.list[pid];S.d.forEach(x=>{if(x.lead===pid)x.lead=null});C.list[pid]='';if(d!==''&&d!=null)cRenum(d);break}
+  case 'cRem':cDrop(+ds.p);break;
   case 'cUp':case 'cDown':{const C=S.camp,pid=+ds.p,d=C.list[pid];C.pos=C.pos||{};cRenum(d);const c=cands(d),k=c.findIndex(p=>p.id===pid),j=a==='cUp'?k-1:k+1;if(j<0||j>=c.length)break;C.pos[pid]=j;C.pos[c[j].id]=k;cRenum(d);break}
   case 'cMayorNone':{S.camp.mayor='none';break}
   case 'cback':{const C=S.camp;C.step=C.step==='lists'?'roles':'budget';break}
@@ -3330,9 +3376,9 @@ function change(a,ds,el){
  else if(a==='cUnoff')S.camp.unoff=+el.value;
  else if(a==='cList'){const v=el.value===''?'':+el.value,C=S.camp,pid=+ds.p;S.d.forEach((x,i)=>{if(x.lead===pid&&i!==v)x.lead=null});C.list[pid]=v;if(C.roles.fin===pid&&v!=='')C.roles.fin=null}
  else if(a==='cMayor'){const C=S.camp;C.mayor=el.value===''?null:el.value==='none'?'none':+el.value;if(C.mayor!=null&&C.mayor!=='none'&&(C.mayor===C.roles.fin||C.mayor===C.roles.pel))C.mayor=null;if(typeof C.mayor==='number'){cStrip(C.mayor);if(C.roles.deb==null)C.roles.deb=C.mayor}}
- else if(a==='cAdd'){if(el.value==='')return;const pid=+el.value,d=+ds.d,C=S.camp;if(C.roles.fin===pid)return;C.pos=C.pos||{};C.pos[pid]=999;C.list[pid]=d;cRenum(d)}
+ else if(a==='cAdd'){if(el.value==='')return;const pid=+el.value,d=+ds.d,C=S.camp;if(C.roles.fin===pid||cands(d).length>=listNeed(d))return;C.pos=C.pos||{};C.pos[pid]=999;C.list[pid]=d;cRenum(d)}
  else if(a==='cLead'){if(el.value==='')return;const C=S.camp;C.pos[+el.value]=-1;cRenum(+ds.d)}
- else if(a==='cRole'){const C=S.camp,v=el.value===''?null:+el.value;C.roles[ds.k]=v;if(v!=null){cStrip(v);if(ds.k!=='deb'&&C.mayor===v)C.mayor=null}if(ds.k==='fin'&&v!=null&&C.list[v]!==''&&C.list[v]!=null){S.d.forEach(x=>{if(x.lead===v)x.lead=null});C.list[v]='';log('Pełnomocnik finansowy nie może kandydować: '+pp(v).name+' schodzi z listy.','e')}}
+ else if(a==='cRole'){const C=S.camp,v=el.value===''?null:+el.value;C.roles[ds.k]=v;if(v!=null){cStrip(v);if(ds.k!=='deb'&&C.mayor===v)C.mayor=null}}
  else if(a==='cTeam'){const C=S.camp,T=(C.roles[ds.t]=C.roles[ds.t]||[]),pid=+ds.p,i=T.indexOf(pid);if(el.checked&&i<0){if(T.length<3&&!cBusy(pid)&&cTeamOf(pp(pid))<1)T.push(pid)}else if(!el.checked&&i>=0)T.splice(i,1)}
  else if(a==='skiptut'){skipTut(el.checked);return}
  else if(a==='diffPick'){if(DIFF[ds.d])DSEL.sel=ds.d;render();return}
@@ -3357,7 +3403,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
