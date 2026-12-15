@@ -2,7 +2,7 @@
 
 ## Pulpit i negocjacje koalicyjne
 
-- Pulpit pokazuje razem sprawy klubu, spory i pozostałe powiadomienia. Trzy najpilniejsze sprawy widać od razu. Pozostałe można rozwinąć. Oczekiwania z terminem w bieżącym półroczu trafiają do pilnych.
+- Pulpit pokazuje razem sprawy klubu, spory i pozostałe powiadomienia. Nad mapą jest jeden pasek z licznikami „Pilne”, „Ważne” i „Okazje”. Kliknięcie kategorii rozwija lub zwija jej listę. Oczekiwania z terminem w bieżącym półroczu trafiają do pilnych.
 - Po pierwszej odmowie można ponowić rozmowy koalicyjne. Zobowiązania za oferowane stanowiska powstają po zawarciu umowy. Odmowa wpływa na relacje tylko z klubami, które odrzuciły ofertę.
 
 ## 1.3 „Ludzie, ludzie…”, część 4/5 – frakcje, rozłamy i przewroty (wersja testowa)
