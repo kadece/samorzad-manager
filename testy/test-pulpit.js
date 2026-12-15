@@ -51,3 +51,28 @@ for(const diff of ['easy','normal','hard']){
  assert.deepEqual(visible(),[]);
 }
 console.log('OK · priorytety, liczniki, decyzje i rozwijanie spraw na Pulpicie');
+{
+ const g=load(process.argv[2]||'../index.html',42);
+ const requests=[];
+ class MockImage{
+  decode(){
+   assert.equal(this.fetchPriority,'low');
+   assert.equal(this.decoding,'async');
+   requests.push(this.src);
+   return requests.length===2?Promise.reject(new Error('offline')):Promise.resolve();
+  }
+ }
+ g.newGame();
+ const before=JSON.stringify(g.S);
+ g.preloadDistricts(MockImage);
+ g.preloadDistricts(MockImage);
+ assert.equal(JSON.stringify(g.S),before);
+ assert.equal(requests.length,6);
+ assert.equal(new Set(requests).size,6);
+ Object.assign(g.S,{phase:'play',kom:{},pending:[],evQ:[]});
+ for(const d of [5,0,3,1,2,4,1]){
+  g.act('selD',{d:String(d)});
+  assert(g.vPulpit().includes('class="dskmap" href="'+requests[d]+'"'));
+ }
+ console.log('OK · sześć obrazów w tle, zgodne adresy mapy i obsługa błędu dekodowania');
+}

@@ -2,6 +2,7 @@
 
 ## Pulpit i negocjacje koalicyjne
 
+- Po wyświetleniu ekranu startowego gra pobiera w tle sześć akwarel dzielnic, żeby przyspieszyć przełączanie mapy.
 - Pulpit pokazuje razem sprawy klubu, spory i pozostałe powiadomienia. Nad mapą jest jeden pasek z licznikami „Pilne”, „Ważne” i „Okazje”. Kliknięcie kategorii rozwija lub zwija jej listę. Oczekiwania z terminem w bieżącym półroczu trafiają do pilnych.
 - Po pierwszej odmowie można ponowić rozmowy koalicyjne. Zobowiązania za oferowane stanowiska powstają po zawarciu umowy. Odmowa wpływa na relacje tylko z klubami, które odrzuciły ofertę.
 
