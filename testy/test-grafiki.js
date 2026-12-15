@@ -40,10 +40,24 @@ assert.equal(slugs('DSK').size,6);
 for(const d of slugs('DSK')) check('dzielnice/'+d+'.jpg',[760,600]);
 for(const t of slugs('TLA')) check('tla/'+t+'.jpg');
 for(const i of slugs('EVIMG')) check('ilustracje/'+i+'.jpg');
-console.log('OK: '+portraits.size+' portretów w 3 rozmiarach, 6 dzielnic, '+slugs('TLA').size+' teł i '+slugs('EVIMG').size+' ilustracji.');
+for(const slug of ['wierzbin','koalicja','wieczna-opozycja'])
+  check('ilustracje/'+slug+'.jpg',[1152,648]);
+console.log('OK: '+portraits.size+' portretów w 3 rozmiarach, 6 dzielnic, '+slugs('TLA').size+' teł i '+slugs('EVIMG').size+' ilustracji wydarzeń i 3 ilustracje fabularne.');
 
 // Nazwiska rekrutów zmieniają się między grami. Grafika ma podążać za rolą.
 const load = require('./load');
+{
+  const g=load(path.join(root,'index.html'),42);
+  g.newGame();
+  const scene=h=>h.match(/class="hero" src="ilustracje\/([a-z-]+)\.jpg"/)?.[1];
+  assert.equal(scene(g.vBrief()),'wierzbin');
+  g.S.end={win:true,seats:{WM:10},extra:['PL']};
+  assert.equal(scene(g.vEnd()),'koalicja');
+  for(const why of ['rozpad','pucz','bez']){
+    g.S.end={win:false,why,seats:{WM:8}};
+    assert.equal(scene(g.vEnd()),'wieczna-opozycja');
+  }
+}
 for(let seed=1;seed<=35;seed++){
   const g=load(path.join(root,'index.html'),seed);
   g.newGame();
