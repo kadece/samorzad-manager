@@ -72,7 +72,16 @@ console.log('OK · priorytety, liczniki, decyzje i rozwijanie spraw na Pulpicie'
  Object.assign(g.S,{phase:'play',kom:{},pending:[],evQ:[]});
  for(const d of [5,0,3,1,2,4,1]){
   g.act('selD',{d:String(d)});
-  assert(g.vPulpit().includes('class="dskmap" href="'+requests[d]+'"'));
+  const html=g.vPulpit();
+  assert(html.includes('class="dskmap" href="'+requests[d]+'"'));
+  const svg=html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*aria-label="Mapa dzielnic">([\s\S]*?)<\/svg>/);
+  assert(svg);
+  const [,w,h,body]=svg;
+  assert(body.includes('<clipPath id="map-frame"><rect width="'+w+'" height="'+h+'"/></clipPath>'));
+  const clipped=body.match(/<g [^>]*clip-path="url\(#map-frame\)"[^>]*>([\s\S]*?)<\/g>/)[1];
+  for(const name of ['river','rail','rail2'])assert(clipped.includes('class="'+name+'"'));
+  assert(!clipped.includes('dskmap'));
+  assert.equal((body.match(/data-a="selD"/g)||[]).length,6);
  }
  console.log('OK · sześć obrazów w tle, zgodne adresy mapy i obsługa błędu dekodowania');
 }
