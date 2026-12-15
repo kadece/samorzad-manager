@@ -40,7 +40,9 @@ assert.equal(slugs('DSK').size,6);
 for(const d of slugs('DSK')) check('dzielnice/'+d+'.jpg',[760,600]);
 for(const t of slugs('TLA')) check('tla/'+t+'.jpg');
 for(const i of slugs('EVIMG')) check('ilustracje/'+i+'.jpg');
-console.log('OK: '+portraits.size+' portretów w 3 rozmiarach, 6 dzielnic, '+slugs('TLA').size+' teł i '+slugs('EVIMG').size+' ilustracji.');
+assert(html.includes('class="story lose"><img class="hero" src="ilustracje/wieczna-opozycja.jpg"'));
+check('ilustracje/wieczna-opozycja.jpg',[1152,648]);
+console.log('OK: '+portraits.size+' portretów w 3 rozmiarach, 6 dzielnic, '+slugs('TLA').size+' teł i '+slugs('EVIMG').size+' ilustracji wydarzeń i zakończenie „Wieczna opozycja”.');
 
 // Nazwiska rekrutów zmieniają się między grami. Grafika ma podążać za rolą.
 const load = require('./load');

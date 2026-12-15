@@ -143,7 +143,7 @@ th{font-family:Rubik,sans-serif}
 
 .story{border:3px solid var(--ink);border-radius:18px;background:var(--panel);box-shadow:6px 6px 0 rgba(46,58,64,.15)}
 .story .top{background:var(--ink)}.story .top small{color:var(--salmon)}
-.hero{display:block;width:100%;height:auto;border-bottom:3px solid var(--ink)}.lose .hero{filter:grayscale(.9) brightness(.92)}
+.hero{display:block;width:100%;height:auto;border-bottom:3px solid var(--ink)}
 .modal{border:3px solid var(--ink)}.modal .head{background:var(--ink)}
 .opt{background:var(--mint);border:2px solid transparent;border-radius:12px}.opt:hover{border-color:var(--ink)}
 .banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--lemon);border:2px solid var(--ink);border-radius:14px;padding:10px 14px}.banner p{margin:0;flex:1 1 260px}
@@ -3039,7 +3039,7 @@ function vEnd(){const E=S.end,gone=S.people.filter(p=>p.gone),s=E.seats;
   pkwNote()+(S.mem&&S.mem.length?'<h3>Co zapamiętało miasto</h3>'+memList(5):'')+vSecret()+
   '<p class="small mut">Gwiazdki: co najmniej 9 mandatów · średnie zaufanie ≥ 50 · cienka Teczka.</p><button class="btn pri" data-a="newgame">Zagraj ponownie</button></div></div>'}
  const intro=E.why==='rozpad'?'Klub rozpadł się w połowie kadencji: radni rozeszli się do innych ugrupowań, a w ratuszu nikt już nie pytał o zdanie Wspólnego Miasta.':E.why==='pucz'?'Własni ludzie odsunęli cię od kierowania klubem. Bez lidera ugrupowanie powoli zgasło.':'Wybory przyniosły Wspólnemu Miastu '+mand(s.WM)+'. '+(E.extra?PARTY[E.extra[0]].n+' dogadał się z: '+E.extra.slice(1).map(k=>PARTY[k].n).join(', ')+', zanim skończyliście liczyć głosy.':'Rozmowy koalicyjne skończyły się niczym, a ratusz rządził dalej bez was.');
- return'<div class="story lose">'+HERO+'<div class="top"><small>Koniec gry · '+qlabel(S.turn)+'</small><h1>Wieczna opozycja</h1></div><div class="txt"><p>'+intro+'</p>'+
+ return'<div class="story lose"><img class="hero" src="ilustracje/wieczna-opozycja.jpg" width="1152" height="648" alt="Dwoje radnych siedzi w pustych ławach, a nowa koalicja świętuje przy oknach."><div class="top"><small>Koniec gry · '+qlabel(S.turn)+'</small><h1>Wieczna opozycja</h1></div><div class="txt"><p>'+intro+'</p>'+
  '<p>Jak wiele lokalnych ugrupowań, zostaliście w wiecznej opozycji, nigdy nie sięgając po frukta związane z władzą. Nie było stanowisk do rozdania, przecięć wstęgi ani zdjęć z placu budowy.</p>'+
  (gone.length?'<p>'+gone.map(p=>esc(p.name)+' ('+esc(p.gone)+')').join('; ')+'.</p><div class="gone-row">'+gone.map(p=>portrait(p,'s')).join('')+'</div>':'')+
  pkwNote()+(S.mem&&S.mem.length?'<h3>Co zapamiętało miasto</h3>'+memList(5):'')+
