@@ -24,7 +24,7 @@ function pair(seed,idx,tr,fn,dk){const a=game(seed,dk),b=game(seed,dk);if(tr)b.S
  const gw=a.mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);T('Gaweł: cechy z wydarzenia',gw.traits.join()==='oport,chamb');
  // migracja: zapis v6 (pusta lista cech) i v5 (bez cech)
  for(const v of [5,6]){const s=JSON.parse(JSON.stringify(a.S));s.v=v;s.people.forEach(p=>{if(v===5)delete p.traits;else p.traits=[]});s.pool.forEach(p=>{if(v===5)delete p.traits;else p.traits=[]});const snap=JSON.stringify(s.people.map(p=>[p.k,p.c,p.a,p.ds,p.loy,p.amb]));
-  T('zapis v'+v+' akceptowany',a.saveOk(s));a.migrate(s);T('v'+v+': cechy przypisane',s.people.every(p=>p.traits.length>=2)&&s.pool.every(p=>p.traits.length>=2));T('v'+v+': reszta bez zmian',JSON.stringify(s.people.map(p=>[p.k,p.c,p.a,p.ds,p.loy,p.amb]))===snap);T('v'+v+' → v7',s.v===7)}
+  T('zapis v'+v+' akceptowany',a.saveOk(s));a.migrate(s);T('v'+v+': cechy przypisane',s.people.every(p=>p.traits.length>=2)&&s.pool.every(p=>p.traits.length>=2));T('v'+v+': reszta bez zmian',JSON.stringify(s.people.map(p=>[p.k,p.c,p.a,p.ds,p.loy,p.amb]))===snap);T('v'+v+' → bieżąca wersja',s.v===a.SAVE_V&&s.v>=7)}
  const s=JSON.parse(JSON.stringify(a.S));s.people[0].traits=['wyga'];a.migrate(s);T('migracja nie nadpisuje istniejących cech',s.people[0].traits.join()==='wyga')}
 // --- efekty, każda cecha
 const P=1; // Tomasz Kęsik, Garbarnia (3)

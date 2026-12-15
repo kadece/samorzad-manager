@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.3 „Ludzie, ludzie…”, część 3/5 – relacje i spory w klubie (wersja testowa)
+
+- W aktach osobowych pojawiła się sekcja VII. Nastawienie każdej osoby do drugiej może być inne. Poziom trudności decyduje o szczegółowości opisów.
+- Wspólne komisje, interpelacje z Komisją Rewizyjną, podział funkcji i rywalizacja o jedynki zmieniają relacje. Nominacje i odejścia wpływają na lojalność innych członków klubu.
+- Spory można rozstrzygać na pulpicie i w Kadrze. Mediacja kosztuje 1 PA. Można też poprzeć jedną ze stron, upomnieć obie lub pozostawić sprawę bez interwencji. Po zamknięciu półrocza brak reakcji zaostrza spór.
+- Zapis v8 odczytuje wersje 3–7. Historia sporów zaczyna się po migracji.
+
 ## 1.3 „Ludzie, ludzie…”, część 2/5: cechy osobowości (wersja testowa)
 
 ### Katalog cech
