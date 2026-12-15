@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## Kampania – obsada sztabu i listy wyborcze
+
+- Wybór pełnomocnika finansowego można zmieniać bez zdejmowania kolejnych osób z listy. Przed przejściem dalej widać, kto zwolni miejsce i kto przejmie „jedynkę”.
+- Liczniki pokazują łączną liczbę działaczy, sympatyków i „słupów”. Gra wskazuje przepełnione listy i pozwala poprawić je przed zamknięciem.
+- Po rezygnacji lidera listę otwiera kolejna osoba. Podczas układania list gra ocenia oczekiwania dotyczące „jedynek” dopiero po zatwierdzeniu kolejności.
+- Bot potrafi obsadzić sztab także wtedy, gdy wszyscy działacze prowadzą listy.
+
 ## Pulpit i negocjacje koalicyjne
 
 - Po wyświetleniu ekranu startowego gra pobiera w tle sześć akwarel dzielnic, żeby przyspieszyć przełączanie mapy.
