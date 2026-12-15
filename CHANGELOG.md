@@ -5,7 +5,7 @@
 - Od drugiego półrocza w Kadrze można śledzić trzy możliwe frakcje. O składzie decydują ambicje, cechy i stosunek członków do lidera. Przynależność widać też w aktach.
 - Na Pulpicie pojawia się ostrzeżenie. Jeśli napięcie rośnie, najwcześniej w następnym półroczu jedna grupa może zażądać funkcji. Rozmowa kosztuje 1 PA i 5 punktów kapitału. Można też oddać funkcję, zwołać głosowanie lub zaryzykować rozłam.
 - W klubie głosują wszyscy członkowie. Remis utrzymuje dotychczasowe kierownictwo. Po rozłamie do RP przechodzą wyłącznie mandaty odchodzących radnych. Klub uzupełnia wakat, jeśli stracił ostatnią osobę w Komisji Rewizyjnej.
-- Zakończenie „Wieczna opozycja” ma własną akwarelę z sali rady.
+- Trzy akwarele pokazują rynek Wierzbina na starcie, podpisanie umowy koalicyjnej po zwycięstwie i „Wieczną opozycję” po porażce.
 - Zapis v9 odczytuje wersje 3–8. „Bunt ambitnych” znika z losowania. Wydarzenia czekające w starym zapisie można dokończyć.
 
 ## 1.3 „Ludzie, ludzie…”, część 3/5 – relacje i spory w klubie (wersja testowa)
