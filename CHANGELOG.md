@@ -1,5 +1,61 @@
 # Dziennik zmian
 
+## 1.3 „Ludzie, ludzie…”, część 2/5: cechy osobowości (wersja testowa)
+
+### Katalog cech
+- 25 cech ze specyfikacji, każda z humorystycznym opisem i formą żeńską nazwy (np. Społeczniczka, Mistrzyni wystąpień, Lokalna baronowa).
+- Każda z 22 postaci ma 2–3 cechy dobrane do biografii i parametrów, stałe w każdej grze. Postaci z rynku działaczy mają cechy przypisane do portretu. Bez sprzecznych zestawów: pracoholik/leń, beton partyjny/oportunista, lojalny przyjaciel/oportunista, lojalny przyjaciel/malkontent, ideowiec/oportunista, stary wyga/konfliktowy, społecznik/człowiek dewelopera, zielony aktywista/człowiek dewelopera, ideowiec/karierowicz.
+
+### Efekty w rozgrywce
+- Medialne zwierzę: konferencje, wywiady i transmisje ×1,25; debata +1, gdy jest w klubie.
+- Lokalny baron: działania w macierzystej dzielnicy ×1,3; więcej głosów tam w wyborach.
+- Chorobliwie ambitny: pominięcie przy funkcji lub stanowisku (niespełnione oczekiwanie, ambitny bez funkcji) boli podwójnie.
+- Beton partyjny: ryzyko odejścia ×0,5 (odejścia losowe i kuszenie przez Ruch Prezydencki).
+- Samorządowy celebryta: zasięg w mediach ×1,2, wpadki na konferencjach +8 pkt proc., w wywiadach 8% szans na wpadkę, transmisje bardziej ryzykowne.
+- Człowiek dewelopera: spotkania z biznesem (deweloper, Garmet, Sparta) ×1,5, relacje z deweloperem +1 i Teczka +0,5 co półrocze.
+- Społecznik: spotkania i spotkania otwarte ×1,2; każda synekura w klubie: lojalność −5.
+- Przebiegły intrygant: wpływy wewnętrzne +3 co półrocze; rozmowy z klubami, które prowadzi: relacje +1.
+- Stary wyga / Konfliktowy: negocjacje, które prowadzi, ×1,15 / ×0,8 (rozmowy z klubami, przysługi); jako przewodniczący także szansa przewrotu i koalicji po wyborach.
+- Ideowiec: przysługa dla innego klubu albo nowa większość: lojalność −4; przyjęta wasza uchwała: +3.
+- Karierowicz: lojalność za funkcje i stanowiska ×2 (także co półrocze).
+- Wieczny malkontent: bez zadań traci lojalność już po półroczu i dwa razy szybciej.
+- Ulubieniec seniorów: działania na Starym Mieście i w Wólce ×1,2; więcej głosów tam w wyborach.
+- Przyjaciel przedsiębiorców: zbiórki u elit i wśród członków ×1,2.
+- Zielony aktywista: sprzątanie i sadzenie kwiatów ×1,3.
+- Człowiek proboszcza: spotkania z parafią ×1,5, relacje z parafią +1 co półrocze.
+- Partyjny skarbnik: happening, piknik sąsiedzki, kwiaty i piknik rodzinny, które prowadzi, kosztują 10% mniej.
+- Mistrz wystąpień: debaty +2; jako szef sztabu kampania w dzielnicy ×1,15.
+- Urzędnicza dusza: jedna komisja więcej bez kosztu energii; sprawa na jej komisji: kapitał +1.
+- Lojalny przyjaciel: spadki lojalności ×0,6.
+- Polityczny oportunista: co półrocze lojalność zmienia się o 1,5 × zmianę wyniku w sondażach (najwyżej ±6).
+- Pracoholik: +1 energii. Leń: −1 energii (najmniej zero).
+- Nieprzewidywalny: 20% szans, że w danym półroczu odmówi zadania. Odmowa nie zabiera punktów akcji ani sił.
+- Modyfikatory trybu trudnego działają jak w 1.2; cechy nie liczą się podwójnie.
+
+### Prezentacja
+- Akta osobowe: sekcja „Cechy osobowości” w Charakterystyce. Samorządowiec: opis i dokładny efekt; Stary wyjadacz: opis i efekt słowami; Polska powiatowa: tylko nazwa i opis („okaże się w praniu”).
+- Kadra i rynek działaczy: etykiety cech pod nazwiskiem, z podpowiedzią po najechaniu (wg poziomu).
+
+### Konfiguracja
+- `TRAITS` (nazwy, opisy, efekty), `TC` (wszystkie liczby efektów), `PTRAITS` (przypisanie do postaci), `TRX` (pary wykluczające się) w `index.html`.
+
+### Zapisy
+- Zapis w wersji 7. Zapisy v3–v6 bez cech dostają cechy z profilu; istniejące cechy i pozostałe parametry zostają bez zmian.
+
+### Pliki
+- Zmienione: `index.html`, `CHANGELOG.md`, `testy/test-1.3-profile.js` (zapis w wersji co najmniej 6).
+- Nowe: `testy/test-1.3-cechy.js`, `testy/przegladarka-1.3-cechy.js`, `testy/wyniki-balansu-1.3-cechy.txt`.
+
+### Testy
+- `node testy/test-1.3-cechy.js ../index.html`: 401 zaliczonych, 0 niezaliczonych. Katalog, przypisania, sprzeczności, formy żeńskie, stabilność i migracja (v5, v6), a dla każdej cechy porównanie tej samej gry z cechą i bez niej: efekt liczbowy zgodny z konfiguracją, a tam, gdzie efekt zależy od losu (wpadki celebryty, odmowy nieprzewidywalnego), częstość na kilkuset próbach. Prezentacja na 3 poziomach, łatwy = normalny po turze z cechami.
+- Wcześniejsze: `test-1.3-profile.js` 497/497, `test-1.2.js` 160/160, regresja łatwy = normalny 48/48.
+- Przeglądarka: `przegladarka-1.3-cechy.js` 24/24 (etykiety, podpowiedzi wg poziomu, akta, rynek działaczy, 3 siły pracoholiczki, telefon), `przegladarka-1.3-profile.js` 68/68, `przegladarka-1.2.js` 65/65.
+
+### Znane ograniczenia i balans
+- Bonus głosów dla lokalnego barona i ulubieńca seniorów w wyborach nie ma osobnego testu jednostkowego; sprawdzony tylko w pełnych symulacjach.
+- Boty po cechach: strategia „dobry” na łatwym wygrywa w 62% gier (było 50%), a przewrót w radzie udaje się jej w 50% gier (było 17%). Główna przyczyna to Paweł Lis (stary wyga), który prowadzi rozmowy z klubami, gdy przewodnicząca nie ma sił. Na trudnym: 47% wygranych, przewrót 8% (było 0%). Szczegóły: `testy/wyniki-balansu-1.3-cechy.txt`.
+- „Dogadywanie” spadło z 43% do 30% na łatwym; „łapówki” i „atak” trochę wzrosły (z bardzo niskich poziomów).
+
 ## 1.3 „Ludzie, ludzie…”, część 1/5: profile postaci (wersja testowa)
 
 Zakres: moduł 3 specyfikacji, część 1 (profile radnych i działaczy). Mechanika poziomów trudności z 1.2 bez zmian.

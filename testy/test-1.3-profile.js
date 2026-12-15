@@ -74,7 +74,7 @@ for(const v of HAS_OLD?[4,5]:[]){const o=load(OLD,31);o.newGame();o.S.phase='pla
  T('v'+v+': cechy bez zmian',JSON.stringify(old.people.map(p=>[p.k,p.c,p.a,p.ds,p.loy,p.role,p.exp]))===snap);
  T('v'+v+': ambicja z dotychczasowej',old.people[1].amb===35);T('v'+v+': nowe parametry z profilu',old.people[0].hon===g.PROF['Anna Wrzosek'].v[1]);
  T('v'+v+': puste historie, struktury',old.people.every(p=>Array.isArray(p.fh)&&p.fh.length===0&&Array.isArray(p.ch)&&p.ch.length===0&&Array.isArray(p.traits)&&p.fac===null));
- T('v'+v+': rekruci z profilem',old.pool.every(p=>p.hon!=null));T('v'+v+' → v6',old.v===g.SAVE_V&&g.SAVE_V===6);
+ T('v'+v+': rekruci z profilem',old.pool.every(p=>p.hon!=null));T('v'+v+' → v6',old.v===g.SAVE_V&&g.SAVE_V>=6);
  g.S=old;old.ui.prof=old.people[0].id;T('v'+v+': akta działają',strip(g.vProf()).includes('Dane osobowe'));
  const again=JSON.parse(JSON.stringify(old));g.migrate(again);T('v'+v+': migracja idempotentna',JSON.stringify(again.people)===JSON.stringify(old.people))}
 // 9. zapis i odświeżenie: akta i sortowanie zostają, parametry się nie zmieniają
