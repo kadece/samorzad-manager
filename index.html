@@ -755,9 +755,10 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.4',SAVE_V=11;
+const VER='1.5',SAVE_V=12;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
+ ch:{gap:1,last:10}, // 1.5: odstęp między etapami łańcucha (półrocza) i ostatnie półrocze, w którym etap może przyjść
  prm:{camp:1, // 1.4 cz. 3: siła wspomnienia publicznych obietnic w kampanii (wizerunek na obietnicę)
   due:2, // 1.4: obietnica stanowiska złożona przy władzy: termin to koniec drugiego kolejnego półrocza
   keep:{p:3,party:3,media:3,elite:3,d:2},brk:{p:-15,party:-12,media:-10,elite:-10,d:-6},pubKeep:1.5,pubBrk:-3},
@@ -767,8 +768,8 @@ const BAL={
  fin:{lowCash:30000,stallLoy:-3,stallImg:-1,suspLoy:-6,dropImg:-2,dropLoy:-10,loanIn:30000,loanBack:36000,loanDue:2,loanLoy:-2,loanMax:2,loanLastTurn:8,unpaidLoy:-3,crisisAfter:2,crisisCd:3,donorMin:30000,donorMax:50000,donorTz:4,donorEli:-3,skarbLoy:-5,campNeed:[60000,90000],horizon:4,histN:4}
 };
 /* Migracja zapisu: zapisy v3 (sprzed 1.1) dostają brakujące pola i działają dalej */
-function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
-const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v===7||s.v===8||s.v===9||s.v===10||s.v===SAVE_V));
+function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
+const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v===7||s.v===8||s.v===9||s.v===10||s.v===11||s.v===SAVE_V));
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
@@ -865,6 +866,8 @@ function traitsBlock(p){const ts=(p.traits||[]).filter(k=>TRAITS[k]);if(!ts.leng
    st: open → kept (stanowisko przyznane) | broken (termin minął) | void (adresat odszedł). S.promises i p.promise zostają licznikami jak dotąd. */
 const PRMSRC={umowa:'w umowie koalicyjnej',gabinet:'w odpowiedzi w Gabinecie',rozmowa:'z rozmowy w Kadrze',odejscie:'w zamian za pozostanie w klubie',lista:'w zamian za start z listy',zapis:'sprzed aktualizacji 1.4'};
 const PRMST={open:'czeka',kept:'dotrzymana',broken:'niedotrzymana',void:'nieaktualna'};
+/* 1.5: stan łańcuchów wydarzeń */
+function migrate16(s){if(!s.ch||typeof s.ch!=='object')s.ch={};return s}
 function migrate15(s){if(!Array.isArray(s.msgs))s.msgs=[];if(!s.msgCd||typeof s.msgCd!=='object')s.msgCd={};if(!Array.isArray(s.prm)){s.prm=[];(s.people||[]).forEach(p=>{if(p.promise&&!p.gone)s.prm.push({n:s.prm.length+1,to:p.id,kind:'stanowisko',src:'zapis',t:s.turn||1,due:null,st:'open'})})}return s}
 const prmOpen=p=>p&&(S.prm||[]).find(x=>x.to===p.id&&x.st==='open'&&x.kind==='stanowisko'&&(x.tk||'p')==='p');
 function prmAdd(p,src,due=null){if(!p||p.promise)return null;p.promise=1;S.promises++;S.prm=S.prm||[];const x={n:S.prm.length+1,to:p.id,kind:'stanowisko',src,t:S.turn,due,st:'open'};S.prm.push(x);return x}
@@ -953,7 +956,9 @@ function vGabinet(){const ms=msgOpen();
  const tbl=(xs,h)=>xs.length?'<table class="stack"><thead><tr><th>Komu</th><th>Co</th><th>'+h+'</th><th>Jawność</th></tr></thead><tbody>'+xs.map(row).join('')+'</tbody></table>':'<p class="small mut">Brak wpisów.</p>';
  const late=(S.msgs||[]).filter(m=>m.st==='late').slice(-3).reverse();
  return '<div class="grid"><section class="card"><h2>Gabinet</h2><p class="small mut">Prywatne wiadomości od działaczy, klubów, mediów, elit i mieszkańców. Odpowiedź nic nie kosztuje, ale obietnica zostaje w rejestrze. Bez odpowiedzi do końca półrocza nadawca poczuje się zlekceważony.</p>'+(ms.length?'':'<p>Skrzynka pusta. W Wierzbinie to rzadkie.</p>')+'</section>'+ms.map(card).join('')+
-  '<section class="card"><h2>Rejestr obietnic</h2><h3>Do spełnienia ('+open.length+')</h3>'+tbl(open,'Termin')+'<details><summary>Rozliczone ('+done.length+')</summary>'+tbl(done,'Wynik')+'</details>'+(late.length?'<p class="small mut">Bez odpowiedzi: '+late.map(m=>esc(MSGT[m.id].title(m.c))+' ('+qlabel(m.t)+')').join(', ')+'.</p>':'')+'</section></div>'}
+  '<section class="card"><h2>Rejestr obietnic</h2><h3>Do spełnienia ('+open.length+')</h3>'+tbl(open,'Termin')+'<details><summary>Rozliczone ('+done.length+')</summary>'+tbl(done,'Wynik')+'</details>'+(late.length?'<p class="small mut">Bez odpowiedzi: '+late.map(m=>esc(MSGT[m.id].title(m.c))+' ('+qlabel(m.t)+')').join(', ')+'.</p>':'')+'</section>'+vHist()+'</div>'}
+/* 1.5: historie, które się toczą i które się skończyły */
+function vHist(){const L=chList();if(!L.length)return'';const on=L.filter(x=>!x.end),off=L.filter(x=>x.end);return'<section class="card"><h2>Historie z kadencji</h2><p class="small mut">Sprawy, które wracają. Miasto pamięta, co wybraliście na każdym etapie.</p>'+(on.length?'<h3>W toku ('+on.length+')</h3><ul>'+on.map(x=>'<li><b>'+esc(x.n)+'</b> · od '+qlabel(x.t0)+', ciąg dalszy nastąpi</li>').join('')+'</ul>':'')+(off.length?'<h3>Zakończone ('+off.length+')</h3><ul>'+off.map(x=>'<li><b>'+esc(x.n)+'</b>: '+esc(x.end)+' ('+qlabel(x.te)+')</li>').join('')+'</ul>':'')+'</section>'}
 function migrate14(s){(s.people||[]).concat(s.pool||[]).forEach(p=>{if(!Array.isArray(p.traits))p.traits=[];traitsInit(p)});return s}
 
 /* ================= 1.3 PROFILE POSTACI ================= */
@@ -2109,7 +2114,7 @@ function newGame(){
   d:DIST.map((x,i)=>({trust:START.TR[i],rp:START.RP[i],bo:START.BO[i],pl:START.PL[i],camp:0,low:0,rm:0,lead:null,fat:0,sym:[2,2,2,1,1,1][i]})),
   council:{RP:14,BO:3,PL:8},rel:{RP:-20,BO:10,PL:-5},media:{kur:5,por:-10,tv:10},elite:{dev:0,gar:5,spa:10,kos:0,szp:5},
   people:PEOPLE0.map((a,i)=>mkPerson(a,i)),pool:mkPool(),
-  diff:'easy',dq:[],facs:{},prm:[],msgs:[],msgCd:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
+  diff:'easy',dq:[],facs:{},prm:[],ch:{},msgs:[],msgCd:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
  const P=S.people;
  P.forEach(p=>{ri(-4,4);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
  {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[2].exp={type:'uwaga',due:2,from:0};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
@@ -3071,6 +3076,142 @@ const ART={pkpTunnel:'blocks',pkpCut:'press',busStn:'protest',kazanie:'blocks',o
 const TLA=['blocks','money','factory','press','council','protest','water','flag','ball','school'];
 const EVIMG={faction:'bunt-ambitnych',bobyw:'budzet-obywatelski',phone:'radny-gra-w-telefonie',budget:'sesja-budzetowa',budget2:'ostatni-budzet',pkpTunnel:'dworzec',pkpCut:'dworzec',busStn:'dworzec'};
 function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
+/* ================= 1.5 „Pamiętamy, panie radny”: łańcuchy wydarzeń =================
+   Etap 0 losuje się jak zwykłe wydarzenie. Kolejne etapy przychodzą same po BAL.ch.gap półroczach.
+   Każdy wybór zapisuje klucz w S.ch[id].k (pamięć decyzji); następny etap czyta wcześniejsze klucze.
+   Opcja z next skacze do wskazanego etapu, opcja z end (albo ostatni etap) zamyka łańcuch zakończeniem.
+   Zmiana władzy między etapami: tekst dostaje zdanie o nowej sytuacji, a teksty zależne od władzy biorą GV(). */
+const GV=(a,b)=>S.gov?a:b;
+const chS=id=>{S.ch=S.ch||{};return S.ch[id]||(S.ch[id]={s:0,k:[],g:[],t:[],end:null})};
+const chK=(id,i)=>{const c=S.ch&&S.ch[id];return c?c.k[i]:undefined};
+const chHas=(id,k)=>!!(S.ch&&S.ch[id]&&S.ch[id].k.includes(k));
+const chEnd=id=>(S.ch&&S.ch[id]&&S.ch[id].end)||null;
+function chPow(id){const c=S.ch&&S.ch[id];if(!c||!c.g.length)return'';const g0=c.g[c.g.length-1];if(g0===!!S.gov)return'';return S.gov?' Od poprzedniej odsłony tej sprawy zmieniła się władza: teraz współrządzicie i to wy odpowiadacie za ratusz.':' Od poprzedniej odsłony tej sprawy straciliście większość: na ratusz patrzycie znowu z ławek opozycji.'}
+const CH={
+ mpk:{n:'Teczka z MPK',art:'press',w:()=>S.turn>=2?1.4:0,st:[
+  {title:'Koperta bez nadawcy',src:'Wiadomość od działacza',npc:'mpk',
+   text:()=>'Ktoś zostawił w biurze klubu szarą kopertę. W środku faktury MPK za dziesięć używanych autobusów z Niemiec, każdy o 140 tys. zł droższy niż w ofercie konkurencji. Sprzedawca ma ten sam adres co firma szwagra wiceprezydenta.'+GV(' Zarząd MPK powołał jeszcze prezydent, zanim weszliście do koalicji.',''),
+   opts:[{k:'pub',t:'Pokaż faktury na konferencji jeszcze dziś',h:'Wizerunek +3, RP −1, relacje z RP −8; nikt nie sprawdził dokumentów',r:()=>{img(3);rp(-1);rel('RP',-8);dqAdd({src:'ch_mpk|Konferencja',at:S.turn+1,fx:{img:-3},msg:'MPK wykazuje, że jedna z faktur z koperty jest podrobiona. Trzy pozostałe są prawdziwe, ale nagłówki mówią tylko o fałszywce.',lbl:'Faktury MPK pokazane bez sprawdzenia',k:'b',vis:0});return'Kamery są, faktury też. Rzecznik MPK obiecuje „pełną odpowiedź”.'}},
+    {k:'ver',t:'Daj faktury do sprawdzenia prawnikowi',h:'Kapitał −2',r:()=>{cap(-2);return'Mecenas bierze kopertę i prosi o tydzień. I o kawę.'}},
+    {k:'drz',t:'Schowaj kopertę do szuflady na później',h:'Teczka +4',r:()=>{tz(4);return'Koperta ląduje w szufladzie skarbnika, pod rachunkami za ulotki.'}}]},
+  {title:'MPK wie o kopercie',src:'Telefon do biura klubu',npc:'prez',
+   text:()=>({pub:'Prezes MPK zwołuje własną konferencję i macha fakturą, która nie ma prawa istnieć. Dziennikarze pytają, co z pozostałymi trzema.',ver:'Prawnik oddaje kopertę: trzy faktury są prawdziwe, czwarta to fałszywka, pewnie po to, żeby was ośmieszyć. Prezes MPK już wie, że macie dokumenty.',drz:'Prezes MPK dzwoni sam. Słyszał, że „coś macie”. Proponuje, żeby wieczorny autobus do Wólki wrócił do rozkładu, jeśli koperta zostanie w szufladzie.'})[chK('mpk',0)]||'Prezes MPK dzwoni do biura klubu.',
+   opts:[{k:'rew',t:'Wnieś sprawę na Komisję Rewizyjną',h:'1 PA, kapitał +2, relacje z RP −5',ap:1,r:()=>{cap(2);rel('RP',-5);return'Komisja zbiera się w czwartek. Na sali zjawia się więcej dziennikarzy niż radnych.'}},
+    {k:'dil',t:'Przyjmij propozycję prezesa',h:'Wólka +5, Teczka +8',end:'Układ z prezesem MPK',r:()=>{trust(5,5);tz(8);dqAdd({src:'ch_mpk|Układ',at:S.turn+2,fx:{tz:4},msg:'Kierowcy MPK opowiadają w zajezdni, że autobus do Wólki „wrócił za kopertę”. Plotka dociera do Kuriera.',lbl:'Układ z prezesem MPK',k:'b',vis:0});return'Linia 9 znowu jeździ po 22. Mieszkańcy Wólki dziękują. Koperta zostaje w szufladzie.'}},
+    {k:'maz',t:'Daj prawdziwe faktury Idze Mazur',h:'Wierzbin24.pl +6, wizerunek +2',r:()=>{med('por',6);img(2);return'Iga Mazur sprawdza wszystko dwa razy i pisze tekst na trzy ekrany.'}}]},
+  {title:'Kontrola w MPK',src:'Wierzbin24.pl',npc:'mazur',
+   text:()=>'Regionalna Izba Obrachunkowa potwierdza zawyżone ceny autobusów. '+GV('Prezydent patrzy na was: koalicja może odwołać zarząd albo dać mu dokończyć kadencję.','Prezydent broni zarządu, ale w ratuszu słychać, że szuka kozła ofiarnego.'),
+   opts:[{k:'odw',t:'Żądaj odwołania zarządu MPK',h:'RP −2, relacje z RP −10, wizerunek +2',r:()=>{rp(-2);rel('RP',-10);img(2);return GV('Koalicja głosuje odwołanie. Prezydent podpisuje z miną człowieka, który podpisuje wyrok na szwagra.','Wniosek przepada, ale głosowanie jest imienne i Kurier drukuje listę.')}},
+    {k:'lag',t:'Zadowól się przeprosinami zarządu',h:'Wizerunek −1, relacje z RP +4',end:'Sprawa rozmyta',r:()=>{img(-1);rel('RP',4);return'Prezes przeprasza „za uchybienia proceduralne”. Autobusy jeżdżą dalej, droższe niż trzeba.'}}]},
+  {title:'Kto poprowadzi MPK',src:'Kurier Wierzbiński',npc:'urz',
+   text:()=>'Zarząd MPK '+GV('odwołany. Rada nadzorcza czeka na wasz pomysł na następcę.','trzyma się mimo kontroli, ale zostało pół roku do wyborów.')+' Kierowcy pytają, czy ktoś w końcu policzy, ile kosztuje bilet.',
+   opts:[{k:'kon',t:'Domagaj się otwartego konkursu na prezesa',h:'Wizerunek +3, zaufanie wszędzie +1',r:()=>{img(3);trust('all',1);return'Konkurs ogłoszony w gazecie, z terminem i komisją. W Wierzbinie to prawie rewolucja.'}},
+    {k:'kam',t:'Zrób z MPK główny temat kampanii',h:'Za pół roku RP −2, Kurier −3',r:()=>{dqAdd({src:'ch_mpk|Kampania',at:S.turn+1,fx:{rp:-2},msg:'Plakaty z autobusem i napisem „140 tysięcy za sztukę” wiszą na każdym przystanku. Ruch Prezydencki traci poparcie.',lbl:'MPK tematem kampanii',k:'g'});med('kur',-3);return'Sztab zamawia plakaty z autobusem. Kurier pisze, że „opozycja zna tylko jeden temat”.'}}]}],
+  endF:()=>chK('mpk',3)==='kon'?'Konkurs na prezesa MPK':'MPK tematem kampanii'},
+ lipki:{n:'Zielone Łąki w Lipkach',art:'blocks',w:()=>S.turn>=1&&S.elite.dev>-50?1.3:0,st:[
+  {title:'Prezentacja osiedla „Zielone Łąki”',src:'Wiadomość od dewelopera',npc:'dev',
+   text:()=>'Wiesław Grądzki kupił łąki za stawem w Lipkach i zaprasza na prezentację osiedla „Zielone Łąki”: 220 mieszkań, kort tenisowy i „dużo zieleni na wizualizacji”. Potrzebuje zmiany planu miejscowego.',
+   opts:[{k:'pop',t:'Pochwal projekt przy kamerach',h:'Deweloper +10, Lipki −3',r:()=>{eli('dev',10);trust(4,-3);return'Grądzki klepie was po plecach. Wizualizacja ląduje na profilu klubu.'}},
+    {k:'neu',t:'Wysłuchaj i nic nie obiecuj',h:'Deweloper +2',r:()=>{eli('dev',2);return'Zjadacie trzy kanapki, robicie notatki i wychodzicie bez deklaracji.'}},
+    {k:'mie',t:'Zapytaj, gdzie w tym wszystkim są łąki',h:'Lipki +4, deweloper −8',r:()=>{trust(4,4);eli('dev',-8);return'Na sali zapada cisza. Grądzki odpowiada, że „łąki zostaną na wizualizacji”.'}}]},
+  {title:'Stowarzyszenie „Łąki Lipki”',src:'Wiadomość od mieszkańców',npc:'mie',
+   text:()=>'Mieszkańcy Lipek zakładają stowarzyszenie i zbierają 900 podpisów przeciw zmianie planu.'+(chK('lipki',0)==='pop'?' Na pierwszym zebraniu ktoś wyświetla wasze zdjęcie z wizualizacją.':chK('lipki',0)==='mie'?' Na pierwszym zebraniu ktoś cytuje wasze pytanie o łąki.':'')+' Grądzki prosi o szybkie głosowanie, zanim „emocje się rozkręcą”.',
+   opts:[{k:'kon',t:'Zaproponuj konsultacje na miejscu',h:'1 PA, Lipki +3, deweloper −2',ap:1,r:()=>{trust(4,3);eli('dev',-2);return'Konsultacje w remizie. Przychodzi 140 osób i jeden pies, który też jest przeciw.'}},
+    {k:'pol',t:'Zaproponuj pół łąk na park, pół pod bloki',h:'Deweloper +3, Lipki +1',r:()=>{eli('dev',3);trust(4,1);return'Obie strony mówią, że to zdrada. Czyli kompromis.'}},
+    {k:'szy',t:'Poprzyj szybkie głosowanie',h:'Deweloper +8, Lipki −4, Teczka +3',r:()=>{eli('dev',8);trust(4,-4);tz(3);return'Grądzki dziękuje SMS-em z trzema wykrzyknikami.'}}]},
+  {title:'Derkacz na łąkach',src:'Wierzbin24.pl',npc:'mazur',
+   text:()=>'Przyrodnik ze stowarzyszenia nagrał w nocy derkacza, ptaka pod ochroną. Ekspertyza trafia najpierw do was. Grądzki twierdzi, że „to był sąsiad z ciężkim oddechem”.',
+   opts:[{k:'ujw',t:'Ujawnij ekspertyzę na sesji',h:'Wizerunek +2, deweloper −10, Wierzbin24.pl +3',r:()=>{img(2);eli('dev',-10);med('por',3);return'Nagranie derkacza puszczone z głośnika na sesji rady. Przewodniczący prosi o ciszę, derkacz nie słucha.'}},
+    {k:'dru',t:'Przyjmij od Grądzkiego „drugą ekspertyzę”',h:'Budżet +20 tys. zł, Teczka +8, deweloper +6',r:()=>{bud(20000);tz(8);eli('dev',6);return'Druga ekspertyza stwierdza, że derkacz „przelatywał tranzytem”.'}},
+    {k:'mil',t:'Przemilcz sprawę',h:'Teczka +3',r:()=>{tz(3);return'Ekspertyza leży w biurze. Derkacz dalej woła po nocach.'}}]},
+  {title:'Głosowanie nad planem dla Lipek',src:'Sesja rady miasta',npc:'urz',
+   text:()=>GV('Jako współrządzący macie głos rozstrzygający. ','Ratusz ma większość, ale wasze głosy zdecydują o tym, czy uchwała przejdzie bez wstydu. ')+'Na galerii siedzi stowarzyszenie z transparentem'+(chK('lipki',2)==='ujw'?' z narysowanym derkaczem.':'.')+(chK('lipki',1)==='pol'?' Na stole leży też wasza wersja z parkiem na połowie łąk.':''),
+   opts:[{k:'za',t:'Głosujcie za zmianą planu',h:'Deweloper +15, budżet +40 tys. zł, Lipki −6',next:4,r:()=>{eli('dev',15);bud(40000);trust(4,-6);return'Uchwała przechodzi. Ktoś na galerii płacze, ktoś inny filmuje.'}},
+    {k:'pol',t:'Głosujcie tylko za wersją z parkiem',h:'Deweloper +4, Lipki +2',ok:()=>chK('lipki',1)==='pol',next:4,r:()=>{eli('dev',4);trust(4,2);return'Przechodzi wersja z parkiem na połowie łąk. Grądzki liczy mieszkania i się krzywi.'}},
+    {k:'prz',t:'Głosujcie przeciw',h:'Lipki +6, deweloper −15',next:5,r:()=>{trust(4,6);eli('dev',-15);return'Uchwała przepada. Stowarzyszenie śpiewa na schodach ratusza.'+refuse('dev')}}]},
+  {title:'Koparki na łąkach',src:'Kurier Wierzbiński',npc:'dev',
+   text:()=>'Rok po głosowaniu na łąkach stoją koparki. Grądzki zaprasza na wbicie łopaty'+(chK('lipki',3)==='pol'?', a za płotem budowy miasto sadzi pierwsze drzewa w nowym parku.':'. Stowarzyszenie stoi za płotem z termosami.'),
+   opts:[{k:'par',t:'Wymuś na Grądzkim plac zabaw i ścieżkę',h:'Deweloper −5, Lipki +3',end:'Bloki z placem zabaw',r:()=>{eli('dev',-5);trust(4,3);return'Grądzki dorzuca plac zabaw, „bo i tak miał w budżecie”. Nikt mu nie wierzy, ale plac jest.'}},
+    {k:'wst',t:'Przyjdź na wbicie łopaty',h:'Deweloper +5, wizerunek −2, Lipki −2',end:'Bloki na łąkach',r:()=>{eli('dev',5);img(-2);trust(4,-2);return'Zdjęcie z łopatą obiega Lipki. Z podpisem, którego nie zacytujemy.'}}]},
+  {title:'Grądzki idzie do sądu',src:'Wiadomość od dewelopera',npc:'dev',
+   text:()=>'Grądzki pozywa miasto o odszkodowanie za „utracone korzyści”. '+GV('Jako współrządzący możecie zaproponować wykup łąk za pieniądze miasta.','Ratusz zrzuca winę na radę, czyli też na was.'),
+   opts:[{k:'wyk',t:'Wykup łąki dla miasta',h:'Fundusz miasta −3 mln, Lipki +5, deweloper +5',ok:()=>S.gov&&S.cityFund>=3,end:'Łąki zostają łąkami',r:()=>{S.cityFund-=3;trust(4,5);eli('dev',5);return'Miasto kupuje łąki. Derkacz zostaje honorowym mieszkańcem Lipek.'}},
+    {k:'sad',t:'Zostaw sprawę sądowi',h:'Lipki +1, za rok RP −1',end:'Spór o łąki w sądzie',r:()=>{trust(4,1);dqAdd({src:'ch_lipki|Sąd',at:S.turn+2,fx:{rp:-1},msg:'Sąd pierwszej instancji oddala pozew Grądzkiego. Ratusz przypisuje sobie zasługę, ale nikt mu nie wierzy.',lbl:'Pozew Grądzkiego o łąki',k:'g'});return'Pozew trafia do wydziału cywilnego. Pierwsza rozprawa za osiem miesięcy.'}}]}]},
+ stadion:{n:'Przetarg na stadion Sparty',art:'ball',w:()=>S.turn>=2?1.3:0,st:[
+  {title:'Przetarg na stadion',src:'Kurier Wierzbiński',npc:'klos',
+   text:()=>GV('Koalicja ogłasza','Ratusz ogłasza')+' przetarg na modernizację stadionu Sparty za 12 mln zł. W warunkach: „doświadczenie w budowie trzech stadionów z podgrzewaną murawą w województwie”. Taką firmę zna każdy kibic: buduje ją szwagier prezesa Kłosa.',
+   opts:[{k:'kib',t:'Poprzyj modernizację bez pytań',h:'Sparta +10, Teczka +2',r:()=>{eli('spa',10);tz(2);return'Robert Kłos zaprasza was na lożę. Na razie tymczasową.'}},
+    {k:'int',t:'Złóż interpelację o warunki przetargu',h:'Kapitał +1, Kurier +2, Sparta −3',r:()=>{cap(1);med('kur',2);eli('spa',-3);return'Interpelacja liczy dwie strony. Odpowiedź ratusza: pół strony i dużo słowa „standard”.'}},
+    {k:'uzp',t:'Poproś Urząd Zamówień Publicznych o kontrolę',h:'Wizerunek +1, Sparta −8',r:()=>{img(1);eli('spa',-8);return'Pismo wysłane. Na forum kibiców pojawia się wątek „kto jest wrogiem Sparty”.'}}]},
+  {title:'Jedna oferta, o 30% droższa',src:'Wierzbin24.pl',npc:'mazur',
+   text:()=>'Do przetargu wpływa jedna oferta: 15,6 mln zł, od firmy szwagra.'+(chK('stadion',0)==='uzp'?' Urząd Zamówień Publicznych odpisuje, że „sprawa jest badana”.':'')+' Na meczu kibice wieszają transparent „Stadion teraz”.',
+   opts:[{k:'unw',t:'Żądaj unieważnienia przetargu',h:'Wizerunek +2, Sparta −10',r:()=>{img(2);eli('spa',-10);return'Ratusz unieważnia przetarg „z przyczyn formalnych”. Kłos dzwoni dwa razy i za drugim razem nie mówi dzień dobry.'}},
+    {k:'zgo',t:'Zgódź się, byle stadion powstał',h:'Sparta +8, Teczka +4',r:()=>{eli('spa',8);tz(4);return'Umowa podpisana. Szwagier kupuje nowego SUV-a, kibice nowy transparent.'}},
+    {k:'spo',t:'Spotkaj się z kibicami w klubowej świetlicy',h:'1 PA, Sparta +3, Garbarnia +2',ap:1,r:()=>{eli('spa',3);trust(3,2);return'Dwie godziny o ofercie, trzy o tym, kto zawalił mecz z Mławą.'}}]},
+  {title:S=>chK('stadion',1)==='unw'?'Kibice kontra rada':'Podwykonawcy bez pieniędzy',src:'TV Wierzbin',npc:'retv',
+   text:()=>chK('stadion',1)==='unw'?'Po unieważnieniu przetargu na meczu pojawia się transparent z waszym logo i napisem, którego TV Wierzbin nie pokaże. '+GV('Koalicja musi zdecydować, co dalej.','Prezydent mówi, że to „wina opozycji”.'):'Budowa ruszyła, ale trzech podwykonawców z Garbarni nie dostało pieniędzy od firmy szwagra. Stoją z banerem przy bramie stadionu.',
+   opts:[{k:'eta',t:'Zaproponuj tańszy wariant: trybuna i oświetlenie',h:'Sparta +4, Kurier +2',r:()=>{eli('spa',4);med('kur',2);return'Rozsądek wygrywa z marzeniami o podgrzewanej murawie. Na razie.'}},
+    {k:'szk',t:'Powiedz twardo: najpierw szkoły w Zagórzu',h:'Zagórze +3, Sparta −8, wizerunek +1',r:()=>{trust(2,3);eli('spa',-8);img(1);return'Rodzice z Zagórza klaszczą. Kibice robią to samo, ale ironicznie.'}},
+    {k:'zes',t:'Powołaj zespół z kibicami i firmami',h:'Kapitał −1, Sparta +5, Garbarnia +1',r:()=>{cap(-1);eli('spa',5);trust(3,1);return'Zespół ma dwunastu członków i jedną kawę na spotkanie. Ale rozmawia.'}}]},
+  {title:S=>chK('stadion',1)==='unw'?'Nowy przetarg na stadion':'Otwarcie trybuny',src:'Kurier Wierzbiński',npc:'klos',
+   text:()=>(chK('stadion',1)==='unw'?'Nowy przetarg, bez podgrzewanej murawy, wygrywa firma z Radomia za 9 mln zł.':'Nowa trybuna stoi, choć murawa grzeje tylko w połowie boiska.')+' Kłos zaprasza na mecz otwarcia sezonu i pyta, kto z was przetnie wstęgę.',
+   opts:[{k:'wst',t:'Przetnij wstęgę razem z prezesem Kłosem',h:'Sparta +6, Teczka +2, wizerunek +1',r:()=>{eli('spa',6);tz(2);img(1);return'Zdjęcie z nożyczkami trafia na okładkę Kuriera. Kłos wychodzi na nim lepiej.'}},
+    {k:'dzi',t:'Oddaj wstęgę drużynie dzieci z Zagórza',h:'Wizerunek +3, Zagórze +2, Sparta −2',r:()=>{img(3);trust(2,2);eli('spa',-2);return'Ośmiolatki tną wstęgę na cztery części. Trybuna wstaje i klaszcze.'}}]}],
+  endF:()=>(chK('stadion',1)==='unw'?'Tańszy stadion z drugiego przetargu':'Stadion firmy szwagra')+(chK('stadion',3)==='dzi'?', wstęga dla dzieci':', wstęga z prezesem')}
+};
+/* opisy opcji łańcuchów: [normalny: słowami, trudny: obserwacja] */
+const CHD={
+'mpk.0.pub':['Szybki zysk w mediach i cios w ratusz, ale nikt nie sprawdził dokumentów. Jeśli coś w kopercie jest nie tak, wróci to do was.','Kamery przyjadą w godzinę. Nikt z klubu nie czytał faktur do końca.'],
+'mpk.0.ver':['Kosztuje trochę wpływów, ale będziecie wiedzieć, co macie w ręku.','Mecenas ogląda faktury pod lampą i mruczy coś o pieczątkach.'],
+'mpk.0.drz':['Koperta może się przydać w negocjacjach, ale samo jej trzymanie obciąża Teczkę.','Skarbnik pyta, czy szuflada się zamyka na klucz.'],
+'mpk.1.rew':['Wymaga pracy jednego działacza. Wzmocni waszą pozycję w radzie, ratusz będzie wściekły.','Przewodniczący komisji już szuka wolnego terminu. Sekretarka ratusza wzdycha.'],
+'mpk.1.dil':['Wólka zyska autobus, ale układ z prezesem obciąży Teczkę i może kiedyś wyjść na jaw.','Prezes MPK mówi „to zostanie między nami”. Kierowcy w zajezdni słyszą wszystko.'],
+'mpk.1.maz':['Portal będzie wdzięczny, wizerunek trochę urośnie, a sprawa nabierze rozpędu.','Iga Mazur prosi o oryginały i o numer do mecenasa.'],
+'mpk.2.odw':['Wyraźny cios w Ruch Prezydencki i relacje z nim. Pokazuje, że nie odpuszczacie.','Wiceprezydent przestaje odpowiadać na dzień dobry na korytarzu.'],
+'mpk.2.lag':['Ratusz to doceni, ale część wyborców uzna, że odpuściliście za tanio.','Przeprosiny mają dwa zdania i jedną literówkę.'],
+'mpk.3.kon':['Dobrze widziane w całym mieście. Wizerunek i zaufanie lekko w górę.','Ogłoszenie o konkursie wisi w Kurierze obok nekrologów i sprzedaży drewna.'],
+'mpk.3.kam':['Za pół roku uderzy w Ruch Prezydencki, ale Kurier uzna was za monotematycznych.','Grafik ze sztabu ma już szkic plakatu z autobusem.'],
+'lipki.0.pop':['Deweloper wyraźnie zyska do was sympatię. Lipki zapamiętają zdjęcie z wizualizacją.','Grądzki ustawia was do zdjęcia pod największą planszą.'],
+'lipki.0.neu':['Bezpiecznie. Grądzki uzna to za drobny gest dobrej woli.','Kanapki z łososiem. Wizualizacja ma dużo drzew i mało bloków.'],
+'lipki.0.mie':['Lipki to docenią, deweloper zapamięta pytanie.','Na sali kilka osób z Lipek kiwa głowami. Grądzki przestaje się uśmiechać.'],
+'lipki.1.kon':['Wymaga jednego działacza. Lipki to docenią, deweloper trochę się zirytuje.','W remizie trzeba rozstawić sto krzeseł. Ktoś przynosi ciasto.'],
+'lipki.1.pol':['Kompromis, który nikogo nie zachwyci, ale też nikogo nie obrazi na dobre.','Linijka na mapie przecina łąki dokładnie na pół. Obie strony patrzą na nią krzywo.'],
+'lipki.1.szy':['Deweloper będzie bardzo zadowolony. Lipki i Teczka to odczują.','Grądzki już proponuje termin. Najlepiej przed urlopami.'],
+'lipki.2.ujw':['Dobra prasa i wyraźny konflikt z deweloperem.','Przyrodnik ma nagranie na telefonie i bardzo chce je komuś puścić.'],
+'lipki.2.dru':['Pieniądze się przydadzą, ale Teczka wyraźnie urośnie.','Grądzki ma już „zaprzyjaźnionego ornitologa”.'],
+'lipki.2.mil':['Nic się nie dzieje od razu, ale Teczka trochę rośnie.','Ekspertyza leży na biurku. Derkacz o tym nie wie.'],
+'lipki.3.za':['Deweloper i kasa klubu zyskają. Lipki wyraźnie się od was odwrócą.','Grądzki siedzi na galerii w pierwszym rzędzie. Stowarzyszenie w drugim.'],
+'lipki.3.pol':['Mała korzyść dla wszystkich i brak wielkiego wstydu.','Wasza poprawka ma trzy strony i jedną mapkę.'],
+'lipki.3.prz':['Lipki będą wdzięczne, deweloper wyraźnie się obrazi. Kto ma u niego etat, może go stracić.','Grądzki wychodzi z sali przed końcem głosowania.'],
+'lipki.4.par':['Lipki trochę odzyskają zaufanie, deweloper się skrzywi.','Grądzki liczy w głowie koszt huśtawki.'],
+'lipki.4.wst':['Deweloper się ucieszy, Lipki i wizerunek ucierpią.','Fotograf Kuriera już ustawia statyw przy koparce.'],
+'lipki.5.wyk':['Kosztowne dla miasta, ale Lipki zachowają łąki, a Grądzki dostanie pieniądze.','Skarbnik miasta liczy na kalkulatorze i bardzo długo nic nie mówi.'],
+'lipki.5.sad':['Lipki lekko zyskają, a wyrok za jakiś czas może uderzyć w ratusz.','Prawnicy Grądzkiego mają nowe teczki. Grube.'],
+'stadion.0.kib':['Sparta będzie wyraźnie wdzięczna. Teczka trochę urośnie.','Kłos zaprasza na mecz z Mławą. Bilety przynosi osobiście.'],
+'stadion.0.int':['Trochę wpływów i dobrej prasy. Sparta się skrzywi.','W ratuszu ktoś szuka, kto pisał warunki przetargu.'],
+'stadion.0.uzp':['Dobre dla wizerunku, ale Sparta wyraźnie się obrazi.','Na forum kibiców ktoś już wkleja wasze zdjęcie.'],
+'stadion.1.unw':['Wizerunek zyska, Sparta wyraźnie się obrazi.','Kłos dzwoni do przewodniczącego rady. Dwa razy.'],
+'stadion.1.zgo':['Sparta będzie zadowolona, Teczka trochę urośnie.','Szwagier Kłosa już zamawia koparki.'],
+'stadion.1.spo':['Wymaga jednego działacza. Kibice i Garbarnia trochę się do was przekonają.','Świetlica klubowa pachnie kiełbasą i farbą do transparentów.'],
+'stadion.2.eta':['Sparta lekko zyska, Kurier doceni rozsądek.','Ktoś z ratusza ma już kosztorys tańszej wersji. Leżał w szufladzie.'],
+'stadion.2.szk':['Zagórze to doceni, Sparta wyraźnie się obrazi.','Rodzice z Zagórza mają już transparent. Kibice też.'],
+'stadion.2.zes':['Kosztuje trochę wpływów, Sparta będzie zadowolona.','Lista członków zespołu ma dwanaście nazwisk i jednego psa maskotkę.'],
+'stadion.3.wst':['Sparta będzie wdzięczna, wizerunek lekko w górę, Teczka trochę też.','Kłos trzyma nożyczki. Wy trzymacie wstęgę.'],
+'stadion.3.dzi':['Bardzo dobre zdjęcia i sympatia Zagórza. Kłos poczuje się pominięty.','Trener dzieci z Zagórza już szuka czystych koszulek.']};
+function chStep(id,i,o,c){const s=chS(id),C=CH[id];s.k[i]=o.k;s.g[i]=!!S.gov;s.t[i]=S.turn;const t=o.r(c)||'';
+ const end=val(o.end,c)||(o.next==null&&i===C.st.length-1?(C.endF?C.endF():C.n):null);
+ if(end){s.end=end;s.te=S.turn;s.s=-1;log('Koniec historii „'+C.n+'”: '+end+'.','e');return t+' Ta historia dobiegła końca: '+end+'.'}
+ const nx=o.next!=null?o.next:i+1;s.s=nx;S.queue.push({t:S.turn+BAL.ch.gap,id:'ch_'+id+'_'+nx});return t}
+const chLen=C=>C.st.length;
+function chBuild(){Object.entries(CH).forEach(([id,C])=>C.st.forEach((st,i)=>{const eid='ch_'+id+'_'+i;
+ EV[eid]={u:1,cd:99,src:st.src,chain:id,stage:i,get title(){return val(st.title)},text:c=>val(st.text,c)+(i?chPow(id):''),
+  opts:st.opts.map(o=>Object.assign({},o,{r:c=>chStep(id,i,o,c)}))};
+ if(i)EV[eid].forced=1;else EV[eid].w=()=>{const c=S.ch&&S.ch[id];if(c&&(c.s||c.end))return 0;if(S.turn+chDepth(C)*BAL.ch.gap>BAL.ch.last)return 0;return C.w()};
+ st.opts.forEach(o=>{const d=CHD[id+'.'+i+'.'+o.k];if(d)ED[eid+'|'+val(o.t)]=d});if(st.npc)EVNPC[eid]=st.npc;ART[eid]=st.art||C.art||'blocks'}))}
+/* najdłuższa ścieżka od etapu 0 (liczba kolejnych etapów) */
+function chDepth(C){const d=i=>{const st=C.st[i];let m=0;st.opts.forEach(o=>{if(o.end)return;const nx=o.next!=null?o.next:i+1;if(nx<C.st.length&&nx>i)m=Math.max(m,1+d(nx))});return m};return d(0)}
+function chList(){return Object.entries(S.ch||{}).filter(([id,c])=>CH[id]&&(c.s||c.end)).map(([id,c])=>({id,n:CH[id].n,end:c.end,t0:c.t[0],te:c.te,s:c.s}))}
+chBuild();
 function evSvg(id){const m=ART[id]||'blocks',h=hsh(id),pal=['#f6b8a0','#bfe6d4','#f7d774'],W=(x,y,w,n,r)=>{let o='';for(let j=0;j<r;j++)for(let i=0;i<n;i++)o+='<rect x="'+(x+i*(w/n)+4)+'" y="'+(y+j*22)+'" width="'+(w/n-8)+'" height="11" rx="2"/>';return o};
  let g='<rect width="320" height="180" fill="'+(m==='press'||m==='council'?'#efe6d8':'#cfe9f3')+'"/>';
  g+='<rect x="18" y="64" width="88" height="116" fill="'+pal[h%3]+'"/><rect x="116" y="86" width="78" height="94" fill="'+pal[(h+1)%3]+'"/><rect x="204" y="54" width="98" height="126" fill="'+pal[(h+2)%3]+'"/><rect x="18" y="64" width="88" height="10" fill="#fff6ec" opacity=".6"/>';
@@ -3544,7 +3685,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
