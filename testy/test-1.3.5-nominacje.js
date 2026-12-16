@@ -53,6 +53,8 @@ const pid=(s,p)=>s.people.find(q=>q.id===p.id);
  assert.equal(s.hx.gift.length,gifts+1);
  assert(a.loy<65&&b.loy<65,'rotacja kosztuje lojalność zamiast ją dawać');
  g.A.assign('wod','');g.A.assign('wod','');assert.equal(s.pos.wod,undefined);
+ // inne stanowisko w tym samym półroczu: jedna premia za stanowisko na osobę
+ {const l=b.loy,tz=s.teczka;g.A.assign('wod',String(b.id));assert.equal(b.loy,l);assert.equal(s.teczka,tz,'drugie stanowisko w półroczu bez premii');g.A.assign('wod','')}
  // wczytanie w tej samej turze i awans w kolejnej
  const t=reload(g),A2=pid(t,a);
  g.A.assign('mpk',String(pid(t,b).id));const l=A2.loy;g.A.assign('mpk',String(A2.id));

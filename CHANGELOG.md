@@ -3,7 +3,7 @@
 ## 1.3.5 – nominacje bez darmowej lojalności (wersja testowa)
 
 - Ponowne nadanie tej samej funkcji w klubie lub tego samego stanowiska we władzach niczego już nie nalicza: bez lojalności, Teczki, wpisów w aktach i reakcji innych członków.
-- Premię za daną funkcję lub stanowisko osoba dostaje najwyżej raz na półrocze. Rotacja dwóch osób, odebranie i oddanie funkcji w tej samej turze nie dają już darmowej lojalności. Odwołanie ze stanowiska nadal kosztuje lojalność.
+- Premię za daną funkcję w klubie osoba dostaje najwyżej raz na półrocze. Za stanowiska we władzach przysługuje jedna premia na osobę na półrocze, nawet przy przejściu na inne stanowisko. Rotacja dwóch osób, odebranie i oddanie funkcji w tej samej turze nie dają już darmowej lojalności. Odwołanie ze stanowiska nadal kosztuje lojalność.
 - Prawdziwy awans działa jak dotąd, także z cechą karierowicza. W kolejnym półroczu nominacja znowu daje premię. Blokada przetrwa zapis i wczytanie gry, zapis zostaje w formacie v9.
 
 ## Wieczór wyborczy – większość w radzie

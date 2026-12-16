@@ -2035,7 +2035,7 @@ function med(m,v){if(m==='all')Object.keys(S.media).forEach(k=>S.media[k]=cl(S.m
 function eli(e,v){S.elite[e]=cl(S.elite[e]+v,-100,100)}
 function hitRP(v,i){const n=S.f.rpN||0;S.f.rpN=n+1;rp(v/(1+n*1.2),i)}
 function rp(v,i){if(i===undefined)S.d.forEach(x=>x.rp=Math.max(5,x.rp+v));else S.d[i].rp=Math.max(5,S.d[i].rp+v)}
-/* 1.3.5: premia za nominację raz na półrocze dla danej osoby i funkcji; ponowienie lub rotacja w tej samej turze nic nie nalicza */
+/* 1.3.5: premia za nominację raz na półrocze: za każdą funkcję w klubie osobno, za stanowiska we władzach jedna łącznie; ponowienie lub rotacja w tej samej turze nic nie nalicza */
 function nomFresh(p,k){const n=p.nom||(p.nom={});if(n[k]===S.turn)return false;n[k]=S.turn;return true}
 function loy(p,v){if(v<0&&has(p,'loyal'))v*=TC.loyal;p.loy=cl(p.loy+v,0,100)}
 function loyAll(v){act_().forEach(p=>loy(p,v))}
@@ -2644,7 +2644,7 @@ const A={
  lead(d,pid){S.d[+d].lead=pid===''?null:+pid;checkJed()},
  invest(id,d){const v=INV.find(x=>x.id===id);if(!S.gov||S.cityFund<v.cost||!spend(1))return;S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=Math.max(1,v.t-(w&&w.k>=14?1:0)+(R()<(w?.15:.35)?1:0));S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
  assign(pos,pid){const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if((old==null?'':String(old))===String(pid))return;if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
-  if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;const fr=nomFresh(p,'pos:'+pos);if(fr){ties.promote(p,'pos');loy(p,P.loy*(has(p,'karier')?TC.karier:1));tz(P.tz);if(P.tier==='synekura')nepo(p);hxGift(p,'stanowisko: '+lc1(P.n))}if(p.promise){p.promise=0;S.promises=Math.max(0,S.promises-1)}log(p.name+' obejmuje: '+P.n+(fr?'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:''):'. To ponowna nominacja w tym półroczu, bez dodatkowej premii')+'.',P.tier==='synekura'?'e':'g')}
+  if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;const fr=nomFresh(p,'pos');if(fr){ties.promote(p,'pos');loy(p,P.loy*(has(p,'karier')?TC.karier:1));tz(P.tz);if(P.tier==='synekura')nepo(p);hxGift(p,'stanowisko: '+lc1(P.n))}if(p.promise){p.promise=0;S.promises=Math.max(0,S.promises-1)}log(p.name+' obejmuje: '+P.n+(fr?'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:''):'. Ta osoba dostała już premię za stanowisko w tym półroczu')+'.',P.tier==='synekura'?'e':'g')}
 };
 
 /* ================= TURA ================= */
