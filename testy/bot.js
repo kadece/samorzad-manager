@@ -97,7 +97,9 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   }
   if(S.turn>=9)setLeads(G);
   const views=['pulpit','teren','kadra','miasto','rada','media','sondaze','kampania','wladza'];for(const v of views){S.view=v;G.render()}S.view='pulpit';
-  G.act('end',{});
+  const t0=S.turn;G.act('end',{});
+  // 1.3.5: pierwsze kliknięcie może tylko ostrzec o ultimatum frakcji; bot zamyka półrocze mimo to
+  if(G.S.phase==='play'&&G.S.turn===t0&&!G.S.pending.length)G.act('end',{});
  }
  const S=G.S;return{sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
 module.exports={run,STRATS};

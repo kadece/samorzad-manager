@@ -78,7 +78,12 @@ for(const votes of [6,7]){
  s.people[1].role='ska';
  s.people[6].loy=10;
  s.bonds.open={ids:[2,4],topic:'test',t:s.turn};
+ s.view='kadra';const t0=s.turn;
  g.act('end',{});
+ // 1.3.5: pierwsze kliknięcie ostrzega o nierozstrzygniętym ultimatum i przenosi na Pulpit
+ assert.equal(s.turn,t0);assert.equal(s.view,'pulpit');assert(!s.people[6].gone);
+ g.act('end',{});
+ assert.equal(s.turn,t0+1);
  assert(!s.bonds.open);
  assert(s.people[1].gone&&s.people[6].gone);
  assert.equal(s.people[1].role,null);

@@ -1318,7 +1318,9 @@ const factions=(()=>{
    return {p:due?96:f.reply||covered(f)?20:65,kick,title:spec(f).name,html:'<div class="acard l-mid">'+card(f)+'</div>'};
   });
  }
- return {refresh,answer,settle,leave,profile,panel,urgent,notices};
+ // 1.3.5: ultimatum z terminem w tym półroczu, na które gracz jeszcze nie odpowiedział
+ function unanswered(){const f=urgent();return f&&f.due===S.turn&&!f.reply&&!legacy()?{id:f.id,name:spec(f).name,role:ROLES[spec(f).role]}:null}
+ return {refresh,answer,settle,leave,profile,panel,urgent,notices,unanswered};
 })();
 
 function vProf(){const id=S.ui&&S.ui.prof;if(id==null)return'';const p=pp(id);if(!p)return'';const P=profOf(p),no='WM/'+String(p.id+1).padStart(3,'0')+'/2025';
@@ -3364,7 +3366,7 @@ function act(a,ds,el){
   case 'evopt':{const p=S.pending[0];if(!p||S.evRes)return;const o=EV[p.id].opts[+ds.i];if(!o||optNeed(o,p.ctx))return;const f0=fsnap(),w0=realWM();if(o.ap){S.ap-=o.ap;S.f.relAfter=1;const cp=p.ctx&&p.ctx.p!=null&&pp(p.ctx.p),best=()=>autoP(x=>x.c+x.k);for(let i=0;i<o.ap;i++){if(!(cp&&useP(cp)))useP(best())}}const m0=metr();S.evRes=o.r(p.ctx)||'Decyzja zapadła.';remember(EV[p.id].title,val(o.t,p.ctx),m0);if(S.yy)S.yy.events.push(EV[p.id].title);log(EV[p.id].title+': '+val(o.t,p.ctx)+'.','e');S.evFx=fdiff(f0);if(S.log[0])S.log[0].fx=S.evFx;hxDec(EV[p.id].title,val(o.t,p.ctx),w0);break}
   case 'evskip':{const p=S.pending[0];if(!p||S.evRes||!EV[p.id].opts.every(o=>optNeed(o,p.ctx)))return;S.evFx=null;img(-2);S.evRes='Nie zareagowaliście. Ludzie to zauważyli.';log(EV[p.id].title+': brak reakcji.','b');break}
   case 'evok':S.pending.shift();S.evRes=null;S.evFx=null;S.advOn=null;if(S.f.relAfter){S.f.relAfter=0;relEv()}if(S.phase==='play'&&seatsWM()<3){finish(false,'rozpad');return}break;
-  case 'end':if(S.evQ&&S.evQ.length){S.evQ.forEach(q=>S.pending.push(q.e));S.evQ=[];S.showEv=true;log('Zanim zamkniecie półrocze, czekają jeszcze sprawy do załatwienia.','e');save();render();return}S.showEv=true;endTurn();return;
+  case 'end':if(S.evQ&&S.evQ.length){S.evQ.forEach(q=>S.pending.push(q.e));S.evQ=[];S.showEv=true;log('Zanim zamkniecie półrocze, czekają jeszcze sprawy do załatwienia.','e');save();render();return}{const u=factions.unanswered();if(u&&S.f.endWarn!==S.turn){S.f.endWarn=S.turn;S.view='pulpit';const t='Frakcja „'+u.name+'” czeka na odpowiedź w sprawie funkcji „'+u.role+'”. Bez decyzji grozi krytyka w prasie albo rozłam. Kliknij jeszcze raz, żeby mimo to zamknąć półrocze.';log(t,'e');toast(t);save();render();return}}S.showEv=true;endTurn();return;
   case 'reveal1':S.elec.shown++;break;
   case 'cnext':{const C=S.camp;if(campErr(C.step))return;
    if(C.step==='budget')C.step='roles';else if(C.step==='roles'){

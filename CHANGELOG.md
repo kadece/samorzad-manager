@@ -1,5 +1,10 @@
 # Dziennik zmian
 
+## 1.3.5 – ostrzeżenie przed przeoczonym ultimatum (wersja testowa)
+
+- Jeśli frakcja czeka na odpowiedź w sprawie funkcji, a termin mija w tym półroczu, pierwsze kliknięcie „Zakończ półrocze” przenosi na Pulpit i krótko przypomina o ultimatum. Drugie kliknięcie zamyka półrocze bez decyzji. Ostrzeżenie pojawia się raz na półrocze, także po wczytaniu gry.
+- Sprawdzono, że rozmowa, głosowanie, ignorowanie i powołanie kosztują i działają raz, także po zapisie i wczytaniu przed rozliczeniem i po nim. Przy 0 PA zostają darmowe reakcje. Odejście kandydata lub lidera rozwiązuje grupę bez rozłamu. Ręczna nominacja wycofuje wniosek. Po rozłamie suma mandatów w radzie wynosi 31, a spadek z 16 do 15 kończy współrządzenie.
+
 ## 1.3.5 – nominacje bez darmowej lojalności (wersja testowa)
 
 - Ponowne nadanie tej samej funkcji w klubie lub tego samego stanowiska we władzach niczego już nie nalicza: bez lojalności, Teczki, wpisów w aktach i reakcji innych członków.
