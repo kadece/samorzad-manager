@@ -1,5 +1,14 @@
 # Dziennik zmian
 
+## 1.4 „Obiecanki cacanki”, część 2 – Gabinet (wersja testowa)
+
+- Nowa zakładka Gabinet. Co półrocze przychodzą do dwóch prywatnych wiadomości od działaczy, klubów w radzie, redakcji, elit i rad osiedli. Na przykład Grądzki zaprasza na kawę w sprawie łąk w Lipkach, Iga Mazur proponuje wywiad przed TV Wierzbin, rada osiedla pisze trzeci raz o chodniku, a koalicjant upomina się o inwestycję. Odpowiedź nic nie kosztuje. Brak odpowiedzi do końca półrocza nadawca odbiera jako lekceważenie.
+- Wspólny rejestr obietnic w Gabinecie: komu, co, termin, jawna czy poufna, wynik. Gra sama rozlicza obietnicę po prawdziwej decyzji: przysługa w Radzie spełnia obietnicę głosów, wywiad spełnia obietnicę dla redakcji, spotkanie z elitą obietnicę spotkania, inwestycja albo przyjęta uchwała obietnicę dla dzielnicy, a nadanie funkcji obietnicę funkcji.
+- Złamana obietnica psuje relacje z adresatem. Publiczna obietnica podnosi wizerunek, gdy jej dotrzymacie, i obniża go, gdy ją złamiecie.
+- Działacz z obietnicą stanowiska przypomina o niej w ostatnim półroczu. Raz można poprosić o pół roku więcej.
+- Pulpit pokazuje wiadomości bez odpowiedzi i obietnice z bliskim terminem.
+- Wybór wiadomości nie zużywa losowań gry. Zapis v11 odczytuje wersje 3–10.
+
 ## 1.4 „Obiecanki cacanki”, część 1 – obietnica stanowiska (wersja testowa)
 
 - Każda obietnica stanowiska trafia do rejestru: komu, skąd (rozmowa w Kadrze, prośba o pozostanie w klubie, start z listy), kiedy i do kiedy. Akta osobowe pokazują obietnicę w części V, a w historii wynik: dotrzymana, niedotrzymana albo nieaktualna.
