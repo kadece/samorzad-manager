@@ -1,5 +1,10 @@
 # Dziennik zmian
 
+## 1.3.5 – telefon: tabele i dolny pasek (wersja testowa)
+
+- Na telefonie tabele klubów w Radzie oraz mediów w zakładce Media układają się w kolumnę jak lista elit. Strona nie jest już szersza od ekranu i nie trzeba jej pomniejszać.
+- Pod treścią strony jest miejsce na pływające przyciski dźwięku i „Zgłoś uwagę”, więc nie zasłaniają ostatniego przycisku na liście.
+
 ## 1.3.5 – ostrzeżenie przed przeoczonym ultimatum (wersja testowa)
 
 - Jeśli frakcja czeka na odpowiedź w sprawie funkcji, a termin mija w tym półroczu, pierwsze kliknięcie „Zakończ półrocze” przenosi na Pulpit i krótko przypomina o ultimatum. Drugie kliknięcie zamyka półrocze bez decyzji. Ostrzeżenie pojawia się raz na półrocze, także po wczytaniu gry.
