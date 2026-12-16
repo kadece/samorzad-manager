@@ -1,5 +1,15 @@
 # Dziennik zmian
 
+## 1.5 „Pamiętamy, panie radny”, część 1 – łańcuchy wydarzeń (wersja testowa)
+
+- Nowe historie, które wracają co pół roku i pamiętają wasze wcześniejsze decyzje. Każda ma kilka etapów i kilka możliwych zakończeń.
+- „Teczka z MPK”: koperta z fakturami za używane autobusy. Faktury pokazane bez sprawdzenia wracają jako kompromitacja, układ z prezesem daje Wólce autobus, ale kierowcy plotkują.
+- „Zielone Łąki w Lipkach”: osiedle Grądzkiego, stowarzyszenie mieszkańców, derkacz na łąkach, głosowanie w radzie i finał: bloki, bloki z placem zabaw, wykup łąk albo spór w sądzie.
+- „Przetarg na stadion Sparty”: przetarg skrojony pod szwagra prezesa Kłosa, jedna droższa oferta, kibice albo niezapłaceni podwykonawcy i otwarcie trybuny.
+- Gdy między etapami zmieni się władza, wydarzenie mówi o tym wprost, a teksty pasują do tego, kto teraz rządzi.
+- Gabinet pokazuje „Historie z kadencji”: sprawy w toku i ich zakończenia.
+- Historia nie zaczyna się, jeśli nie zdąży się skończyć przed kampanią. Zapis v12 odczytuje wersje 3–11.
+
 ## 1.4 „Obiecanki cacanki”, część 3 – obietnice w kampanii i umowa koalicyjna (wersja testowa)
 
 - W kampanii, po debacie, Kurier drukuje tabelę waszych publicznych obietnic z kadencji: ile dotrzymanych, ile złamanych, która wraca najgłośniej. Można pochwalić się dotrzymanymi, przeprosić za złamane albo zrzucić winę na ratusz. Ta ostatnia wymówka nie działa, jeśli klub współrządził. Wydarzenie pojawia się tylko wtedy, gdy były publiczne obietnice.
