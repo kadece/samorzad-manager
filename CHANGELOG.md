@@ -1,5 +1,21 @@
 # Dziennik zmian
 
+## 1.3.5 – testy i liczniki balansu
+
+- Opis wypadku losowego działacza wybiera się teraz stałym skrótem, jak inne warianty tekstu. Wybór opisu nie zużywa już losowania gry.
+- Nowy raport testy/raport-1.3.5.js liczy z całej kadencji ultimatum, spory, rozłamy, zmiany przewodniczącego, przejęcia władzy w mieście i przegrane negocjacje. Bot może odpowiadać na ultimatum (BOT_FAC=1).
+
+## 1.3.5 – telefon: tabele i dolny pasek (wersja testowa)
+
+- Na telefonie tabele klubów w Radzie oraz mediów w zakładce Media układają się w kolumnę jak lista elit. Strona nie jest już szersza od ekranu i nie trzeba jej pomniejszać.
+- Akwarele Zagórza i Wólki ważą około 100 KB zamiast 170 KB przy tych samych wymiarach 760 × 600. Na wolnym łączu mapa szybciej pokazuje wszystkie dzielnice.
+- Pod treścią strony jest miejsce na pływające przyciski dźwięku i „Zgłoś uwagę”, więc nie zasłaniają ostatniego przycisku na liście.
+
+## 1.3.5 – ostrzeżenie przed przeoczonym ultimatum (wersja testowa)
+
+- Jeśli frakcja czeka na odpowiedź w sprawie funkcji, a termin mija w tym półroczu, pierwsze kliknięcie „Zakończ półrocze” przenosi na Pulpit i krótko przypomina o ultimatum. Drugie kliknięcie zamyka półrocze bez decyzji. Ostrzeżenie pojawia się raz na półrocze, także po wczytaniu gry.
+- Sprawdzono, że rozmowa, głosowanie, ignorowanie i powołanie kosztują i działają raz, także po zapisie i wczytaniu przed rozliczeniem i po nim. Przy 0 PA zostają darmowe reakcje. Odejście kandydata lub lidera rozwiązuje grupę bez rozłamu. Ręczna nominacja wycofuje wniosek. Po rozłamie suma mandatów w radzie wynosi 31, a spadek z 16 do 15 kończy współrządzenie.
+
 ## 1.3.5 – nominacje bez darmowej lojalności (wersja testowa)
 
 - Ponowne nadanie tej samej funkcji w klubie lub tego samego stanowiska we władzach niczego już nie nalicza: bez lojalności, Teczki, wpisów w aktach i reakcji innych członków.
