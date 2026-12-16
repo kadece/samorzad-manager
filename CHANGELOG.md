@@ -8,6 +8,7 @@
 ## 1.3.5 – telefon: tabele i dolny pasek (wersja testowa)
 
 - Na telefonie tabele klubów w Radzie oraz mediów w zakładce Media układają się w kolumnę jak lista elit. Strona nie jest już szersza od ekranu i nie trzeba jej pomniejszać.
+- Akwarele Zagórza i Wólki ważą około 100 KB zamiast 170 KB przy tych samych wymiarach 760 × 600. Na wolnym łączu mapa szybciej pokazuje wszystkie dzielnice.
 - Pod treścią strony jest miejsce na pływające przyciski dźwięku i „Zgłoś uwagę”, więc nie zasłaniają ostatniego przycisku na liście.
 
 ## 1.3.5 – ostrzeżenie przed przeoczonym ultimatum (wersja testowa)
