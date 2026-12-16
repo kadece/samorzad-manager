@@ -1,5 +1,16 @@
 # Dziennik zmian
 
+## 1.6 „Kto z kim i za ile” (wersja testowa)
+
+- Nowa większość w trakcie kadencji to teraz rozmowy, a nie jeden rzut kostką. Blok Obywatelski i Prawica Lokalna mówią, czego chcą: stanowisk, inwestycji w swojej dzielnicy (Stare Miasto, Zagórze) i jednego warunku programowego.
+- Najwyżej trzy rundy. W każdej składacie ofertę, a partner się zgadza, odpowiada kontrpropozycją (zwykle o jedno stanowisko więcej) albo zrywa rozmowy. Jeśli jeden partner wystarcza do 16 głosów, drugiego można zostawić poza stołem.
+- Po podpisaniu pojawia się dokument umowy koalicyjnej: kto dostaje które stanowisko, jaka inwestycja i do kiedy, jaki warunek. Inwestycje trafiają do rejestru obietnic.
+- Większość w radzie i ratusz to osobne sprawy. Prezydent z Ruchu Prezydenckiego zostaje i sam wybiera zastępcę, pełnomocnika i doradcę. Po rozmowie z prezydentem wasz człowiek może zostać jego zastępcą, ale partnerzy w radzie przyjmą to nieufnie.
+- Warunki działają: z Blokiem Obywatelskim nie obsadzicie synekur, z Prawicą Lokalną fundusz miasta rośnie wolniej.
+- Każdy partner ma stabilność. Dotrzymane zobowiązania ją podnoszą, złamane obniżają. Gdy spadnie za nisko, partner stawia ultimatum: kolejne stanowisko albo renegocjacje do końca następnego półrocza. Renegocjować można też wcześniej.
+- Gdy partner wychodzi i brakuje 16 głosów, pojawia się ekran utraty większości.
+- Zapis v13 odczytuje wersje 3–12. Stara gra przy władzy działa jak dotąd, bez umowy i bez blokad stanowisk.
+
 ## 1.5 „Pamiętamy, panie radny”, część 3 – komplet 20 historii (wersja testowa)
 
 - „Kamienica przy Rynku 7”: gzyms na chodniku, właściciel z Wiednia, wykup albo remont z kawą za 19 zł.

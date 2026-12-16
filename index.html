@@ -755,9 +755,10 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.5',SAVE_V=12;
+const VER='1.6',SAVE_V=13;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
+ coal:{start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2}, // 1.6: rozmowy koalicyjne, umowa i stabilność
  ch:{gap:1,last:10,w:.5,max:2}, // 1.5: odstęp między etapami łańcucha (półrocza), ostatnie półrocze etapu, mnożnik szansy startu, najwięcej historii naraz
  prm:{camp:1, // 1.4 cz. 3: siła wspomnienia publicznych obietnic w kampanii (wizerunek na obietnicę)
   due:2, // 1.4: obietnica stanowiska złożona przy władzy: termin to koniec drugiego kolejnego półrocza
@@ -768,8 +769,8 @@ const BAL={
  fin:{lowCash:30000,stallLoy:-3,stallImg:-1,suspLoy:-6,dropImg:-2,dropLoy:-10,loanIn:30000,loanBack:36000,loanDue:2,loanLoy:-2,loanMax:2,loanLastTurn:8,unpaidLoy:-3,crisisAfter:2,crisisCd:3,donorMin:30000,donorMax:50000,donorTz:4,donorEli:-3,skarbLoy:-5,campNeed:[60000,90000],horizon:4,histN:4}
 };
 /* Migracja zapisu: zapisy v3 (sprzed 1.1) dostają brakujące pola i działają dalej */
-function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
-const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v===7||s.v===8||s.v===9||s.v===10||s.v===11||s.v===SAVE_V));
+function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);migrate17(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
+const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v===7||s.v===8||s.v===9||s.v===10||s.v===11||s.v===12||s.v===SAVE_V));
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
@@ -867,6 +868,8 @@ function traitsBlock(p){const ts=(p.traits||[]).filter(k=>TRAITS[k]);if(!ts.leng
 const PRMSRC={umowa:'w umowie koalicyjnej',gabinet:'w odpowiedzi w Gabinecie',rozmowa:'z rozmowy w Kadrze',odejscie:'w zamian za pozostanie w klubie',lista:'w zamian za start z listy',zapis:'sprzed aktualizacji 1.4'};
 const PRMST={open:'czeka',kept:'dotrzymana',broken:'niedotrzymana',void:'nieaktualna'};
 /* 1.5: stan łańcuchów wydarzeń */
+/* 1.6: rozmowy i umowa koalicyjna; stary zapis przy władzy działa jak dotąd (bez umowy, bez blokad stanowisk) */
+function migrate17(s){if(s.coal===undefined)s.coal=null;if(s.lossRes===undefined)s.lossRes=null;return s}
 function migrate16(s){if(!s.ch||typeof s.ch!=='object')s.ch={};return s}
 function migrate15(s){if(!Array.isArray(s.msgs))s.msgs=[];if(!s.msgCd||typeof s.msgCd!=='object')s.msgCd={};if(!Array.isArray(s.prm)){s.prm=[];(s.people||[]).forEach(p=>{if(p.promise&&!p.gone)s.prm.push({n:s.prm.length+1,to:p.id,kind:'stanowisko',src:'zapis',t:s.turn||1,due:null,st:'open'})})}return s}
 const prmOpen=p=>p&&(S.prm||[]).find(x=>x.to===p.id&&x.st==='open'&&x.kind==='stanowisko'&&(x.tk||'p')==='p');
@@ -2043,6 +2046,8 @@ function attn(){const it=[],L=BAL.ui;const add=(p,o)=>it.push(Object.assign({p},
  if(!obs&&risk.length>L.peopleMax)add(55,{lvl:'mid',kick:'Morale w klubie',title:'Jeszcze '+nN(risk.length-L.peopleMax,'osoba','osoby','osób')+' z niską lojalnością',btns:'<button class="btn sm" data-a="view" data-v="kadra">Kadra</button>'});
  act_().filter(p=>p.loy>=L.riskLoy&&p.exp&&p.exp.type!=='jedynka'&&p.exp.due<=S.turn+L.dueSoon).forEach(p=>{const e=p.exp,late=S.turn>=e.due;add(late?74:48,{lvl:'mid',kick:late?'Oczekiwanie: termin mija teraz':'Oczekiwanie: termin się zbliża',title:p.name+': '+(e.type==='rola'?'chce być '+ROLES[e.role]:e.type==='uwaga'?'chce rozmowy z liderem':'chce stanowiska'),meta:[['Termin',qlabel(e.due)],['Ryzyko','spadek lojalności']],btns:(e.type==='uwaga'?'<button class="btn sm" data-a="talk" data-p="'+p.id+'"'+dz(WAP(1))+'>Rozmowa · 1 PA</button>':'')+'<button class="btn sm" data-a="view" data-v="kadra">Kadra</button>'})});
  for(const x of (S.prm||[]).filter(x=>x.st==='open'&&x.due!=null&&x.due<=S.turn+BAL.ui.dueSoon)){const p=prmTk(x)==='p'?pp(x.to):null;if(prmTk(x)==='p'&&!p)continue;const ks=x.kind==='stanowisko';add(x.due===S.turn?84:44,{lvl:x.due===S.turn?'hi':'mid',kick:ks?'Obietnica stanowiska':'Obietnica',title:ks?p.name+' czeka na stanowisko '+prmDue(x):prmWho(x)+' · '+prmWhat(x)+' '+prmDue(x),meta:[['Jeśli nie dotrzymacie',ks?'lojalność mocno spadnie, obietnica przepadnie':x.pub?'relacje i wizerunek ucierpią':'relacje ucierpią']],btns:'<button class="btn sm" data-a="view" data-v="'+(ks?'wladza':'gabinet')+'">'+(ks?'Władza':'Rejestr')+'</button>'})}
+ if(S.coal&&S.coal.st==='deal'&&S.coal.ult){const U=S.coal.ult;add(86,{lvl:'hi',kick:'Koalicja',title:PARTY[U.k].n+' stawia ultimatum',meta:[['Termin','koniec '+qlabel(U.due)],['Jeśli nic','wychodzą z koalicji']],btns:'<button class="btn sm" data-a="view" data-v="rada">Rada</button>'})}
+ if(S.coal&&S.coal.st==='talks')add(57,{lvl:'mid',kick:'Rozmowy koalicyjne',title:'Rozmowy o nowej większości trwają',meta:[['Runda',Math.min(S.coal.r,BAL.coal.rounds)+' z '+BAL.coal.rounds]],btns:'<button class="btn sm" data-a="view" data-v="rada">Rada</button>'});
  if(msgOpen().length)add(58,{lvl:'mid',kick:'Gabinet',title:nN(msgOpen().length,'wiadomość czeka','wiadomości czekają','wiadomości czeka')+' na odpowiedź',meta:[['Termin','koniec półrocza']],btns:'<button class="btn sm" data-a="view" data-v="gabinet">Gabinet</button>'});
  if(S.promises)add(22,{lvl:'low',kick:'Niespełnione obietnice',title:nN(S.promises,'obietnica stanowiska','obietnice stanowisk','obietnic stanowisk')+' do spłaty',meta:[['Ryzyko','każda utrudni rozmowy koalicyjne po wyborach']],btns:'<button class="btn sm" data-a="view" data-v="kadra">Kadra</button>'});
  if(S.turn===4||S.turn===8)add(46,{lvl:'mid',kick:'Ważne głosowanie',title:'W tym półroczu sesja budżetowa',short:'Rada uchwala budżet miasta na kolejny rok. Sprawa trafi do skrzynki decyzji.'});
@@ -2114,7 +2119,7 @@ function newGame(){
   d:DIST.map((x,i)=>({trust:START.TR[i],rp:START.RP[i],bo:START.BO[i],pl:START.PL[i],camp:0,low:0,rm:0,lead:null,fat:0,sym:[2,2,2,1,1,1][i]})),
   council:{RP:14,BO:3,PL:8},rel:{RP:-20,BO:10,PL:-5},media:{kur:5,por:-10,tv:10},elite:{dev:0,gar:5,spa:10,kos:0,szp:5},
   people:PEOPLE0.map((a,i)=>mkPerson(a,i)),pool:mkPool(),
-  diff:'easy',dq:[],facs:{},prm:[],ch:{},msgs:[],msgCd:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
+  diff:'easy',dq:[],facs:{},prm:[],ch:{},coal:null,lossRes:null,msgs:[],msgCd:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
  const P=S.people;
  P.forEach(p=>{ri(-4,4);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
  {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[2].exp={type:'uwaga',due:2,from:0};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
@@ -2169,7 +2174,7 @@ function lose(p,why,to){
  if(p.pos){delete S.pos[p.pos];p.pos=null}
  if(p.radny&&to)S.council[to]=(S.council[to]||0)+1;
  log(p.name+': '+why+'.','b');
- if(S.gov&&seatsWM()+S.council.PL+S.council.BO<16){S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);log('Nowa większość się rozpadła. Wracacie do opozycji.','b')}
+ if(S.gov&&seatsWM()+(S.coal&&S.coal.st==='deal'?S.coal.parts.reduce((n,k)=>n+(S.council[k]||0),0):S.council.PL+S.council.BO)<16){if(S.coal&&S.coal.st==='deal')cLose('Po odejściu radnego większości zabrakło głosów.');else{S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);log('Nowa większość się rozpadła. Wracacie do opozycji.','b')}}
 }
 
 /* ================= WYBORY ================= */
@@ -2723,7 +2728,8 @@ const A={
  inter(){const ip=autoP(p=>p.k);if(!ip)return tired();if((S.f.intT===S.turn?S.f.intN:0)>=3||!spend(1))return;if(S.f.intT!==S.turn){S.f.intT=S.turn;S.f.intN=0}S.f.intN++;useP(ip);const k=ip.k;if(R()<.3+k/40+(komHas('rew')?.1:0)){ties.inquiry(ip,true);const n=S.f.rpN||0;hitRP(-.5);img(2/(1+n*.5));const cg=n<2?3:n<4?1:0;cap(cg);log('Interpelacja trafia w czuły punkt ratusza. '+(n<2?'Prezydent musi się tłumaczyć.':'Ratusz odpowiada już rutynowo, media mniej to obchodzi.')+(cg?' Kapitał +'+cg+'.':''),'g')}else{ties.inquiry(ip,false);log('Interpelacja przechodzi bez echa.','')}},
  bill(d,pid){const bp=pid!=null&&!isNaN(pid)?pp(pid):autoP(p=>p.k);if(en(bp)<1)return tiredP(bp);if(balks(bp))return;if(!spend(2))return;useP(bp);demHit(+d,'bill');const ch=cl((S.rel.PL+S.rel.BO)/200+.1+bp.k/80,.05,.9);if(R()<ch){trust(+d,6);img(2);ideoWin();prmKeep('inwestycja',x=>x.d===+d);log('Wasza uchwała dla dzielnicy '+NAME(+d)+' przechodzi! Mieszkańcy dowiedzą się, komu to zawdzięczają. Kapitał +4.','g');cap(4)}else{trust(+d,2);img(1);rel('RP',-3);cap(-1);log('Projekt uchwały ('+bp.name+') dla dzielnicy '+NAME(+d)+' odrzucony głosami koalicji. Mieszkańcy widzą jednak, że walczyliście o ich sprawę. Kapitał −1.','b')}},
  club(p){const z0=roleHolder('prz'),cp=z0&&en(z0)>0?z0:autoP(x=>x.k+x.c);if(!cp)return tired();if(S.cap<5||!spend(1))return;useP(cp);cap(-5);const g=Math.max(2,Math.round(ri(8,14)*(1-Math.max(0,S.rel[p])/110)*MOD('nego')*negM(cp))+(has(cp,'intr')?1:0));rel(p,g);log('Rozmowy z klubem '+PARTY[p].n+'. Relacje +'+g+'.','g')},
- flip(){if(S.cap<20||!spend(2))return;const m0=metr(),c0=S.cap,r0={BO:S.rel.BO,PL:S.rel.PL},ch=chFlip();cap(-20);const ok=R()<ch;if(ok){S.gov=true;S.f.wasGov=1;S.cityFund=30;ideoHit();log('Przewrót w radzie! Blok Obywatelski i Prawica Lokalna tworzą z wami nową większość. Macie stanowiska do obsadzenia.','g')}else{rel('BO',-10);rel('PL',-10);img(-3);log('Próba zmiany większości nie wyszła. Blok Obywatelski i Prawica Lokalna czują się wystawieni, a media piszą o nieudanym puczu.','b')}S.flipRes=flipWhy(ok,c0,r0);remember('Próba zmiany większości w radzie',ok?'udana':'nieudana',m0)},
+ /* 1.6: dawny jednorazowy przewrót = rozmowy prowadzone automatycznie (bot, panel testowy): oferta zgodna z żądaniami, kontrpropozycje przyjmowane */
+ flip(){if(!(S.coal&&S.coal.st==='talks')&&!cStart())return;let g=0;while(S.coal&&S.coal.st==='talks'&&g++<10){const c=cIn().find(k=>S.coal.P[k].res==='ctr');if(c)cTake(c);else if(S.coal.r<=BAL.coal.rounds)cOffer();else{cFail('Partnerzy nie są przekonani.');break}}},
  interview(m){const r0=roleHolder('rze'),ip=r0&&en(r0)>0?r0:autoP(p=>p.c);if(!ip)return tired();if(balks(ip))return;if(!spend(1))return;useP(ip);med(m,12*mediaM(ip));prmKeep('wywiad',x=>x.to===m);img(1.5*mediaM(ip));if(has(ip,'celeb')&&R()<TC.celebGaffe){img(-3);log(ip.name+' w wywiadzie myli nazwę ulicy, przy której mieszka. Fragment krąży po sieci.','b')}log('Wywiad na wyłączność dla: '+MEDIA[m].n+'. Relacje +12.','g')},
  leakRP(m){if(!spend(1))return;const n=S.f.rpN||0;med(m,6/(1+n*.5));tz(4);hitRP(-1.1);log('Podsuwasz '+MEDIA[m].n+' materiał na ratusz. Teczka rośnie.'+(n>=2?' Kolejny „przeciek” w tym półroczu robi coraz mniejsze wrażenie.':''),'e')},
  elite(e){if(!spend(1))return;eli(e,Math.round(10*bizM(e)));prmKeep('spotkanie',x=>x.to===e);log('Spotkanie: '+ELITE[e].n+'. Relacje +10.','g')},
@@ -2753,7 +2759,7 @@ const A={
   else{img(-2);log('Minister odwołał wizytę w ostatniej chwili. Plakaty już wisiały.','b')}},
  lead(d,pid){S.d[+d].lead=pid===''?null:+pid;checkJed()},
  invest(id,d){const v=INV.find(x=>x.id===id);if(!S.gov||S.cityFund<v.cost||!spend(1))return;S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=Math.max(1,v.t-(w&&w.k>=14?1:0)+(R()<(w?.15:.35)?1:0));S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});prmKeep('inwestycja',x=>v.all||x.d===+d);log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
- assign(pos,pid){const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if((old==null?'':String(old))===String(pid))return;if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
+ assign(pos,pid){if(cLock(pos))return;const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if((old==null?'':String(old))===String(pid))return;if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
   if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;const fr=nomFresh(p,'pos');if(fr){ties.promote(p,'pos');loy(p,P.loy*(has(p,'karier')?TC.karier:1));tz(P.tz);if(P.tier==='synekura')nepo(p);hxGift(p,'stanowisko: '+lc1(P.n))}if(p.promise)prmClose(p,'kept',pos);log(p.name+' obejmuje: '+P.n+(fr?'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:''):'. Ta osoba dostała już premię za stanowisko w tym półroczu')+'.',P.tier==='synekura'?'e':'g')}
 };
 
@@ -2777,7 +2783,7 @@ function endTurn(){
  // inwestycje
  S.inv.forEach(v=>{v.left--;if(v.left<=0){const m=S.turn>=8?2:1;if(v.d==null)trust('all',v.e*m);else trust(v.d,v.e*m);log('Otwarcie: '+v.n+'.'+(m>1?' Przecięcie wstęgi tuż przed wyborami, kamery są na miejscu.':''),'g')}});
  S.inv=S.inv.filter(v=>v.left>0);
- if(S.gov)S.cityFund+=12;
+ if(S.gov)S.cityFund+=12-(S.coal&&S.coal.st==='deal'&&S.coal.parts.includes('PL')&&S.coal.terms.PL&&S.coal.terms.PL.pol?BAL.coal.fundCut:0);
  // kapitał: stały dopływ
  {const inc=Math.round(seatsWM()*1)+(S.gov?3:0);cap(inc)}
  // dryf
@@ -2791,7 +2797,7 @@ function endTurn(){
  if(avgLoy()<15){S.f.lowLoy++;if(S.f.lowLoy>=2)return finish(false,'pucz')}else S.f.lowLoy=0;
  finRow().end=S.budget;
  if(S.turn>=10){startCampaign();return}
- msgTurn();prmTurn();S.turn++;factions.refresh();msgGen();ties.next();finRow();S.ap=maxAP();S.banner=[];genOffer();newDem();S.hist.push(snapshot());hxTurn();genPolls();
+ msgTurn();prmTurn();coalTurn();S.turn++;factions.refresh();msgGen();ties.next();finRow();S.ap=maxAP();S.banner=[];genOffer();newDem();S.hist.push(snapshot());hxTurn();genPolls();
  if(S.turn===3||S.turn===7){S.phase='year';S.yr={step:'sum',sum:yearSummary(),sel:Object.fromEntries(S.proj.map(p=>[p.id,p.pid]))}}
  if(S.turn===9)log('Rusza prekampania. Odblokowana zakładka Kampania: ustaw liderów list i walcz o dzielnice.','e');
  genEvents();save();render();
@@ -3035,6 +3041,95 @@ function negotiate(){
  if(e.tries>=2)return finish(false,'bez',majWithout(s)||null);
  save();render()}
 function finish(win,why,extra){S.phase='end';S.end={win,why,extra,seats:S.elec?S.elec.r.seats:null};save();render()}
+
+/* ================= 1.6 „Kto z kim i za ile”: rozmowy koalicyjne w trakcie kadencji =================
+   Rozmowy (S.coal.st='talks'): każdy partner żąda stanowisk, inwestycji w swojej dzielnicy i jednego warunku programowego.
+   Runda: wasza oferta, a partner się zgadza, składa kontrpropozycję albo zrywa rozmowy. Najwyżej BAL.coal.rounds rund.
+   Umowa (st='deal'): partnerzy biorą swoje stanowiska, inwestycje trafiają do rejestru obietnic, warunki programowe działają.
+   Stabilność partnera rośnie za dotrzymane zobowiązania i lepsze relacje, spada za złamane. Poniżej progu: ultimatum.
+   Bez odpowiedzi albo po odmowie partner wychodzi. Gdy zostaje mniej niż 16 mandatów: utrata większości (st='lost').
+   Większość w radzie i ratusz to osobne sprawy: prezydent z Ruchu Prezydenckiego zostaje i sam obsadza stanowiska z ratusza. */
+const CP=['BO','PL'];
+const CDIST={BO:0,PL:2};
+const CPOL={BO:{n:'jawny rejestr umów miasta i żadnych synekur',e:'Stanowisk z rodzaju „synekura” nie obsadzicie, dopóki umowa obowiązuje.'},PL:{n:'ulga podatkowa dla małych firm',e:'Fundusz miasta rośnie co półrocze o 2 mln zł mniej.'}};
+const CPREF={BO:['mos','wod','prad','mpk'],PL:['mpk','wod','prad','mos']};
+const POSOF=id=>({wice:'ratusz',pel:'ratusz',dor:'ratusz'})[id]||'rada';
+const cSeatsOf=ks=>ks.reduce((n,k)=>n+(curSeats()[k]||0),seatsWM());
+const cIn=()=>S.coal&&S.coal.st==='talks'?CP.filter(k=>S.coal.P[k]&&S.coal.P[k].in):[];
+function cAsk(k){const s=curSeats();return{pos:Math.min(3,1+(S.rel[k]<10?1:0)+(s[k]>=6?1:0)),inv:1,pol:1}}
+function cChance(k){const C=S.coal,P=C.P[k],a=P.ask,o=P.off;
+ const x=.3+cl(S.rel[k],-100,60)/250+S.cap/300+.12*(o.pos-a.pos)+(o.inv?.08:-.15)+(o.pol?.08:-.15)+(C.r-1)*.05;
+ return pMod(cl(x*flipM(),.05,.95),'nego')}
+/* szansa na całą umowę od razu (podgląd na zakładce Rada i próg dla bota) */
+function cOdds(){if(!S.coal||S.coal.st!=='talks')return chFlip();return cIn().reduce((p,k)=>p*(S.coal.P[k].res==='ok'?1:cChance(k)),1)}
+function cStart(){if(S.gov||(S.coal&&S.coal.st==='talks')||S.phase!=='play')return false;const s=curSeats();if(s.WM+s.BO+s.PL<16||S.cap<BAL.coal.start.cap||!spend(BAL.coal.start.ap))return false;
+ cap(-BAL.coal.start.cap);const P={};CP.forEach(k=>{if(s[k]>0){const a=cAsk(k);P[k]={ask:a,off:{pos:a.pos,inv:1,pol:1},res:null,ctr:null,in:true}}});
+ S.coal={st:'talks',t:S.turn,r:1,P,msg:''};log('Ruszają rozmowy o nowej większości z Blokiem Obywatelskim i Prawicą Lokalną. Na zapleczu ratusza kończy się kawa.','e');return true}
+function cOff(k,f,v){const C=S.coal;if(!C||C.st!=='talks'||!C.P[k]||C.P[k].res==='ok')return;const o=C.P[k].off;if(f==='pos')o.pos=cl(+v|0,0,4);else o[f]=v?1:0;if(C.P[k].res==='ctr')C.P[k].res=null}
+function cToggle(k){const C=S.coal;if(!C||C.st!=='talks'||!C.P[k]||C.P[k].res==='out')return;const P=C.P[k];if(P.in){const rest=cIn().filter(x=>x!==k);if(cSeatsOf(rest)<16)return}P.in=!P.in}
+function cOffer(){const C=S.coal;if(!C||C.st!=='talks'||C.r>BAL.coal.rounds)return;const msg=[];
+ for(const k of cIn()){const P=C.P[k];if(P.res==='ok')continue;const ch=cChance(k);
+  if(R()<ch){P.res='ok';P.terms=Object.assign({},P.off);msg.push(PARTY[k].n+' przyjmuje ofertę.')}
+  else if(ch>=BAL.coal.ctrMin){P.res='ctr';P.ctr={pos:Math.min(4,Math.max(P.ask.pos,P.off.pos)+1),inv:1,pol:1};msg.push(PARTY[k].n+' odpowiada kontrpropozycją: '+cTermsTxt(k,P.ctr)+'.')}
+  else{P.res='out';P.in=false;rel(k,-8);msg.push(PARTY[k].n+' zrywa rozmowy. „Nie po to wychodziliśmy z ratusza, żeby dostać ochłapy”.')}}
+ C.r++;C.msg=msg.join(' ');return cCheck()}
+function cTake(k){const C=S.coal;if(!C||C.st!=='talks')return;const P=C.P[k];if(!P||P.res!=='ctr')return;P.res='ok';P.terms=Object.assign({},P.ctr);P.off=Object.assign({},P.ctr);C.msg=PARTY[k].n+': kontrpropozycja przyjęta.';return cCheck()}
+function cCheck(){const C=S.coal,ks=cIn();
+ if(cSeatsOf(ks)<16){cFail('Bez '+CP.filter(k=>C.P[k]&&C.P[k].res==='out').map(k=>PARTY_G[k]).join(' i ')+' nie ma 16 głosów.');return}
+ if(ks.every(k=>C.P[k].res==='ok'))return cSign();
+ if(C.r>BAL.coal.rounds&&!ks.some(k=>C.P[k].res==='ctr'))cFail('Skończyły się rundy rozmów, a partnerzy nie są przekonani.')}
+function cFail(why){const C=S.coal;img(-2);CP.forEach(k=>{if(C.P[k]&&C.P[k].res!=='out')rel(k,-4)});S.coal={st:'none',t:S.turn,why};
+ S.flipRes={ok:false,why:[why],eff:[(EASY()?'Wizerunek −2':'Wizerunek spada')+': media piszą o nieudanych rozmowach.','Relacje z klubami, które były przy stole, trochę gorsze.']};log('Rozmowy o nowej większości zakończone fiaskiem. '+why,'b');remember('Rozmowy o nowej większości','fiasko',metr())}
+function cTermsTxt(k,t){return nN(t.pos,'stanowisko','stanowiska','stanowisk')+(t.inv?', inwestycja w dzielnicy '+NAME(CDIST[k]):'')+(t.pol?', '+CPOL[k].n:'')}
+function cSign(){const C=S.coal,ks=cIn(),m0=metr();cap(-BAL.coal.sign.cap);S.gov=true;S.f.wasGov=1;S.cityFund=30;ideoHit();
+ const D={st:'deal',t:S.turn,parts:ks,terms:{},give:{},stab:{},r0:{},ult:null,mayor:0,reT:{}};const taken=new Set();
+ ks.forEach(k=>{const t=C.P[k].terms;D.terms[k]=t;D.give[k]=CPREF[k].filter(id=>!taken.has(id)).slice(0,t.pos);D.give[k].forEach(id=>taken.add(id));
+  D.stab[k]=cl(BAL.coal.stab0+(t.pos-C.P[k].ask.pos)*8+S.rel[k]/5,20,90);D.r0[k]=S.rel[k];
+  if(t.inv)prmNew({tk:'party',to:k,kind:'inwestycja',d:CDIST[k],src:'umowa',due:S.turn+BAL.coal.invDue,pub:1})});
+ S.coal=D;S.flipRes={ok:true,doc:1};log('Umowa koalicyjna podpisana. Wspólne Miasto, '+ks.map(k=>PARTY[k].n).join(' i ')+' tworzą nową większość w radzie. Prezydent zostaje, ale traci większość.','g');remember('Umowa koalicyjna',ks.map(k=>PARTY[k].s).join('+'),m0);return true}
+/* blokada stanowiska: ratusz (prezydent), partner z umowy, warunek BO */
+function cLock(id){const C=S.coal;if(!C||C.st!=='deal')return'';for(const k of C.parts)if((C.give[k]||[]).includes(id))return'obsadza '+PARTY[k].n+' (umowa koalicyjna)';
+ if(POSOF(id)==='ratusz'&&!C.legacy&&!(id==='wice'&&C.mayor))return'obsadza prezydent miasta (Ruch Prezydencki)';
+ const P=POSITIONS.find(x=>x.id===id);if(P&&P.tier==='synekura'&&C.parts.includes('BO')&&C.terms.BO&&C.terms.BO.pol)return'umowa z Blokiem Obywatelskim: bez synekur';return''}
+function cMayor(){const C=S.coal;if(!S.gov||!C||C.st!=='deal'||C.mayor||C.legacy||S.rel.RP<BAL.coal.mayorRel||S.cap<5||!spend(1))return;cap(-5);C.mayor=1;rel('RP',5);img(-1);C.parts.forEach(k=>C.stab[k]=cl(C.stab[k]-6,0,100));
+ log('Prezydent proponuje: wasz człowiek zostaje jego zastępcą, wy nie blokujecie budżetu. Partnerzy w radzie patrzą na to nieufnie.','e')}
+function cReneg(k){const C=S.coal;if(!C||C.st!=='deal'||!C.parts.includes(k)||C.reT[k]===S.turn||S.cap<5||!spend(1))return;cap(-5);C.reT[k]=S.turn;C.stab[k]=cl(C.stab[k]+BAL.coal.reneg,0,100);rel(k,2);if(C.ult&&C.ult.k===k)C.ult=null;
+ log('Renegocjacje z klubem '+PARTY[k].n+': nocna rozmowa, nowy aneks do umowy, partner na razie uspokojony.','g')}
+function cGive(k){const C=S.coal;if(!C||C.st!=='deal'||!C.parts.includes(k))return;const all=C.parts.flatMap(x=>C.give[x]||[]);const id=CPREF[k].find(x=>!all.includes(x));if(!id)return;
+ const h=S.pos[id];if(h!=null){const p=pp(h);if(p){p.pos=null;loy(p,-15);fhAdd(p,'oddanie stanowiska koalicjantowi: '+lc1(POSITIONS.find(x=>x.id===id).n))}delete S.pos[id]}
+ C.give[k].push(id);C.terms[k].pos++;C.stab[k]=cl(C.stab[k]+BAL.coal.give,0,100);if(C.ult&&C.ult.k===k)C.ult=null;log(PARTY[k].n+' dostaje kolejne stanowisko: '+lc1(POSITIONS.find(x=>x.id===id).n)+'.','e')}
+function cLeave(k,why){const C=S.coal;if(!C||C.st!=='deal'||!C.parts.includes(k))return;C.parts=C.parts.filter(x=>x!==k);delete C.give[k];if(C.ult&&C.ult.k===k)C.ult=null;rel(k,-10);
+ (S.prm||[]).filter(x=>x.st==='open'&&x.src==='umowa'&&x.to===k).forEach(x=>{x.st='void';x.end=S.turn});
+ log(PARTY[k].n+' wychodzi z koalicji: '+why+'.','b');if(cSeatsOf(C.parts)<16)cLose(PARTY[k].n+' wyszedł z koalicji ('+why+'), a bez nich nie ma 16 głosów.')}
+function cLose(why){const m0=metr();S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);S.coal={st:'lost',t:S.turn,why};img(-2);S.lossRes={why,eff:['Stanowiska w spółkach i radzie wracają do Ruchu Prezydenckiego.','Fundusz miasta znowu zarządza prezydent.',(EASY()?'Wizerunek −2':'Wizerunek spada')+': „krótko porządzili”.']};
+ log('Utrata większości. '+why,'b');remember('Utrata większości w radzie',why,m0)}
+function coalTurn(){const C=S.coal;if(!C||C.st!=='deal'||!S.gov)return;
+ if(C.ult&&S.turn>=C.ult.due){cLeave(C.ult.k,'ultimatum zostało bez odpowiedzi');if(!S.gov)return}
+ for(const k of C.parts.slice()){let d=BAL.coal.drift+(S.rel[k]-C.r0[k])*.4;C.r0[k]=S.rel[k];
+  (S.prm||[]).filter(x=>x.src==='umowa'&&x.to===k&&!x.cs&&(x.st==='broken'||x.st==='kept')).forEach(x=>{x.cs=1;d+=x.st==='kept'?BAL.coal.kept:-BAL.coal.broken});
+  C.stab[k]=cl(C.stab[k]+d,0,100);if(C.stab[k]<BAL.coal.leaveAt){cLeave(k,'stabilność koalicji spadła do zera');if(!S.gov)return}}
+ if(!C.ult){const k=C.parts.filter(k=>C.stab[k]<BAL.coal.ultAt).sort((a,b)=>C.stab[a]-C.stab[b])[0];if(k){C.ult={k,t:S.turn,due:S.turn+1};log(PARTY[k].n+' stawia ultimatum: kolejne stanowisko albo renegocjacje do końca następnego półrocza. Inaczej wychodzi z koalicji.','b')}}}
+function cStabTxt(v){if(EASY())return Math.round(v)+'/100';return v>=70?'mocna':v>=50?'spokojna':v>=BAL.coal.ultAt?'chwiejna':'na krawędzi'}
+function vCoal(){const s=curSeats(),C=S.coal,opp=s.WM+s.PL+s.BO;
+ if(S.gov&&C&&C.st==='deal'){const U=C.ult;return'<div class="card" style="margin-top:12px;background:var(--chip)"><h3>Umowa koalicyjna</h3><p class="small">Większość: '+mand(cSeatsOf(C.parts))+'. Ratusz: prezydent z Ruchu Prezydenckiego'+(C.mayor?', wasz człowiek może być jego zastępcą':'')+'.</p>'+
+  (U?'<div class="note" role="alert"><b>Ultimatum: '+esc(PARTY[U.k].n)+'</b><div class="small">Kolejne stanowisko albo renegocjacje do końca '+qlabel(U.due)+'. Inaczej wychodzą z koalicji.</div><div class="row" style="margin-top:6px"><button class="btn pri sm" data-a="cult" data-k="'+U.k+'" data-c="give">Oddajcie stanowisko</button><button class="btn sm" data-a="cult" data-k="'+U.k+'" data-c="reneg" '+dz(wy(WAP(1),WCAP(5)))+'>Renegocjujcie · 1 PA, 5 pkt kapitału</button><button class="btn sm" data-a="cult" data-k="'+U.k+'" data-c="ref">Odrzućcie</button></div></div>':'')+
+  '<table class="elt"><tbody>'+C.parts.map(k=>'<tr><td><b>'+PARTY[k].n+'</b><div class="small mut">'+esc(cTermsTxt(k,C.terms[k]))+'</div><div class="small mut">Stanowiska: '+(C.give[k]||[]).map(id=>lc1(POSITIONS.find(x=>x.id===id).n)).join(', ')+'</div></td><td class="n">Stabilność: '+cStabTxt(C.stab[k])+'</td><td><button class="btn sm" data-a="creneg" data-k="'+k+'" '+dz(wy(C.reT[k]===S.turn?'Z tym klubem renegocjowaliście już w tym półroczu.':'',WAP(1),WCAP(5)))+'>Renegocjuj · 1 PA, 5 pkt kapitału</button></td></tr>').join('')+'</tbody></table>'+
+  (C.mayor||C.legacy?'':'<p class="small mut" style="margin-top:8px">Zastępcę, pełnomocnika i doradcę wybiera prezydent. Możecie spróbować się z nim dogadać.</p><button class="btn sm" data-a="cmayor" '+dz(wy(S.rel.RP<BAL.coal.mayorRel?'Relacje z prezydentem są za złe.':'',WAP(1),WCAP(5)))+'>Rozmowa z prezydentem o zastępcy · 1 PA, 5 pkt kapitału</button>')+'</div>'}
+ if(S.gov)return'';
+ if(C&&C.st==='talks'){const ks=CP.filter(k=>C.P[k]),left=BAL.coal.rounds-C.r+1;
+  return'<div class="card" style="margin-top:12px;background:var(--chip)"><h3>Rozmowy o nowej większości</h3><p class="small">Runda '+Math.min(C.r,BAL.coal.rounds)+' z '+BAL.coal.rounds+'. W rozmowach: '+mand(cSeatsOf(cIn()))+' z 16 potrzebnych. Każda runda zwiększa cierpliwość partnerów, ale kontrpropozycje kosztują stanowiska.</p>'+(C.msg?'<p class="note" aria-live="polite">'+esc(C.msg)+'</p>':'')+
+   ks.map(k=>{const P=C.P[k],o=P.off,dis=P.res==='ok'||P.res==='out';return'<div class="tabl"><div class="row" style="justify-content:space-between"><b>'+PARTY[k].n+' · '+mand(s[k])+'</b><span class="small">'+(P.res==='ok'?'zgoda':P.res==='out'?'zerwali rozmowy':P.res==='ctr'?'kontrpropozycja':P.in?'szansa: '+formatProbability(cChance(k)):'poza rozmowami')+'</span></div>'+
+    '<div class="small mut">Żądają: '+esc(cTermsTxt(k,P.ask))+'. Warunek: '+esc(CPOL[k].e)+'</div>'+
+    (dis?'':'<div class="row" style="margin-top:6px"><label class="small">Stanowiska <select data-a="coff" data-k="'+k+'" data-f="pos" aria-label="Stanowiska dla '+PARTY[k].s+'">'+[0,1,2,3,4].map(n=>'<option value="'+n+'"'+(o.pos===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="small"><input type="checkbox" data-a="coff" data-k="'+k+'" data-f="inv"'+(o.inv?' checked':'')+'> inwestycja w dzielnicy '+NAME(CDIST[k])+'</label><label class="small"><input type="checkbox" data-a="coff" data-k="'+k+'" data-f="pol"'+(o.pol?' checked':'')+'> '+esc(CPOL[k].n)+'</label>'+(cSeatsOf(cIn().filter(x=>x!==k))>=16||!P.in?'<button class="btn sm" data-a="cin" data-k="'+k+'">'+(P.in?'Bez nich':'Wróć do rozmów')+'</button>':'')+'</div>')+
+    (P.res==='ctr'?'<div class="row" style="margin-top:6px"><button class="btn pri sm" data-a="ctake" data-k="'+k+'">Przyjmijcie: '+esc(cTermsTxt(k,P.ctr))+'</button></div>':'')+'</div>'}).join('')+
+   '<div class="row" style="margin-top:8px"><button class="btn pri" data-a="coffer" '+dz(left<=0?'Rundy rozmów się skończyły. Zostaje przyjęcie kontrpropozycji albo zakończenie rozmów.':'')+'>Złóżcie ofertę · runda '+Math.min(C.r,BAL.coal.rounds)+'</button><button class="btn" data-a="cend">Zakończcie rozmowy</button></div></div>'}
+ return'<div class="card" style="margin-top:12px;background:var(--chip)"><h3>Nowa większość w trakcie kadencji</h3><p class="small">WM + PL + BO = '+mand(opp)+'. Rozmowy kosztują '+BAL.coal.start.cap+' pkt kapitału na start i '+BAL.coal.sign.cap+' przy podpisaniu umowy. Szansa na zgodę od razu: '+formatProbability(chFlip())+'. Rządzenie w radzie daje stanowiska w spółkach i inwestycje, ale prezydent zostaje.'+(C&&C.st==='lost'?' Ostatnia większość rozpadła się w '+qlabel(C.t)+'.':'')+'</p><button class="btn pri" data-a="cstart" '+dz(wy(opp<16?'Opozycja ma za mało mandatów: '+mand(opp)+' z 16 potrzebnych.':'',WAP(BAL.coal.start.ap),WCAP(BAL.coal.start.cap)))+'>Zacznijcie rozmowy · '+BAL.coal.start.ap+' PA</button></div>'}
+function vCoalDoc(){const C=S.coal;if(!C||C.st!=='deal')return'';const st=n=>'<span class="small mut">'+n+'</span>';
+ return'<div class="modalbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="umh"><div class="head" style="background:var(--acc)"><small>Rada Miasta Wierzbina · '+qlabel(S.turn)+'</small><h2 id="umh" style="margin:0">Umowa koalicyjna</h2></div><div class="body">'+
+  '<p>Strony: Wspólne Miasto, '+C.parts.map(k=>PARTY[k].n).join(', ')+'. Razem '+mand(cSeatsOf(C.parts))+' w 31-osobowej radzie. Prezydent miasta pozostaje z Ruchu Prezydenckiego i sam wybiera zastępcę.</p>'+
+  C.parts.map(k=>'<h3 style="margin:0">§ '+(C.parts.indexOf(k)+1)+'. '+PARTY[k].n+'</h3><ul style="margin:0;padding-left:18px"><li>Stanowiska: '+((C.give[k]||[]).map(id=>lc1(POSITIONS.find(x=>x.id===id).n)).join(', ')||'brak')+'</li>'+(C.terms[k].inv?'<li>Inwestycja w dzielnicy '+NAME(CDIST[k])+' do końca '+qlabel(S.turn+BAL.coal.invDue)+' (wpis w rejestrze obietnic)</li>':'')+(C.terms[k].pol?'<li>'+esc(lc1(CPOL[k].n))+'. '+esc(CPOL[k].e)+'</li>':'')+'<li>Stabilność na start: '+cStabTxt(C.stab[k])+'</li></ul>').join('')+
+  '<p class="small mut">Złamane zobowiązania obniżają stabilność. Gdy spadnie za nisko, partner postawi ultimatum.</p><div class="row" style="justify-content:space-between">'+st('Podpisano w gabinecie przewodniczącego klubu, przy trzeciej kawie.')+'<button class="btn pri" data-a="flipok">Przejdź do zakładki Władza</button></div></div></div></div>'}
+function vLoss(){const L=S.lossRes;if(!L)return'';return'<div class="modalbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="lsh"><div class="head" style="background:var(--bad,#c0392b);color:#fff"><small>Rada Miasta Wierzbina · '+qlabel(S.turn)+'</small><h2 id="lsh" style="margin:0">Utrata większości</h2></div><div class="body"><p>'+esc(L.why)+'</p><h3 style="margin:0">Co to oznacza</h3><ul style="margin:0;padding-left:18px">'+L.eff.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="small mut">Możecie spróbować zbudować nową większość od zera w zakładce Rada.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="lossok">Wróćcie do opozycji</button></div></div></div></div>'}
 
 /* ================= ZAPIS ================= */
 /* „Pomiń samouczek”: domyślnie odznaczone, zaznacza się samo po przejściu samouczka */
@@ -3550,8 +3645,8 @@ function vMiasto(){const lp=lastDistPoll();return'<div class="card"><h2>Dzielnic
  S.d.map((x,i)=>'<tr><td><b>'+DIST[i].n+'</b>'+(x.rm?' <span class="tag" style="background:#7d9a1b;color:#fff">komitet</span>':'')+'</td><td class="small">'+DIST[i].need+'</td><td><div class="row" style="flex-wrap:nowrap"><span style="width:36px">'+pc(lp.ds[i].WM)+'</span>'+bar(lp.ds[i].WM*250)+'</div></td><td class="n">'+DIST[i].seats+'</td><td class="n">'+Math.floor(x.sym||0)+' / '+(DIST[i].seats+1)+'</td><td>'+distActs(i)+'</td></tr>').join('')+'</tbody></table></div><p class="small mut">Pomiar: '+POLLSTERS[lp.id].n+' ('+plabel(lp)+'). Projekt uchwały przejdzie tylko z poparciem PL i BO: szansa zależy od relacji z nimi i od kompetencji autora. Nawet odrzucony projekt pokazuje mieszkańcom, że walczycie o ich sprawy.</p></div>'}
 function vRada(){return vRada0()}
 function vRada0(){const s=curSeats(),opp=s.WM+s.PL+s.BO,ch=chFlip();
- return'<div class="bip">'+bipBar('Rada Miasta Wierzbin · kadencja 2024–2029')+'<div class="g2"><div class="card"><h2>Rada miasta</h2><p class="small mut">'+(S.gov?'Rządzicie z Prawicą Lokalną i Blokiem Obywatelskim ('+mand(opp)+').':'Rządzi Ruch Prezydencki z Blokiem Obywatelskim ('+mand(s.RP+s.BO)+').')+'</p>'+hemi(s)+
- (S.gov?'':'<div class="card" style="margin-top:12px;background:var(--chip)"><h3>Nowa większość w trakcie kadencji</h3><p class="small">WM + PL + BO = '+mand(opp)+'. Wymaga 20 pkt kapitału. Szansa: '+formatProbability(ch)+' Rządzenie daje stanowiska i inwestycje, ale też odpowiedzialność za kryzysy.</p><button class="btn pri" data-a="flip" '+dz(wy(opp<16?'Opozycja ma za mało mandatów: '+mand(opp)+' z 16 potrzebnych.':'',WAP(2),WCAP(20)))+'>Zaproponuj nową większość · 2 PA</button></div>')+'</div>'+
+ return'<div class="bip">'+bipBar('Rada Miasta Wierzbin · kadencja 2024–2029')+'<div class="g2"><div class="card"><h2>Rada miasta</h2><p class="small mut">'+(S.gov?(S.coal&&S.coal.st==='deal'?'Rządzicie w radzie z: '+S.coal.parts.map(k=>PARTY[k].n).join(', ')+' ('+mand(cSeatsOf(S.coal.parts))+'). Prezydent zostaje z Ruchu Prezydenckiego.':'Rządzicie z Prawicą Lokalną i Blokiem Obywatelskim ('+mand(opp)+').'):'Rządzi Ruch Prezydencki z Blokiem Obywatelskim ('+mand(s.RP+s.BO)+').')+'</p>'+hemi(s)+
+ vCoal()+'</div>'+
  '<div class="card"><h3>Relacje z klubami</h3><p class="small mut">Kapitał polityczny: '+S.cap+' z 60. Co półrocze +'+(Math.round(seatsWM()*1)+(S.gov?3:0))+' (1 za radnego'+(S.gov?', +3 za współrządzenie':'')+'). Rośnie za udane uchwały, interpelacje i sukcesy w mediach, maleje za porażki.</p><table class="elt"><tbody>'+['RP','BO','PL'].map(k=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+npcPt(k==='RP'?'Prezydent miasta':'Lider '+PARTY[k].n,PARTYIMG[k],'s')+'<div><span class="legend"><span><i style="background:'+PARTY[k].c+'"></i>'+PARTY[k].n+'</span></span><div class="small mut">'+mand(s[k])+'</div></div></div></td><td class="n relc">'+formatRelationship(S.rel[k],'party',k)+'</td><td><button class="btn" data-a="club" data-k="'+k+'" '+dz(wy(WAP(1),WCAP(5)))+'>Rozmowy · 1 PA, 5 pkt kapitału</button> <button class="btn" data-a="cfavor" data-k="'+k+'" '+dz(wy(S.f.favT&&S.f.favT[k]===S.turn?'Temu klubowi pomogliście już w tym półroczu.':'',WAP(1)))+' title="Głosujecie za ich projektem uchwały. Relacje rosną bardziej niż po rozmowach i bez kosztu kapitału, ale ktoś inny będzie niezadowolony. Raz na półrocze dla każdego klubu.">Przysługa: poprzyj ich projekt · 1 PA</button><div class="small mut">'+{RP:'wyborcy uznają to za kolaborację z ratuszem',BO:'Prawica Lokalna będzie niezadowolona',PL:'Blok Obywatelski i Stare Miasto będą niezadowoleni'}[k]+'</div></td></tr>').join('')+'</tbody></table>'+
  (S.gov?'':'<h3 style="margin-top:16px">Kontrola</h3><button class="btn" data-a="inter" '+dz(wy(S.f.intT===S.turn&&S.f.intN>=3?'Limit trzech interpelacji w tym półroczu wyczerpany.':'',WAP(1)))+'>Interpelacja · 1 PA</button><span class="small mut"> '+(S.f.intT===S.turn?S.f.intN:0)+'/3 w tym półroczu</span><p class="small mut">Szansa zależy od najbardziej kompetentnej osoby w klubie. Najwyżej 3 na półrocze, a każda kolejna robi mniejsze wrażenie.</p>')+'<p class="sign">Wytworzył: Biuro Rady Miasta · Udostępnił: Klub Radnych Wspólne Miasto · Liczba odwiedzin: '+(10234+S.turn*317)+'</p></div></div></div>'}
 
@@ -3645,7 +3740,7 @@ function vKampania(){const on=S.turn>=9,ps=act_();return'<div class="card'+(on?'
  '<div class="row" style="margin-top:12px"><button class="btn" data-a="bill2" '+dz(wy(on?'':'Kampania otwiera się w '+qlabel(9)+'.',WAP(1),WBUD(60000)))+'>Billboardy w mieście · 1 PA, 60 tys. zł z kasy klubu</button><button class="btn" data-a="reveal" '+dz(wy(on?'':'Kampania otwiera się w '+qlabel(9)+'.',S.f.reserve?'':'Nie macie zachowanej afery.',WAP(1)))+'>Ujawnij zachowaną aferę ratusza'+(S.f.reserve?' ('+S.f.reserve+')':'')+'</button></div></div>'}
 
 function vWladza(){if(!S.gov)return'<div class="card locked"><h2>Władza</h2><p>Stanowiska i inwestycje odblokują się, gdy wejdziecie do koalicji rządzącej. W trakcie kadencji możecie spróbować zmienić większość (zakładka Rada).</p></div>';
- const ps=act_();return'<div class="grid"><div class="card"><h2>Stanowiska</h2><p class="small mut">Stanowiska merytoryczne wymagają kompetencji. Polityczne i synekury kupują lojalność, ale pogrubiają Teczkę.</p><table class="stack"><thead><tr><th>Stanowisko</th><th>Rodzaj</th><th>Obsada</th></tr></thead><tbody>'+POSITIONS.map(P=>'<tr><td>'+P.n+'</td><td><span class="tag">'+P.tier+'</span></td><td><select data-a="assign" data-pos="'+P.id+'" aria-label="Obsada"><option value="">— wakat —</option>'+opts(ps,S.pos[P.id])+'</select></td></tr>').join('')+'</tbody></table></div>'+
+ const ps=act_();return'<div class="grid"><div class="card"><h2>Stanowiska</h2><p class="small mut">Stanowiska merytoryczne wymagają kompetencji. Polityczne i synekury kupują lojalność, ale pogrubiają Teczkę.</p><table class="stack"><thead><tr><th>Stanowisko</th><th>Rodzaj</th><th>Obsada</th></tr></thead><tbody>'+POSITIONS.map(P=>{const L=cLock(P.id);return'<tr><td>'+P.n+'<div class="small mut">'+(POSOF(P.id)==='ratusz'?'ratusz (prezydent)':'rada i spółki miasta')+'</div></td><td><span class="tag">'+P.tier+'</span></td><td>'+(L?'<span class="small">'+esc(lc1(L))+'</span>':'<select data-a="assign" data-pos="'+P.id+'" aria-label="Obsada"><option value="">— wakat —</option>'+opts(ps,S.pos[P.id])+'</select>')+'</td></tr>'}).join('')+'</tbody></table></div>'+
  '<div class="card eu"><h2>Inwestycje miasta <span class="fund">'+S.cityFund+' mln zł</span></h2><p class="small mut">Otwarcie inwestycji od '+qlabel(8)+' liczy się podwójnie. Kompetentny zastępca prezydenta skraca budowy.</p><div class="row"><select id="invT" aria-label="Inwestycja">'+INV.map(v=>'<option value="'+v.id+'">'+v.n+' · '+v.cost+' mln, '+v.t+' półr.</option>').join('')+'</select><select id="invD" aria-label="Dzielnica">'+DIST.map((D,i)=>'<option value="'+i+'">'+D.n+'</option>').join('')+'</select><button class="btn pri" data-a="invest" '+dz(WAP(1))+'>Uruchom · 1 PA, koszt z funduszu miasta</button></div>'+
  (S.inv.length?S.inv.map(v=>{const T=v.tot||v.left;return'<div class="tabl"><b>'+esc(v.n)+'</b><div>'+(v.d==null?'Całe miasto':'Dzielnica '+NAME(v.d))+' · Projekt współfinansowany ze środków Wierzbińskiego Funduszu Rozwoju</div><div class="prog" aria-label="Zostało '+v.left+' półr.">'+Array.from({length:T},(_,i)=>'<i class="'+(i<T-v.left?'on':'')+'"></i>').join('')+'<span style="margin-left:6px">zostało '+v.left+' półr.</span></div></div>'}).join(''):'<p class="mut small" style="margin-top:10px">Brak trwających inwestycji. Tablica czeka na pierwszą budowę.</p>')+'</div></div>'}
 
@@ -3813,8 +3908,8 @@ function render0(){const root=document.getElementById('root');
  '<div class="kpi">Ton mediów<b>'+tone+'</b></div><div class="kpi" title="Kapitał polityczny: co półrocze +1 za każdego radnego, rośnie za sukcesy w radzie i mediach, maleje za porażki. Maks. 60.">Kapitał<b>'+S.cap+'</b></div><div class="kpi" title="Pieniądze Wspólnego Miasta. Szczegóły w zakładce Finanse.">Kasa klubu<b>'+zl(S.budget)+'</b></div><div class="kpi">Radni<b>'+seatsWM()+'</b></div></div>'+
  (S.pending.length?'<button class="inboxbtn" data-a="inbox">Decyzje: '+S.pending.length+'</button>':'')+
  '<button class="endbtn" data-a="end"'+dz(S.pending.length?'Najpierw podejmijcie decyzje czekające w skrzynce.':'')+'>'+(S.turn>=10?'Ruszaj z kampanią':'Zakończ półrocze')+'</button></header>'+
- '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&factions.urgent()?' <span class="badge">Ultimatum</span>':'')+(k==='kadra'&&S.bonds.open?' <span class="badge">Spór</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='gabinet'&&msgOpen().length?' <span class="badge" title="Wiadomości bez odpowiedzi">'+msgOpen().length+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
- TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.flipRes?vFlip():S.showEv!==false&&S.pending.length?vEvent():vProf());
+ '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&factions.urgent()?' <span class="badge">Ultimatum</span>':'')+(k==='rada'&&S.coal&&S.coal.st==='deal'&&S.coal.ult?' <span class="badge">Ultimatum</span>':'')+(k==='kadra'&&S.bonds.open?' <span class="badge">Spór</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='gabinet'&&msgOpen().length?' <span class="badge" title="Wiadomości bez odpowiedzi">'+msgOpen().length+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
+ TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.lossRes?vLoss():S.flipRes?(S.flipRes.doc?vCoalDoc():vFlip()):S.showEv!==false&&S.pending.length?vEvent():vProf());
 }
 
 /* ================= OBSŁUGA ================= */
@@ -3865,7 +3960,7 @@ function act(a,ds,el){
   case 'msg':msgAnswer(ds.n,ds.i);break;case 'talk':A.talk(+ds.p);break;case 'promise':A.promise(+ds.p);break;case 'syn':{const el2=document.getElementById('syn_'+ds.k);A.syn(ds.k,+(el2&&el2.value));break}
   case 'fire':A.fire(+ds.p);break;case 'recruit':A.recruit(+ds.p);break;
   case 'conf':A.conf();break;case 'inter':A.inter();break;case 'bill':A.bill(ds.d);break;case 'meetD':A.meet(+ds.d,+document.getElementById('dP_'+ds.d).value);break;case 'billD':A.bill(+ds.d,+document.getElementById('dP_'+ds.d).value);break;
-  case 'club':A.club(ds.k);break;case 'cfavor':A.cfavor(ds.k);break;case 'flip':{const w0=realWM();A.flip();hxDec('Próba zmiany większości w radzie',S.gov?'udana':'nieudana',w0);break}case 'flipok':{const ok=S.flipRes&&S.flipRes.ok;S.flipRes=null;if(ok)S.view='wladza';break}
+  case 'club':A.club(ds.k);break;case 'cfavor':A.cfavor(ds.k);break;case 'flip':{const w0=realWM();A.flip();hxDec('Próba zmiany większości w radzie',S.gov?'udana':'nieudana',w0);break}case 'cstart':cStart();break;case 'coffer':{const w0=realWM();cOffer();if(S.gov)hxDec('Rozmowy o nowej większości','umowa',w0);break}case 'ctake':{const w0=realWM();cTake(ds.k);if(S.gov)hxDec('Rozmowy o nowej większości','umowa',w0);break}case 'cin':cToggle(ds.k);break;case 'cend':if(S.coal&&S.coal.st==='talks'){CP.forEach(k=>{if(S.coal.P[k]&&S.coal.P[k].res!=='out')rel(k,-2)});S.coal={st:'none',t:S.turn};log('Kończycie rozmowy o nowej większości. Partnerzy wzruszają ramionami.','e')}break;case 'cult':if(ds.c==='give')cGive(ds.k);else if(ds.c==='reneg')cReneg(ds.k);else if(ds.c==='ref')cLeave(ds.k,'odrzuciliście ultimatum');break;case 'creneg':cReneg(ds.k);break;case 'cmayor':cMayor();break;case 'lossok':S.lossRes=null;S.view='rada';break;case 'flipok':{const ok=S.flipRes&&S.flipRes.ok;S.flipRes=null;if(ok)S.view='wladza';break}
   case 'interview':A.interview(ds.m);break;case 'leakRP':A.leakRP(ds.m);break;
   case 'elite':A.elite(ds.e);break;case 'raise':A.raise(ds.e);break;case 'dues':A.dues();break;
   case 'camp':A.camp(ds.d);break;case 'poll':A.poll();break;
@@ -3907,6 +4002,7 @@ function change(a,ds,el){
  if(a==='ksort'){S.ui=S.ui||{};S.ui.ksort=el.value;save();render();return}
  else if(a==='lead')A.lead(ds.d,el.value);
  else if(a==='assign')A.assign(ds.pos,el.value);
+ else if(a==='coff'){cOff(ds.k,ds.f,el.type==='checkbox'?el.checked:el.value);save();render();return}
  else if(a==='selP')S.elec.sel[ds.k]=el.checked;
  else if(a==='psel')S.yr.sel[ds.id]=el.value===''?'':+el.value;
  else if(a==='offer')S.elec.offer[ds.k]=+el.value;
@@ -3942,7 +4038,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
