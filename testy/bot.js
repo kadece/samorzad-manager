@@ -92,6 +92,8 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   while(S.pending.length&&S.phase==='play'){evPolicy(G,st.ev)}
   if(S.phase!=='play')continue;
   if(S.turn>=9)setLeads(G);
+  // 1.3.5: BOT_FAC=1 – bot odpowiada na ultimatum frakcji (rozmowa, a bez zasobów powołanie). Domyślnie wyłączone, wyniki bez zmian.
+  if(process.env.BOT_FAC&&G.factions){const f=G.factions.urgent();if(f&&!f.reply)G.act('fac',{id:f.id,choice:S.ap>=1&&S.cap>=5?'talk':'grant'})}
   if(S.gov)S.f.everGov=1;generic(G);st.turn(G);if(S.gov)S.f.everGov=1;
   if(S.gov){// spend fund on investments with leftover AP? use first AP for investments
   }

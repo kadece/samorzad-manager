@@ -1,5 +1,10 @@
 # Dziennik zmian
 
+## 1.3.5 – testy i liczniki balansu
+
+- Opis wypadku losowego działacza wybiera się teraz stałym skrótem, jak inne warianty tekstu. Wybór opisu nie zużywa już losowania gry.
+- Nowy raport testy/raport-1.3.5.js liczy z całej kadencji ultimatum, spory, rozłamy, zmiany przewodniczącego, przejęcia władzy w mieście i przegrane negocjacje. Bot może odpowiadać na ultimatum (BOT_FAC=1).
+
 ## 1.3.5 – telefon: tabele i dolny pasek (wersja testowa)
 
 - Na telefonie tabele klubów w Radzie oraz mediów w zakładce Media układają się w kolumnę jak lista elit. Strona nie jest już szersza od ekranu i nie trzeba jej pomniejszać.
