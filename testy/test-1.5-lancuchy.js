@@ -34,7 +34,7 @@ for(const id of ids){
  assert(ends[id]&&ends[id].size>=2,id+': zakończeń '+(ends[id]?ends[id].size:0));
 }
 /* każda opcja ma opis dla poziomu normalnego i trudnego */
-for(const id of ids)CH[id].st.forEach((st,i)=>st.opts.forEach(o=>{const d=g0.ED['ch_'+id+'_'+i+'|'+o.t];assert(d&&d.length===2&&d.every(x=>!bad(x)),'opis: '+id+'.'+i+'.'+o.k)}));
+for(const gov of [false,true]){g0.S.gov=gov;for(const id of ids)CH[id].st.forEach((st,i)=>st.opts.forEach(o=>{const t=typeof o.t==='function'?o.t(g0.S,{}):o.t,d=g0.ED['ch_'+id+'_'+i+'|'+t];assert(d&&d.length===2&&d.every(x=>!bad(x)),'opis: '+id+'.'+i+'.'+o.k)}))}
 /* pełny przebieg: etap 0 przez losowanie, kolejny przez endTurn */
 {const g=game(),S=g.S;S.turn=2;const id=ids[0];for(const k of Object.keys(g.EV))if(k!=='ch_'+id+'_0')S.cool[k]=99;
  const got=()=>S.pending.concat(S.evQ.map(q=>q.e)).filter(p=>p.id==='ch_'+id+'_0');
