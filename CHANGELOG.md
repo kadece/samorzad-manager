@@ -1,5 +1,11 @@
 # Dziennik zmian
 
+## 1.4 „Obiecanki cacanki”, część 3 – obietnice w kampanii i umowa koalicyjna (wersja testowa)
+
+- W kampanii, po debacie, Kurier drukuje tabelę waszych publicznych obietnic z kadencji: ile dotrzymanych, ile złamanych, która wraca najgłośniej. Można pochwalić się dotrzymanymi, przeprosić za złamane albo zrzucić winę na ratusz. Ta ostatnia wymówka nie działa, jeśli klub współrządził. Wydarzenie pojawia się tylko wtedy, gdy były publiczne obietnice.
+- Stanowiska obiecane klubom w umowie koalicyjnej trafiają do rejestru obietnic jako zobowiązanie wobec koalicjanta, z liczbą stanowisk.
+- Bez zmiany zapisu (nadal v11).
+
 ## 1.4 „Obiecanki cacanki”, część 2 – Gabinet (wersja testowa)
 
 - Nowa zakładka Gabinet. Co półrocze przychodzą do dwóch prywatnych wiadomości od działaczy, klubów w radzie, redakcji, elit i rad osiedli. Na przykład Grądzki zaprasza na kawę w sprawie łąk w Lipkach, Iga Mazur proponuje wywiad przed TV Wierzbin, rada osiedla pisze trzeci raz o chodniku, a koalicjant upomina się o inwestycję. Odpowiedź nic nie kosztuje. Brak odpowiedzi do końca półrocza nadawca odbiera jako lekceważenie.
