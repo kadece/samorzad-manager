@@ -1,5 +1,10 @@
 # Dziennik zmian
 
+## Wieczór wyborczy – większość w radzie
+
+- Przy co najmniej 16 mandatach Wspólne Miasto wygrywa bez negocjacji. Zostają wcześniejsze obietnice stanowisk.
+- Przy mniejszym wyniku podgląd pokazuje brakujące mandaty albo szansę na zgodę wszystkich wybranych klubów i liczbę nowych zobowiązań. Wskazuje też, z którego partnera można zrezygnować bez utraty większości.
+
 ## Kampania – obsada sztabu i listy wyborcze
 
 - Wybór pełnomocnika finansowego można zmieniać bez zdejmowania kolejnych osób z listy. Przed przejściem dalej widać, kto zwolni miejsce i kto przejmie „jedynkę”.
