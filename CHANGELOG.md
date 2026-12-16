@@ -1,5 +1,18 @@
 # Dziennik zmian
 
+## 1.5 „Pamiętamy, panie radny”, część 2 – dziewięć kolejnych historii (wersja testowa)
+
+- „Kopciuchy na Zagórzu”: smog przy szkole, dopłaty albo mandaty, zima i wiosenny pomiar powietrza.
+- „Szkoła nr 7 w Garbarni”: likwidacja „Siódemki”, głosowanie, przeciekający dach albo pusty budynek, o który bije się Grądzki z rodzicami.
+- „Targowisko przy Kolejowej”: galeria handlowa z kinem kontra pani od ogórków.
+- „Kanalizacja w Wólce”: wniosek o dotację na 180 stron, przetarg, rozkopane ulice i brzoskwiniowe kalosze.
+- „Schronisko na Garbarni”: pies Prezes, psy na sesji rady i dach kociarni.
+- „Zwolnienia w Garmecie”: ulga podatkowa z gwarancją zatrudnienia albo bez, a rok później rozliczenie.
+- „Odpust w Zagórzu”: parking na boisku, pierwsza ławka i dzwonnica kontra kamienice.
+- „Pediatria w szpitalu powiatowym”: petycja, mieszkanie dla lekarza i decyzja powiatu.
+- „Wierzbin na YouTube”: film o „najbrzydszym mieście Mazowsza” i fontanna na rynku.
+- Naraz toczą się najwyżej dwie historie. W jednej kadencji zwykle trafiają się dwie.
+
 ## 1.5 „Pamiętamy, panie radny”, część 1 – łańcuchy wydarzeń (wersja testowa)
 
 - Nowe historie, które wracają co pół roku i pamiętają wasze wcześniejsze decyzje. Każda ma kilka etapów i kilka możliwych zakończeń.
