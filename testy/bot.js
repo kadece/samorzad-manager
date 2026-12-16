@@ -94,6 +94,8 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   if(S.turn>=9)setLeads(G);
   // 1.3.5: BOT_FAC=1 – bot odpowiada na ultimatum frakcji (rozmowa, a bez zasobów powołanie). Domyślnie wyłączone, wyniki bez zmian.
   if(process.env.BOT_FAC&&G.factions){const f=G.factions.urgent();if(f&&!f.reply)G.act('fac',{id:f.id,choice:S.ap>=1&&S.cap>=5?'talk':'grant'})}
+  // 1.6: licznik ultimatów koalicjantów; z BOT_FAC=1 bot renegocjuje, a bez zasobów oddaje stanowisko
+  if(S.coal&&S.coal.st==='deal'&&S.coal.ult){if(S.f._ultT!==S.coal.ult.t){S.f._ultT=S.coal.ult.t;S.f._ult=(S.f._ult||0)+1}if(process.env.BOT_FAC){const k=S.coal.ult.k;if(S.ap>=1&&S.cap>=5)G.act('cult',{k,c:'reneg'});else G.act('cult',{k,c:'give'})}}
   if(S.gov)S.f.everGov=1;generic(G);st.turn(G);if(S.gov)S.f.everGov=1;
   if(S.gov){// spend fund on investments with leftover AP? use first AP for investments
   }
@@ -103,10 +105,10 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   // 1.3.5: pierwsze kliknięcie może tylko ostrzec o ultimatum frakcji; bot zamyka półrocze mimo to
   if(G.S.phase==='play'&&G.S.turn===t0&&!G.S.pending.length)G.act('end',{});
  }
- const S=G.S;const chs=Object.values(S.ch||{});return{chA:chs.filter(c=>c.s||c.end).length,chE:chs.filter(c=>c.end).length,sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
+ const S=G.S;const chs=Object.values(S.ch||{});return{lost:S.coal&&S.coal.st==='lost'?1:0,ult:S.f._ult||0,chA:chs.filter(c=>c.s||c.end).length,chE:chs.filter(c=>c.end).length,sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
 module.exports={run,STRATS};
 if(require.main===module){const names=ONLY?ONLY.split(','):Object.keys(STRATS);
- for(const n of names){let CHA=0,CHE=0,SL=0,SY=0,rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
+ for(const n of names){let LOST=0,ULT=0,CHA=0,CHE=0,SL=0,SY=0,rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
   for(let i=0;i<N;i++){let r;try{r=run(n,1000+i*7919)}catch(e){errs++;if(errs<3)console.log(n,'ERR',e.stack.split('\n').slice(0,3).join(' | '));continue}
-   cnt++;CHA+=r.chA||0;CHE+=r.chE||0;SL+=r.sl||0;SY+=r.sy||0;rb+=r.rel.BO;rpl+=r.rel.PL;if(r.win)w++;why[r.why]=(why[r.why]||0)+1;if(r.seats!=null)seats+=r.seats;tz+=r.tz;tr+=r.tr;share+=r.share||0;gov+=r.gov;rpv+=r.rp}
-  console.log(n.padEnd(14),'wygr',(w/cnt*100).toFixed(0).padStart(3)+'%','mand',(seats/cnt).toFixed(1).padStart(5),'udział',(share/cnt*100).toFixed(1).padStart(5),'zauf',(tr/cnt).toFixed(1),'RP',(rpv/cnt).toFixed(1),'tecz',(tz/cnt).toFixed(0),'przewrót',(gov/cnt*100).toFixed(0)+'%','słupy',(SL/cnt).toFixed(1),'symp',(SY/cnt).toFixed(1),'relBO/PL',(rb/cnt).toFixed(0)+'/'+(rpl/cnt).toFixed(0),JSON.stringify(why),'historie',(CHA/cnt).toFixed(1)+'/'+(CHE/cnt).toFixed(1),errs?'ERR'+errs:'')}}
+   cnt++;LOST+=r.lost||0;ULT+=r.ult||0;CHA+=r.chA||0;CHE+=r.chE||0;SL+=r.sl||0;SY+=r.sy||0;rb+=r.rel.BO;rpl+=r.rel.PL;if(r.win)w++;why[r.why]=(why[r.why]||0)+1;if(r.seats!=null)seats+=r.seats;tz+=r.tz;tr+=r.tr;share+=r.share||0;gov+=r.gov;rpv+=r.rp}
+  console.log(n.padEnd(14),'wygr',(w/cnt*100).toFixed(0).padStart(3)+'%','mand',(seats/cnt).toFixed(1).padStart(5),'udział',(share/cnt*100).toFixed(1).padStart(5),'zauf',(tr/cnt).toFixed(1),'RP',(rpv/cnt).toFixed(1),'tecz',(tz/cnt).toFixed(0),'przewrót',(gov/cnt*100).toFixed(0)+'%','słupy',(SL/cnt).toFixed(1),'symp',(SY/cnt).toFixed(1),'relBO/PL',(rb/cnt).toFixed(0)+'/'+(rpl/cnt).toFixed(0),JSON.stringify(why),'historie',(CHA/cnt).toFixed(1)+'/'+(CHE/cnt).toFixed(1),'utrata większości',(LOST/cnt*100).toFixed(0)+'%','ultimata',(ULT/cnt).toFixed(2),errs?'ERR'+errs:'')}}
