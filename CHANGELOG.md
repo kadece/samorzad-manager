@@ -1,5 +1,18 @@
 # Dziennik zmian
 
+## 1.5 „Pamiętamy, panie radny”, część 3 – komplet 20 historii (wersja testowa)
+
+- „Kamienica przy Rynku 7”: gzyms na chodniku, właściciel z Wiednia, wykup albo remont z kawą za 19 zł.
+- „Parking zamiast trawnika”: koparka pod blokiem 14 i mamy z wózkami.
+- „Rowery miejskie”: limonkowe rowery, jedenaście w stawie, ścieżka przez rynek albo kaski dla dzieci.
+- „Kładka nad Wierzbianką”: zamknięta kładka, wybór między stalową a „ikoniczną” z LED, otwarcie.
+- „Dziki w Lipkach”: locha na przystanku, dzik w ogródku radnej i dzik celebryta Zbysio.
+- „Dni Wierzbina”: disco polo czy lokalne zespoły, burza w dniu koncertu.
+- „Rondo imienia kogo?”: spór Prawicy Lokalnej z Blokiem Obywatelskim i „Rondo Dziura”.
+- „Plotka o wodzie w Zagórzu”: anonimowy profil, badanie wody i zebranie w szkole.
+- Historie pamiętają się nawzajem: rowery wiedzą o konkursie na prezesa MPK, Dni Wierzbina o nowej trybunie Sparty, kamienica o galerii przy Kolejowej, plotka o wodzie o programie wymiany pieców.
+- Razem 20 historii, od 3 do 5 etapów, 60 zakończeń. W kadencji zwykle trafiają się trzy.
+
 ## 1.5 „Pamiętamy, panie radny”, część 2 – dziewięć kolejnych historii (wersja testowa)
 
 - „Kopciuchy na Zagórzu”: smog przy szkole, dopłaty albo mandaty, zima i wiosenny pomiar powietrza.
