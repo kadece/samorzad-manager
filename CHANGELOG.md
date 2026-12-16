@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.4 „Obiecanki cacanki”, część 1 – obietnica stanowiska (wersja testowa)
+
+- Każda obietnica stanowiska trafia do rejestru: komu, skąd (rozmowa w Kadrze, prośba o pozostanie w klubie, start z listy), kiedy i do kiedy. Akta osobowe pokazują obietnicę w części V, a w historii wynik: dotrzymana, niedotrzymana albo nieaktualna.
+- W opozycji obietnica nadal obowiązuje „po wyborach”. Gdy klub współrządzi, obietnicę z Kadry trzeba spełnić do końca drugiego kolejnego półrocza. W ostatnim półroczu sprawa trafia do pilnych na Pulpicie.
+- Obietnicę spełnia przyznanie dowolnego stanowiska tej osobie. Po terminie lojalność spada o 15 (mocniej u chorobliwie ambitnych) i obietnica przepada. Po utracie większości termin wraca do „po wyborach”. Odejście adresata zamyka obietnicę bez kary.
+- Nie można obiecać stanowiska komuś, kto już je ma.
+- Zapis v10 odczytuje wersje 3–9. Obietnice ze starego zapisu dostają termin „po wyborach”.
+
 ## 1.3.5 – testy i liczniki balansu
 
 - Opis wypadku losowego działacza wybiera się teraz stałym skrótem, jak inne warianty tekstu. Wybór opisu nie zużywa już losowania gry.
