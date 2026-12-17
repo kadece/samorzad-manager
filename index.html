@@ -28,23 +28,19 @@
 /* VOICE: biurko sztabu lokalnego klubu radnych, liczby i decyzje, satyra podana na serio
    IDEA: pulpit gry menedżerskiej, ale zamiast boiska mapa miasta i sala obrad rady
    PICTURE: mapa Wierzbina z 6 dzielnicami w kolorze zaufania + półkole 31 mandatów
-   COLOUR and TYPE: głęboki atrament #13252b, biel, turkus Wspólnego Miasta #0f8a7e, alarmowa cegła #c2412d; Archivo
+   COLOUR and TYPE: głęboki atrament #13252b, biel, turkus Wspólnego Miasta #0f8a7e, alarmowa cegła #c2412d; Rubik
    LAYOUT: pasek wskaźników u góry, menu sekcji po lewej, pulpit z mapą i celem poziomu */
-:root{color-scheme:light dark;
---bg:light-dark(#f3f5f4,#0e1517);--panel:light-dark(#ffffff,#162125);--ink:light-dark(#13252b,#e4ecea);--mut:light-dark(#5b6b70,#93a5a9);
---line:light-dark(#dfe5e3,#26353a);--side:#13252b;--sideInk:#d8e4e2;--acc:#0f8a7e;--accInk:#ffffff;--bad:#c2412d;--good:#1f8a4c;--warn:#b7791f;
---chip:light-dark(#eef3f1,#1d2b30)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--acc:#0f8a7e;--accInk:#ffffff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 button,select{font:inherit}
-h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:Rubik,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 h2{font-size:22px;font-weight:800}h3{font-size:16px;font-weight:600}
 .app{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 header{grid-column:1/-1;background:var(--side);color:var(--sideInk);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;position:sticky;top:0;z-index:5}
-.brand{font-weight:800;font-size:17px;color:#fff;margin-right:6px}.brand small{display:block;font:500 12px 'Archivo Narrow',sans-serif;color:#8fb3ad}
+.brand{font-weight:800;font-size:17px;color:#fff;margin-right:6px}.brand small{display:block;font:500 12px Rubik,sans-serif;color:#8fb3ad}
 .kpis{display:flex;flex-wrap:wrap;gap:6px 16px;flex:1}
-.kpi{font:500 12px 'Archivo Narrow',sans-serif;color:#8fb3ad}.kpi b{display:block;font:600 16px Archivo,sans-serif;color:#fff;white-space:nowrap}
+.kpi{font:500 12px Rubik,sans-serif;color:#8fb3ad}.kpi b{display:block;font:600 16px Rubik,sans-serif;color:#fff;white-space:nowrap}
 .ap{display:flex;gap:4px;margin-top:3px}.ap i{width:12px;height:12px;border-radius:3px;background:#2e464d}.ap i.on{background:#3cc7b5}
 .endbtn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
 .endbtn:disabled{background:#3a4c51;color:#8fa3a6;cursor:not-allowed}
@@ -61,6 +57,8 @@ main{padding:clamp(14px,2.4vw,28px);display:flex;flex-direction:column;gap:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h3{margin-bottom:10px}
 .mut{color:var(--mut)}.small{font-size:13px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 16px;z-index:99;border-radius:0 0 8px 0}.skip:focus{left:0}
 .btn{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;min-height:40px;font-weight:500}
 .btn:hover:not(:disabled){border-color:var(--acc)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -69,7 +67,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .poolc .pinfo{flex:1 1 170px;min-width:0}.poolc>.btn{margin-left:auto}
 @media(max-width:600px){.poolc>.btn{flex:1 1 100%}}
-table{width:100%;border-collapse:collapse;font-size:14px}th{font:600 12px 'Archivo Narrow',sans-serif;color:var(--mut);text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font:600 12px Rubik,sans-serif;color:var(--mut);text-align:left;padding:6px;border-bottom:1px solid var(--line)}
 td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 .bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;min-width:60px}.bar>i{display:block;height:100%;border-radius:4px}
@@ -77,18 +75,18 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
 .up{color:var(--good)}.dn{color:var(--bad)}
 .map{position:relative;aspect-ratio:600/420;width:100%}.map svg{position:absolute;inset:0;width:100%;height:100%}
 .map path.dist{stroke:var(--panel);stroke-width:3;cursor:pointer;transition:opacity .2s}.map path.dist:hover{opacity:.85}.map path.dist.sel{stroke:var(--ink);stroke-width:3}
-.map text{font:600 13px Archivo,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px;pointer-events:none}
+.map text{font:600 13px Rubik,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px;pointer-events:none}
 .log{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto;font-size:14px}
 .log div{padding:6px 8px;border-left:3px solid var(--line);background:var(--chip);border-radius:0 6px 6px 0}
 .log .g{border-color:var(--good)}.log .b{border-color:var(--bad)}.log .e{border-color:var(--warn)}
-.goal{background:var(--side);color:var(--sideInk);border:0}.goal h3{color:#fff}.goal .big{font:800 34px Archivo,sans-serif;color:#fff}
+.goal{background:var(--side);color:var(--sideInk);border:0}.goal h3{color:#fff}.goal .big{font:800 34px Rubik,sans-serif;color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .modalbg{position:fixed;inset:0;background:rgba(8,16,18,.62);display:grid;place-items:center;padding:16px;z-index:20}
 .modal{background:var(--panel);color:var(--ink);border-radius:14px;max-width:620px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.modal .head{background:var(--side);color:#fff;padding:16px 20px;border-radius:14px 14px 0 0}.modal .head small{font:500 12px 'Archivo Narrow',sans-serif;color:#8fb3ad;display:block;margin-bottom:4px}
+.modal .head{background:var(--side);color:#fff;padding:16px 20px;border-radius:14px 14px 0 0}.modal .head small{font:500 12px Rubik,sans-serif;color:#8fb3ad;display:block;margin-bottom:4px}
 .modal .body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .opt{display:block;width:100%;text-align:left;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink)}
-.msg .opts{display:grid;gap:8px;margin-top:10px}.msg h3{margin:2px 0 6px}.msg p{margin:0}.opt:hover{border-color:var(--acc)}.opt b{display:block}.opt span{font-size:13px;color:var(--mut)}
+.msg .opts{display:grid;gap:8px;margin-top:10px}.msg h3{margin:2px 0 6px}.msg p{margin:0}.opt:hover{border-color:var(--acc)}.opt b{display:block}.opt span{font-size:13px;color:#4a565e}
 .story{max-width:720px;margin:4vh auto;background:var(--panel);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .story .top{background:var(--side);color:#fff;padding:28px}.story .top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
 .story .txt{padding:24px 28px;font-size:17px;display:flex;flex-direction:column;gap:12px}
@@ -97,16 +95,16 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
 .locked{opacity:.6}
 .story .txt p{margin:0 0 4px}.story h3{margin-bottom:6px}
-.btn.sm{padding:5px 9px;min-height:34px;font-size:13px}
+.btn.sm{padding:5px 9px;min-height:40px;font-size:13px}
 .acts{display:grid;grid-template-columns:max-content;gap:5px}
 @media(max-width:820px){.kpis{order:3;flex-basis:100%}.kpi b{font-size:14px}.app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}nav{align-items:center}nav{flex-direction:row;overflow-x:auto;position:sticky;top:0}nav button{flex:none}.g2{grid-template-columns:1fr}header{position:static}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 
 /* ===== MOTYW „Termomodernizacja”: pastelowe elewacje, grafitowe obrysy, Rubik ===== */
-:root,:root[data-theme]{color-scheme:light;--bg:#fff6ec;--panel:#fffdf8;--ink:#2e3a40;--mut:#66727a;--line:#e5d9c6;--side:#2e3a40;--sideInk:#f3e9dc;--chip:#f4ede2;--salmon:#f6b8a0;--mint:#bfe6d4;--lemon:#f7d774;--good:#2f8a4f;--bad:#c2412d;--warn:#a86a12}
+:root,:root[data-theme]{color-scheme:light;--bg:#fff6ec;--panel:#fffdf8;--ink:#2e3a40;--mut:#5a666e;--line:#e5d9c6;--side:#2e3a40;--sideInk:#f3e9dc;--chip:#f4ede2;--salmon:#f6b8a0;--mint:#bfe6d4;--lemon:#f7d774;--good:#1e7a40;--bad:#c2412d;--warn:#a86a12}
 body,h1,h2,h3,button,select{font-family:Rubik,system-ui,sans-serif}
 h2{font-weight:700}
-header{background:var(--side);position:sticky}
+header{background:var(--side)}
 header::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;background:repeating-linear-gradient(90deg,var(--salmon) 0 64px,var(--mint) 64px 128px,var(--lemon) 128px 192px);pointer-events:none}
 .brand{font-weight:800}.brand small,.kpi{font-family:Rubik,sans-serif;color:var(--salmon)}.kpi b{font-family:Rubik,sans-serif}
 .ap i{background:#4a5a61}.ap i.on{background:var(--lemon)}
@@ -114,7 +112,7 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px
 .komt td{white-space:nowrap;vertical-align:middle}.komt td:last-child{font-size:16px;letter-spacing:2px}.komt input{width:18px;height:18px}.komlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:12px}.komlist>div{display:flex;flex-direction:column;gap:3px;border:1px solid #b9b5aa;padding:8px 10px;background:#fff}.komlist>div.empty{background:#fbeee9}
 .tutblock{position:fixed;inset:0;background:rgba(30,40,45,.55);z-index:90}#tut .tutspot{position:fixed;z-index:91;border-radius:10px;box-shadow:0 0 0 3px var(--lemon),0 0 0 9999px rgba(30,40,45,.25);pointer-events:none}
 .tutbox{position:fixed;z-index:92;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));background:var(--panel);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px}.tutbox.tip{transform:none}.tutbox small{color:var(--mut);font-size:12px}.tutbox h2{margin:4px 0 8px}.tutbox .tsub{font-weight:600;margin:-4px 0 10px;color:var(--mut)}.tutbox p{margin:0 0 10px;line-height:1.5}
-.clist{margin:8px 0;padding-left:22px}.clist li{margin:0 0 6px}td.warn{color:#b26a00}
+.clist{margin:8px 0;padding-left:22px}.clist li{margin:0 0 6px}td.warn{color:#8a5200}
 .sdots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.sdots i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .mbar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 52px;gap:8px;align-items:center;font-size:14px;margin:3px 0}.mbar>span:nth-child(2){height:12px;border-radius:6px;display:block}
 .cvl{margin:4px 0 8px;padding-left:18px;font-size:13px}.cvl li.el{font-weight:600}
@@ -160,9 +158,9 @@ th{font-family:Rubik,sans-serif}
 .modal.fb{font-family:Roboto,Rubik,sans-serif;border:1px solid #c9ccd1;border-radius:6px;background:#fff;color:#1d2129}
 .fbtop{background:#3b5998;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;gap:10px;font-size:13px;border-radius:6px 6px 0 0}.fbtop b{font-size:16px}
 .fbhead{display:flex;gap:10px;align-items:center;padding:12px 16px 0}.fbav{width:40px;height:40px;border-radius:50%;background:#365899;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
-.fbhead b{color:#365899}.fbhead small{display:block;color:#90949c;font-size:12px}
+.fbhead b{color:#365899}.fbhead small{display:block;color:#5f6368;font-size:12px}
 .fb h2{font:500 21px/1.2 Roboto,sans-serif;margin:10px 16px 6px}.fb .ftxt{margin:0 16px 12px;font-size:15px}
-.fbmeta{color:#90949c;font-size:13px;padding:6px 16px;border-bottom:1px solid #e5e5e5}
+.fbmeta{color:#5f6368;font-size:13px;padding:6px 16px;border-bottom:1px solid #e5e5e5}
 .fb .body{padding:12px 16px}.fb .opt{background:#f6f7f9;border:1px solid #dddfe2;border-radius:4px}.fb .opt:hover{border-color:#365899;background:#ecf0f7}.fb .opt b{color:#365899;font-weight:500}
 .fbcom{padding:8px 16px 12px;background:#f6f7f9;border-top:1px solid #e5e5e5;font-size:13px;border-radius:0 0 6px 6px}.fbcom p{margin:5px 0}.fbcom b{color:#365899;margin-right:4px}
 .fb .btn.pri{background:#4267b2;border-color:#4267b2;border-radius:4px}
@@ -214,7 +212,7 @@ th{font-family:Rubik,sans-serif}
 @media(max-width:760px){.bipmain{grid-template-columns:1fr;padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sndbar{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;gap:6px;background:rgba(19,37,43,.88);padding:6px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.sndbar button{background:#1f3a41;color:#d8e4e2;border:1px solid #2e5059;border-radius:8px;padding:5px 9px;min-height:34px;font:500 13px Archivo,system-ui,sans-serif;cursor:pointer}
+.sndbar button{background:#1f3a41;color:#d8e4e2;border:1px solid #2e5059;border-radius:8px;padding:5px 9px;min-height:44px;font:500 13px Rubik,system-ui,sans-serif;cursor:pointer}
 .sndbar button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.sndbar button:hover{background:#0f8a7e}
 .credits h2{margin-bottom:10px}.credits .body{padding:20px 22px}.credits li{margin:0 0 10px}.credits small{color:var(--mut)}
 @media print{.sndbar{display:none}}
@@ -264,14 +262,14 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .dcard.on{border-color:#0f8a7e;background:#eef7f5;box-shadow:0 0 0 3px rgba(15,138,126,.18)}
 .dcard:focus-within{outline:2px solid #0f8a7e;outline-offset:2px}
 .dcard h2{margin:6px 0 4px;font-size:19px;letter-spacing:.6px}
-.dlv{font-size:12px;color:#555}.drec{color:#0f8a7e}
+.dlv{font-size:12px;color:#555}.drec{color:#0b6e64}
 .dq{font-style:italic;font-size:14px;margin:4px 0 8px}
 .dcard ul{margin:0 0 6px;padding-left:18px;font-size:13px}
 .dwho{margin-top:auto;color:#555}
 .dbtns{justify-content:space-between;margin-top:10px;gap:10px}
 .dtag{display:block;font-size:11px;opacity:.75}
 .segb{display:inline-flex;gap:2px;margin-top:3px}.segb i{display:inline-block;width:9px;height:7px;border-radius:2px;background:var(--line)}
-.pips{letter-spacing:1px;font-size:10px;color:var(--acc);white-space:nowrap}
+.pips{letter-spacing:1px;font-size:10px;color:#0b6e64;white-space:nowrap}
 .obs{font-style:italic}
 .loyc{min-width:150px;max-width:260px}
 .advwrap{margin:6px 16px}
@@ -297,12 +295,12 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .plink:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .modal.akta{max-width:760px;background:#fbf8f1;border-radius:6px;font-family:inherit}
 .akhead{position:relative;background:#efe7d6;border-bottom:2px solid var(--ink);padding:14px 56px 12px 20px}
-.akhead small{display:block;font:600 11px/1.3 'Archivo Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b5f48}
+.akhead small{display:block;font:600 11px/1.3 Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b5f48}
 .akhead h2{margin:4px 0 0;font-size:24px}
-.akst{position:absolute;right:58px;top:14px;border:2px solid #b3261e;color:#b3261e;font:700 12px 'Archivo Narrow',sans-serif;letter-spacing:.15em;padding:2px 8px;transform:rotate(-6deg);border-radius:3px}
+.akst{position:absolute;right:58px;top:14px;border:2px solid #b3261e;color:#b3261e;font:700 12px Rubik,sans-serif;letter-spacing:.15em;padding:2px 8px;transform:rotate(-6deg);border-radius:3px}
 .akx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:16px;cursor:pointer}
 .akbody{display:grid;grid-template-columns:160px 1fr;gap:18px;padding:16px 20px}
-.akmain h3{font:700 13px 'Archivo Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #cdbf9f;padding-bottom:3px;margin:16px 0 8px}
+.akmain h3{font:700 13px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #cdbf9f;padding-bottom:3px;margin:16px 0 8px}
 .akmain h3:first-child{margin-top:0}
 .akmain h4{font-size:13px;margin:10px 0 4px}
 .akt{width:100%;border-collapse:collapse;font-size:14px}
@@ -326,11 +324,12 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .tlist{list-style:none;padding:0;margin:0 0 10px}
 .tlist li{padding:6px 0;border-bottom:1px dotted #d9cfb8;display:flex;flex-direction:column;gap:2px}
 .tlist .td{font-size:13px;font-style:italic;color:#5f5a4e}
-.tlist .te{font-size:13px;color:var(--acc)}
+.tlist .te{font-size:13px;color:#0b6e64}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<a class="skip" href="#main">Przejdź do treści</a>
 <div id="root"><p style="padding:24px">Ładowanie gry Samorząd Manager…</p></div>
 <!-- ===== TESTY: moduł tymczasowy (panel testowy + „Zgłoś uwagę”). Usunięcie: skasuj wszystko od tej linii do linii „/TESTY”. Haczyki TH(...) w grze same staną się puste. ===== -->
 <style>
@@ -576,19 +575,18 @@ function hiddenBox(){let el=document.getElementById('thid');const g=G(),S=g&&g.S
  el.innerHTML='<b>Ukryte liczby</b> (test)<table>'+g.DIST.map((D,i)=>'<tr><td>'+esc(D.n)+'</td><td>zauf. '+Math.round(S.d[i].trust)+'</td><td>'+pc(c.ds[i].sh.WM||0)+'</td></tr>').join('')+'</table>'+
  'Miasto: WM <b>'+pc(c.city.WM)+'</b> · mandaty: '+Object.entries(c.seats).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')+'<br>Teczka '+Math.round(S.teczka)+' · wizerunek '+Math.round(S.image)+' · lojalność '+Math.round(g.avgLoy())+'<br>Relacje RP '+S.rel.RP+' / BO '+S.rel.BO+' / PL '+S.rel.PL+(S.gov?'<br>Fundusz miasta '+S.cityFund+' mln':'')}
 function download(){const S=G().S;const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-tura'+S.turn+'-'+S.phase+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function loadState(obj){const g=G();const S=obj&&obj.S?obj.S:obj;if(!S||!S.people||!S.d)throw new Error('To nie jest zapis gry.');g.S=S;drawer(false);MSG='';g.save();g.render()}
 function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
 async function fromReport(){const k=String(OPT.kod||'').trim().toUpperCase();if(!k)return;if(!url()){MSG='Brak adresu arkusza zgłoszeń.';refreshPanels();return}
- busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
+ busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k)+'&tester='+encodeURIComponent(ls.get('samorzad-tester','')));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
 
 /* ================= ZGŁOŚ UWAGĘ ================= */
-const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:true,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
+const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:false,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
 const tester=()=>{let t=ls.get('samorzad-tester','');if(!t){t='T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set('samorzad-tester',t)}return t};
 const myCodes=()=>ls.get('samorzad-zgl-kody',[]);
 const seen=()=>ls.get('samorzad-zgl-widziane',{});
 function ctxInfo(){const g=G(),S=g&&g.S;if(!S)return{};const ev=S.pending&&S.pending[0]&&g.EV[S.pending[0].id];
  const ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'inna',os=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
- return{tura:S.phase==='intro'?null:S.turn,faza:S.phase,widok:S.view,wydarzenie:S.showEv!==false&&ev?ev.title:null,przegladarka:br+' / '+os+' / '+innerWidth+'×'+innerHeight,wersja:document.lastModified}}
+ return{tura:S.phase==='intro'?null:S.turn,faza:S.phase,widok:S.view,wydarzenie:S.showEv!==false&&ev?ev.title:null,przegladarka:br+' / '+os+' / '+innerWidth+'×'+innerHeight,wersja:(typeof VER!=='undefined'?VER:document.lastModified)}}
 function ctxLine(c){const g=G();return[c.tura?'tura '+c.tura+' ('+g.qlabel(c.tura)+')':'ekran startowy',c.faza!=='play'&&c.faza!=='intro'?'faza: '+c.faza:'',c.faza==='play'?'zakładka: '+c.widok:'',c.wydarzenie?'wydarzenie: „'+c.wydarzenie+'”':'',c.przegladarka].filter(Boolean).join(' · ')}
 function itemHTML(it,sn){const cls=STATUSY[it.status]||'s1',nw=it.odp&&it.zm&&(!sn[it.kod]||sn[it.kod]<it.zm);
  return'<div class="tit'+(nw?' tnew':'')+'"><div class="ttop"><span>#'+esc(it.nr)+' · '+esc(it.kod)+' · '+esc(it.typ)+' · '+esc(new Date(it.data).toLocaleDateString('pl-PL',{day:'numeric',month:'long'}))+(nw?' · <b style="color:#a86a12">nowa odpowiedź</b>':'')+'</span><span class="tst '+cls+'">'+esc(it.status||'Do zrobienia')+'</span></div><p>'+esc(it.opis)+'</p>'+
@@ -600,7 +598,8 @@ function zglHTML(){const n=myCodes().length,c=ctxInfo();let b='',ft='';
    '<label class="tf">Czego dotyczy?</label><div class="tchips">'+TYPY.map(t=>'<button data-t="ztyp" data-x="'+esc(t)+'" class="'+(ZG.typ===t?'on':'')+'">'+esc(t==='Balans'?'Balans: za łatwo, za trudno':t)+'</button>').join('')+'</div>'+
    '<label class="tf" for="tzopis">Opis: co się stało albo co proponujesz</label><textarea id="tzopis" data-tz="opis" maxlength="4000">'+esc(ZG.opis)+'</textarea>'+
    '<label class="tf" for="tzpod">Podpis (opcjonalnie)</label><input id="tzpod" type="text" data-tz="podpis" maxlength="60" value="'+esc(ZG.podpis)+'">'+
-   '<label class="tctx"><input type="checkbox" data-tz="stan"'+(ZG.stan?' checked':'')+'><span>Dołącz stan gry: '+esc(ctxLine(c))+'. Pozwoli nam odtworzyć sytuację.</span></label>';
+   '<label class="tctx"><input type="checkbox" data-tz="stan"'+(ZG.stan?' checked':'')+'><span>Dołącz stan gry: '+esc(ctxLine(c))+'. Pozwoli nam odtworzyć sytuację.</span></label>'+
+   '<p class="small mut" style="margin:8px 0 0">Wysyłasz do autora gry (prywatny arkusz Google): opis, opcjonalny podpis oraz techniczny kontekst (przeglądarka i system, rozmiar ekranu, tura, widok, wersja gry). Gra zapamiętuje w tej przeglądarce losowy, anonimowy identyfikator testera — służy tylko do pokazania Ci odpowiedzi w „Moich zgłoszeniach”. Stan gry wysyłany jest wyłącznie po zaznaczeniu powyższej opcji. Zgłoszenia nie są publiczne.</p>';
    ft=(ZG.err?'<span class="terr">'+esc(ZG.err)+'</span>':'')+'<button class="tbt" data-t="zclose">Anuluj</button><button class="tbt p" data-t="zsend"'+(ZG.sending||!url()?' disabled':'')+'>'+(ZG.sending?'Wysyłam…':'Wyślij')+'</button>'}}
  else{const sn=seen();
   b=(ZG.loading?'<p>Wczytuję…</p>':ZG.err?'<p class="terr">'+esc(ZG.err)+'</p>':'')+
@@ -739,7 +738,7 @@ const RECRUITS=[
 const RNAMES={k:[['Julia','Zuzanna','Natalia','Weronika','Aleksandra','Oliwia','Martyna','Karolina','Paulina'],['Agnieszka','Iwona','Beata','Monika','Katarzyna','Joanna','Małgorzata','Dorota','Renata','Magdalena','Justyna'],['Danuta','Halina','Krystyna','Elżbieta','Barbara','Wanda','Jadwiga','Bożena','Maria']],
  m:[['Łukasz','Michał','Kamil','Mateusz','Adrian','Damian','Szymon','Przemysław','Jakub'],['Krzysztof','Piotr','Andrzej','Dariusz','Grzegorz','Mariusz','Wojciech','Sławomir','Jacek','Marian','Rafał'],['Stanisław','Henryk','Zbigniew','Kazimierz','Tadeusz','Władysław','Czesław','Józef','Bogdan']]};
 const RSURN=['Wilk','Czajka','Rogal','Biel','Sikora','Grab','Mak','Perz','Wróbel','Zając','Kubiak','Majewski','Szczepański','Dudek','Sadowski','Kalinowski','Michalak','Jasiński','Pawlak','Sobczak','Górecki','Wawrzyniak','Adamczyk','Krajewski','Baran','Chmiel','Stasiak','Kozłowski','Żurek','Mróz','Cieślak','Zawadzki','Rutkowski','Sowiński','Kołodziej','Wieczorek'];
-const recCost=p=>[0,4,7,10][p.pr]||10;
+const recCost=p=>[0,4,7,10][p.pr]??10;
 function mkPool(){
  const used=new Set(PEOPLE0.map(a=>a[0].replace('dr ','').split(' ')[1]));const usedF=new Set(PEOPLE0.map(a=>a[0].replace('dr ','').split(' ')[0]));
  const sur=RSURN.filter(x=>!used.has(x)).sort(()=>R()-.5);
@@ -873,17 +872,18 @@ const PRMST={open:'czeka',kept:'dotrzymana',broken:'niedotrzymana',void:'nieaktu
 /* 1.6: rozmowy i umowa koalicyjna; stary zapis przy władzy działa jak dotąd (bez umowy, bez blokad stanowisk) */
 function migrate17(s){if(s.coal===undefined)s.coal=null;
  const C=s.coal;
- if(C?.st==='deal')for(const k of C.parts){
+ if(C?.st==='deal'&&Array.isArray(C.parts)&&C.give&&C.terms&&C.stab)for(const k of C.parts){
+  if(!C.give[k]||!C.terms[k])continue;
   const n=C.give[k].length;
-  if(C.terms[k].pos>n){C.stab[k]=cl(C.stab[k]-8*(C.terms[k].pos-n),0,100);C.terms[k].pos=n}
+  if(C.terms[k].pos>n){C.stab[k]=cl((C.stab[k]||0)-8*(C.terms[k].pos-n),0,100);C.terms[k].pos=n}
  }
- if(C?.st==='talks'&&Object.values(C.P).filter(p=>p.in).reduce((a,p)=>a+p.off.pos,0)>4){
-  for(const p of Object.values(C.P))if(p.in){p.res=null;p.ctr=null;p.off.pos=2}
+ if(C?.st==='talks'&&C.P&&Object.values(C.P).filter(p=>p&&p.in&&p.off).reduce((a,p)=>a+p.off.pos,0)>4){
+  for(const p of Object.values(C.P))if(p&&p.in&&p.off){p.res=null;p.ctr=null;p.off.pos=2}
   C.r=Math.min(C.r,3);C.msg='Poprzednia oferta przekraczała pulę stanowisk. Sprawdźcie nowy podział.'
  }
  for(const x of s.prm||[])if(x.st==='open'&&x.kind==='stanowisko'&&x.due>10)x.due=10;
  for(const x of s.prm||[])if(x.st==='open'&&x.src==='umowa'&&x.kind==='inwestycja'){
-  if(C?.st==='lost'||(C?.st==='deal'&&(!C.parts.includes(x.to)||x.t<C.t))){x.st='void';x.end=s.turn}
+  if(C?.st==='lost'||(C?.st==='deal'&&Array.isArray(C.parts)&&(!C.parts.includes(x.to)||x.t<C.t))){x.st='void';x.end=s.turn}
   else if(x.due>10)x.due=10
  }
  if(s.lossRes===undefined)s.lossRes=null;return s}
@@ -1604,7 +1604,7 @@ function fsnap(){return{tr:S.d.map(x=>x.trust),rp:S.d.map(x=>x.rp),im:S.image,tz
  loy:Object.fromEntries(act_().map(p=>[p.id,p.loy])),rel:Object.assign({},S.rel),med:Object.assign({},S.media),eli:Object.assign({},S.elite),ids:act_().map(p=>p.id)}}
 function fdiff(a){if(!a)return null;const b=fsnap(),d={},r1=v=>Math.round(v*10)/10;
  const tr=b.tr.map((v,i)=>[i,r1(v-a.tr[i])]).filter(x=>Math.abs(x[1])>=.3);if(tr.length)d.tr=tr;
- const rp=r1(b.rp.reduce((s,v,i)=>s+v-a.rp[i],0)/6);if(Math.abs(rp)>=.1)d.rp=rp;
+ const rp=r1(b.rp.reduce((s,v,i)=>s+v-a.rp[i],0)/DIST.length);if(Math.abs(rp)>=.1)d.rp=rp;
  [['im',.3],['tz',.5],['cap',1],['bud',500],['fund',.5],['ap',1]].forEach(([k,m])=>{const v=b[k]-a[k];if(Math.abs(v)>=m)d[k]=k==='bud'?Math.round(v):r1(v)});
  const loy=Object.keys(b.loy).map(id=>[+id,a.loy[id]==null?null:r1(b.loy[id]-a.loy[id])]).filter(x=>x[1]!=null&&Math.abs(x[1])>=1);if(loy.length)d.loy=loy;
  ['rel','med','eli'].forEach(k=>{const o={};for(const x in b[k]){const v=r1((b[k][x]||0)-(a[k][x]||0));if(Math.abs(v)>=1)o[x]=v}if(Object.keys(o).length)d[k]=o});
@@ -2549,7 +2549,7 @@ const EV={
    {t:'Zachowaj dystans',h:'Zaufanie w dzielnicy −3',r:c=>{trust(c.d,-3);return'Mieszkańcy zapamiętują, kogo nie było.'}}]},
  sparta:{u:1,w:()=>S.turn>=2?1.5:0,src:'TV Wierzbin',title:'Sparta Wierzbin awansowała!',
   text:()=>'Klub awansował do III ligi. Prezes Robert Kłos żąda nowej trybuny za 12 mln zł i pyta, kto go poprze.',
-  opts:[{t:'Poprzyj trybunę',h:'Sparta +15, zaufanie +1 wszędzie, Teczka +3',r:()=>{eli('spa',15);trust('all',1);tz(3);if(S.gov)S.cityFund-=12;return'Kibice skandują nazwę klubu… i waszą.'}},
+  opts:[{t:'Poprzyj trybunę',h:()=>'Sparta +15, zaufanie +1 wszędzie, Teczka +3'+(S.gov?', fundusz miasta −12 mln':''),r:()=>{eli('spa',15);trust('all',1);tz(3);if(S.gov)S.cityFund=Math.max(0,S.cityFund-12);return'Kibice skandują nazwę klubu… i waszą.'}},
    {t:'Najpierw szkoły, potem trybuny',h:'Sparta −10, wizerunek +2 (kto ma u niego etat, może go stracić)',r:()=>{eli('spa',-10);img(2);return'Część kibiców jest wściekła, rodzice zadowoleni.'+refuse('spa')}}]},
  eu:{w:()=>S.gov?2:0,cd:6,src:'Urząd marszałkowski',title:'Nabór na dotację unijną',
   text:()=>'Otwiera się nabór na 60 mln zł dotacji. Wniosek trzeba złożyć w tym półroczu.',
@@ -2604,7 +2604,7 @@ const EV={
    {t:'Nie komentuj',h:'Osiedle Słoneczne −2',r:()=>{trust(1,-2);return'Na grupie osiedlowej ktoś pyta: „a gdzie są nasi radni?”.'}}]},
  boDef:{u:1,w:()=>!S.gov&&S.turn>=3&&S.turn<=8&&S.council.BO>=2?1.5:0,src:'Poufna wiadomość',title:'Radny Bloku Obywatelskiego puka do waszych drzwi',
   text:()=>'Marcin Gaweł, radny BO z Zagórza, nauczyciel WF i trener młodzików, chce przejść do Wspólnego Miasta. Ma jeden warunek: „jedynkę” w Zagórzu w następnych wyborach. Blok Obywatelski się wścieknie.',
-  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};p.joinT=S.turn;fhAdd(p,'przejście z klubu Bloku Obywatelskiego do Wspólnego Miasta');S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz tylko 16 głosów. W ratuszu nerwowo liczą szable.'}},
+  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};p.joinT=S.turn;fhAdd(p,'przejście z klubu Bloku Obywatelskiego do Wspólnego Miasta');S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz '+(S.council.RP+S.council.BO)+' głosów. W ratuszu nerwowo liczą szable.'}},
    {t:'Odmów i powiedz o tym szefowi BO',h:'Relacje z BO +12',r:()=>{rel('BO',12);return'BO docenia waszą lojalność. Gaweł już mniej.'}},
    {t:'Odmów po cichu',h:'Bez zmian',r:()=>'Gaweł zostaje w BO i będzie to pamiętał.'}]},
  school:{u:1,w:()=>S.turn>=2?1.3:0,src:'Rozmowa w kuluarach',title:'Konkurs na dyrektora szkoły',
@@ -2756,7 +2756,7 @@ const A={
  dues(){if(!spend(1))return;const s=roleHolder('ska');const g=Math.round((20000+(s?s.k*1500:0))*(anyT('bizf')?TC.biz:1));bud(g);log('Zbiórka wśród członków: '+zl(g)+'.','g')},
  camp(d){if(S.turn<9||S.budget<40000||!spend(1))return;bud(-40000);const s=roleHolder('sza');const g=2.2*(1+(s?s.k/40:0))*(has(s,'orator')?TC.oratorCamp:1);S.d[+d].camp+=g;log('Kampania w dzielnicy '+NAME(+d)+'. Siła kampanii +'+g.toFixed(1)+'.','g')},
  bill2(){if(S.turn<9||S.budget<60000||!spend(1))return;bud(-60000);S.d.forEach(x=>x.camp+=1.1);log('Billboardy w całym mieście. Siła kampanii +1,1 wszędzie.','g')},
- debate(){if(S.turn<9||S.f.debate||!spend(1))return;S.f.debate=1;const c=Math.max(...act_().map(p=>p.c));const g=rnd(-4,8)+c/4+(anyT('orator')?TC.orator:0)+(anyT('media')?1:0);img(g);cap(g>3?4:g>0?0:-3);log('Debata w TV Wierzbin. '+(g>3?'Komentatorzy wskazują was jako zwycięzców.':g>0?'Remis, nikt nie zaliczył wpadki.':'Nieudany występ, internet nie wybacza.'),g>0?'g':'b')},
+ debate(){if(S.turn<9||S.f.debate||!act_().length||!spend(1))return;S.f.debate=1;const c=Math.max(...act_().map(p=>p.c));const g=rnd(-4,8)+c/4+(anyT('orator')?TC.orator:0)+(anyT('media')?1:0);img(g);cap(g>3?4:g>0?0:-3);log('Debata w TV Wierzbin. '+(g>3?'Komentatorzy wskazują was jako zwycięzców.':g>0?'Remis, nikt nie zaliczył wpadki.':'Nieudany występ, internet nie wybacza.'),g>0?'g':'b')},
  reveal(){if(!S.f.reserve||S.turn<9||!spend(1))return;S.f.reserve--;rp(-3.5);img(4);cap(5);log('Ujawniacie zachowaną aferę ratusza. Kampania Ruchu Prezydenckiego tonie w tłumaczeniach.','g')},
  poll(){if(S.budget<25000||!spend(1))return;bud(-25000);mkPoll('own');log('Wasz sondaż wewnętrzny jest gotowy (zakładka Sondaże).','e')},
  happ(d,pid){if(en(pp(pid))<1)return tiredP(pp(pid));if(balks(pp(pid)))return;if(S.budget<15000||!spend(1))return;const p=pp(pid);bud(-costT(15000,p));const _u=useP(p),r=R()+p.c/40+(p.age<35?.1:0),fm=fatM(+d,'happ');
@@ -2807,7 +2807,7 @@ function endTurn(){
  {const inc=Math.round(seatsWM()*1)+(S.gov?3:0);cap(inc)}
  // dryf
  S.image*=.85;S.teczka=Math.max(0,S.teczka-2.5);{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
- S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(8,x.rp+(START.RP[i]-3-x.rp)*.12*MOD('rival')+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
+ S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(5,x.rp+(START.RP[i]-3-x.rp)*.12*MOD('rival')+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
   x.low=x.trust<18?x.low+1:0;if(x.trust>45)addSym(i,.2);if(x.low>=2&&!x.rm){x.rm=13;log('W dzielnicy '+NAME(i)+' powstaje komitet Ruch Mieszkańców. Odbierze głosy wszystkim.','b')}});
  if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk===1){trust(d,.3);log('W dzielnicy '+NAME(d)+' przyszliście, ale nie ten, na kogo czekali. Ludzie wzruszają ramionami.','e')}else if(S.f.demOk){trust(d,demKom()?2:1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali'+(demKom()?', i to z kimś, kto zna sprawę z komisji':'')+'.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}S.f.dem=null}
  S.f.rpN=0;dqRun();
@@ -3192,8 +3192,17 @@ function vLoss(){const L=S.lossRes;if(!L)return'';return'<div class="modalbg"><d
 /* ================= ZAPIS ================= */
 /* „Pomiń samouczek”: domyślnie odznaczone, zaznacza się samo po przejściu samouczka */
 function skipTut(v){try{if(v!=null)localStorage.setItem('samorzad-skiptut',v?'1':'0');return localStorage.getItem('samorzad-skiptut')==='1'}catch(e){return false}}
-function save(){try{localStorage.setItem('samorzad-l1',JSON.stringify(S))}catch(e){}}
-function load(){try{const t=localStorage.getItem('samorzad-l1');return t?JSON.parse(t):null}catch(e){return null}}
+const SAVE_K='samorzad-l1',SAVE_BAK='samorzad-l1-bak';
+/* Zapis z kopią zapasową poprzedniego stanu; przy błędzie (limit pamięci, tryb prywatny) gracz dostaje komunikat zamiast cichej utraty postępu. */
+function save(){try{const old=localStorage.getItem(SAVE_K);if(old)localStorage.setItem(SAVE_BAK,old);localStorage.setItem(SAVE_K,JSON.stringify(S));return true}catch(e){try{if(typeof toast==='function')toast('Nie udało się zapisać gry — przeglądarka blokuje pamięć lokalną. Postęp może przepaść po odświeżeniu strony.')}catch(_){}return false}}
+/* Odczyt z fallbackiem na kopię zapasową, gdy główny slot jest uszkodzony. */
+function load(){for(const k of [SAVE_K,SAVE_BAK]){try{const t=localStorage.getItem(k);if(t)return JSON.parse(t)}catch(e){}}return null}
+/* Eksport/import zapisu do pliku — z ekranu startowego, nie tylko z panelu testowego. */
+function exportSave(){const raw=load();if(!raw){toast('Nie ma zapisanego stanu do wyeksportowania.');return}const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S:raw})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-zapis-tura'+raw.turn+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function importSave(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),raw=o&&o.S?o.S:o;if(!saveOk(raw))throw new Error('to nie jest obsługiwany zapis gry');migrate(raw);S=raw;hxTurn();if(S.phase==='intro'||S.phase==='end')S.phase='play';save();render()}catch(e){alert('Nie udało się wczytać zapisu: '+e.message)}};r.readAsText(f.files[0])};f.click()}
+/* Wczytanie stanu z obiektu (plik, zgłoszenie WRZ) — ta sama walidacja i migracja co przy „Kontynuuj”.
+   Uwaga: funkcja żyje w głównym skrypcie, żeby testy node'owe (load.js wyciąga tylko ten blok) też ją widziały. */
+function loadState(obj){const raw=obj&&obj.S?obj.S:obj;if(!raw||!raw.people||!raw.d)throw new Error('To nie jest zapis gry.');if(!saveOk(raw))throw new Error('To nie jest obsługiwana wersja zapisu.');try{migrate(raw)}catch(e){throw new Error('Zapis jest uszkodzony: '+e.message)}S=raw;ties.init(S);S.facs=S.facs||{};hxTurn();if(typeof drawer==='function')drawer(false);if(typeof MSG!=='undefined')MSG='';save();render()}
 
 /* ================= WIDOKI ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3213,7 +3222,7 @@ const imgOf=(p,face)=>{if(p.img)return p.img;const f=p.pk||p.npc||PIMG[p.name];r
 /* NPC bez działacza (elity, media, kluby): portret albo inicjały, gdy grafiki jeszcze nie ma. */
 function npcPt(name,f,sz){if(f)return portrait({name,npc:f},sz);const ini=name.split(' ').filter(w=>/^[A-ZŁŚŻŹ]/.test(w)).map(w=>w[0]).slice(0,2).join('');return'<span class="pt pt-'+sz+' pt-ini" role="img" aria-label="'+esc(name)+' (brak portretu)">'+esc(ini||'?')+'</span>'}
 function ptSet(im){const m=/^portrety\/([^/]+\.jpg)$/.exec(im);return m?' srcset="portrety/m2/'+m[1]+' 144w, portrety/m3/'+m[1]+' 216w, '+im+' 480w"':''}
-function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'"'+ptSet(im)+' sizes="'+({s:'72px',m:'150px',e:'180px'}[sz]||'150px')+'" alt="Portret: '+esc(p.name)+'" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
+function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'"'+ptSet(im)+' sizes="'+({s:'72px',m:'150px',e:'180px'}[sz]||'150px')+'" alt="Portret: '+esc(p.name)+'" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
  const h=hsh(p.name),f=fem(p),skin=['#f2c9a5','#e8b98f','#f6d7bf','#d6a57c'][h%4],hair=p.age>=56?'#b9b4ad':['#2e3a40','#6b4a2b','#a0522d','#c9a063','#3d2b1f'][h%5],shirt=['#2e3a40','#456b7a','#7a4e6b','#5b6b3a','#8a5a44'][(h>>>3)%5];
  let g='<rect width="120" height="160" fill="'+DCOL[p.d]+'"/><rect y="126" width="120" height="34" fill="'+PARTY.WM.c+'"/>';
  if(f)g+='<path d="M34 72c0-30 12-46 26-46s26 16 26 46v36H34z" fill="'+hair+'"/>';
@@ -3228,7 +3237,7 @@ const ART={pkpTunnel:'blocks',pkpCut:'press',busStn:'protest',kazanie:'blocks',o
 /* Tła wydarzeń (akwarele 16:9) w tla/<motyw>.jpg; gdy pliku brak, rysujemy zastępczą scenkę SVG. */
 const TLA=['blocks','money','factory','press','council','protest','water','flag','ball','school'];
 const EVIMG={faction:'bunt-ambitnych',bobyw:'budzet-obywatelski',phone:'radny-gra-w-telefonie',budget:'sesja-budzetowa',budget2:'ostatni-budzet',pkpTunnel:'dworzec',pkpCut:'dworzec',busStn:'dworzec'};
-function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
+function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="" loading="lazy" decoding="async">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
 /* ================= 1.5 „Pamiętamy, panie radny”: łańcuchy wydarzeń =================
    Etap 0 losuje się jak zwykłe wydarzenie. Kolejne etapy przychodzą same po BAL.ch.gap półroczach.
    Każdy wybór zapisuje klucz w S.ch[id].k (pamięć decyzji); następny etap czyta wcześniejsze klucze.
@@ -3646,9 +3655,9 @@ const fpp=v=>(v>=0?'+':'−')+(Math.abs(v)*100).toFixed(1).replace('.',',')+' pk
 function fxRows(fx){const L=fx.filter(f=>Math.abs(f[1])>=.0005).sort((a,b)=>b[1]-a[1]),mx=Math.max(.02,...L.map(f=>Math.abs(f[1])));return'<div class="fx">'+L.map(([l,v])=>'<span>'+esc(l)+'</span><span class="fxb" aria-hidden="true"><i style="'+(v>=0?'left':'right')+':50%;width:'+(Math.abs(v)/mx*50).toFixed(1)+'%;background:'+(v>=0?'var(--good)':'var(--bad)')+'"></i></span><b class="n '+(v>=0?'up':'dn')+'" style="text-align:right">'+fpp(v)+'</b>').join('')+'</div>'}
 function memList(n){const t=memTop(n);if(!t.length)return'<p class="mut">Żadna z waszych decyzji nie odbiła się w mieście szerokim echem.</p>';return'<ul class="cons">'+t.map(([m,sc])=>'<li class="'+(sc>=0?'plus':'minus')+'"><span class="small mut">'+qlabel(m.t)+'</span> <b>'+esc(m.title)+'</b>: '+esc(m.choice)+'. '+esc(memText(m).join(', '))+'. <b class="'+(sc>=0?'up':'dn')+'">'+(sc>=0?'Pomogło.':'Zaszkodziło.')+'</b></li>').join('')+'</ul>'}
 function shColor(v){const a=cl((v-.08)/.27,0,1);return'color-mix(in srgb, #0f8a7e '+Math.round(a*100)+'%, #c8bfae)'}
-function mapSVG(){const lp=lastDistPoll();return'<div class="map"><svg viewBox="0 0 600 420" role="img" aria-label="Mapa dzielnic">'+
+function mapSVG(){const lp=lastDistPoll();return'<div class="map"><svg viewBox="0 0 600 420" role="group" aria-label="Mapa dzielnic">'+
  '<image class="dskmap" href="'+districtArt(S.selD)+'" x="408" y="-24" width="190" height="150" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"/>'+'<g class="deco" aria-hidden="true"><g class="forest"><circle cx="14" cy="30" r="9"/><circle cx="32" cy="16" r="8"/><circle cx="30" cy="40" r="7"/><circle cx="56" cy="22" r="7"/><circle cx="10" cy="58" r="6"/><circle cx="590" cy="400" r="8"/><circle cx="572" cy="410" r="6"/></g></g>'+
- DIST.map((D,i)=>'<path class="dist'+(S.selD===i?' sel':'')+'" data-a="selD" data-d="'+i+'" d="'+D.path+'" fill="'+shColor(lp.ds[i].WM)+'"><title>'+D.n+'</title></path>').join('')+
+ DIST.map((D,i)=>'<path class="dist'+(S.selD===i?' sel':'')+'" tabindex="0" role="button" aria-label="Wybierz dzielnicę: '+D.n+'" data-a="selD" data-d="'+i+'" d="'+D.path+'" fill="'+shColor(lp.ds[i].WM)+'"><title>'+D.n+'</title></path>').join('')+
  // Przytnij rzekę i tory na granicy mapy. Akwarela wystaje nad nią celowo.
  '<defs><clipPath id="map-frame"><rect width="600" height="420"/></clipPath></defs>'+
  '<g class="deco" aria-hidden="true" clip-path="url(#map-frame)"><path class="rail" d="M30,60 L150,170 L250,220 L270,300 L300,425"/><path class="rail2" d="M30,60 L150,170 L250,220 L270,300 L300,425"/><path id="rivp" class="river" d="M-10,268 L3,266 L21,264 L42,261 L63,258 L84,256 L102,256 L119,257 L136,259 L153,261 L169,262 L185,262 L201,259 L217,256 L232,252 L246,249 L260,246 L272,244 L284,241 L295,240 L305,238 L316,238 L327,239 L338,241 L349,244 L360,247 L372,250 L384,253 L399,256 L414,260 L429,264 L445,266 L460,268 L475,268 L490,268 L506,266 L521,264 L535,263 L550,261 L565,258 L580,256 L594,253 L605,251 L610,250"/><path class="oxbow" d="M452,300 C468,282 498,284 506,304"/><rect class="bridge" x="317" y="225" width="10" height="30" rx="2" transform="rotate(-8 322 240)"/><rect class="rb" x="257" y="233" width="8" height="30" rx="2" transform="rotate(-14 261 248)"/><rect class="rynek" x="296" y="222" width="10" height="10" transform="rotate(8 301 227)"/><text class="dtx" x="287" y="231" text-anchor="end">rynek</text><rect class="stn" x="236" y="208" width="14" height="8" transform="rotate(27 243 212)"/><text class="dtx" x="230" y="206" text-anchor="end">dworzec</text><text class="rtx" x="80" y="254" text-anchor="middle" transform="rotate(-4 80 254)">rzeka Liwiec</text></g>'+
@@ -3889,7 +3898,7 @@ function armQuotes(){if(QTMR){clearInterval(QTMR);QTMR=null}if(S.phase!=='intro'
 function vIntro(){const has=load(),can=saveOk(has)&&has.phase!=='intro'&&has.phase!=='end';
  return'<div class="bipstart">'+bipBar('Samorząd Manager · gra o władzy lokalnej')+
  '<div class="bipmain"><div class="bipt"><div class="bipcrumb">Strona główna › Gry › Samorząd Manager</div><h1>Samorząd Manager</h1><p class="bipsub">Symulacja klubu radnych w fikcyjnym mieście Wierzbin. Jakiekolwiek podobieństwo do prawdziwych sesji rady jest niestety zamierzone.</p>'+
- '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><label><input type="checkbox" data-a="skiptut" '+(skipTut()?'checked':'')+'> Pomiń samouczek</label></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+' · '+(DIFF[has.diff]||DIFF.easy).n+')</a></p>':'')+'</div>'+
+ '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><label><input type="checkbox" data-a="skiptut" '+(skipTut()?'checked':'')+'> Pomiń samouczek</label></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+' · '+(DIFF[has.diff]||DIFF.easy).n+')</a></p>':'')+'<p class="small"><a href="#" data-a="export">Wyeksportuj zapis do pliku</a> · <a href="#" data-a="import">Wczytaj zapis z pliku</a></p></div>'+
  '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+TH('intro')+
  '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Wersja: '+VER+' „'+VER_NAME+'”</span><span>Data wytworzenia: 12.12.2026</span><span>Liczba odwiedzin: 048 213</span><span><a href="#" data-a="credits">Autorzy i licencje muzyki</a></span></div></div>'}
 
@@ -3945,7 +3954,9 @@ function tutLayer(){const H=S.hint&&!S.tut?HINT[S.hint]:null,T=H||TUT[S.tut-1];i
   const wide=innerWidth>820,bw=Math.min(340,innerWidth-16);bx.style.width=bw+'px';
   if(wide){bx.style.left=(rc.right+18)+'px';bx.style.top=Math.max(8,Math.min(rc.top-10,innerHeight-260))+'px'}else{bx.style.left=Math.max(8,Math.min(rc.left,innerWidth-bw-8))+'px';bx.style.top=(rc.bottom+14)+'px'}}}
  L.querySelector('.tutbox .btn.pri').focus()}
-function render(){render0();TH('post');if(typeof document!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST__)){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
+function render(){let fk=null;try{const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.a&&ae.tagName!=='BODY')fk={a:ae.dataset.a,ds:JSON.stringify(ae.dataset),id:ae.id||''}}catch(e){}
+ render0();try{if(fk){let el=fk.id?document.getElementById(fk.id):null;if(!el)el=Array.prototype.slice.call(document.querySelectorAll('[data-a="'+fk.a+'"]')).find(e=>JSON.stringify(e.dataset)===fk.ds);if(!el){const m=document.querySelector('.modalbg');if(m){const f=m.querySelector('button,[data-a]');if(f)el=f}}if(el&&el.focus)el.focus({preventScroll:true})}}catch(e){}
+ TH('post');if(typeof document!=='undefined'&&!(typeof window!=='undefined'&&window.__TEST__)){const o=document.getElementById('tut');if(S.phase==='play')hintCheck();const lay=S.phase==='play'&&(S.tut||S.hint);if(o&&!lay)o.remove();if(lay&&!(typeof window!=='undefined'&&window.__TEST__))tutLayer()}if(typeof SND!=='undefined')SND.scene(S)}
 function render0(){const root=document.getElementById('root');
  if(S.phase==='intro'){if(DSEL.on){root.innerHTML=vDiff();if(QTMR){clearInterval(QTMR);QTMR=null}return}root.innerHTML=vIntro();armQuotes();return}
  if(QTMR){clearInterval(QTMR);QTMR=null}
@@ -3959,15 +3970,15 @@ function render0(){const root=document.getElementById('root');
  notices();const lp=lastPoll(),sp=samePolls();const mx=maxAP();const tone=formatMediaAttitude();
  const body=(S.view==='pulpit'?'':(S.banner||[]).filter(b=>!(b.k==='dem'&&S.view==='teren')).map(bannerHTML).join(''))+{finanse:vFinanse,pulpit:vPulpit,teren:vTeren,kadra:vKadra,gabinet:vGabinet,miasto:vMiasto,rada:vRada,komisje:vKomisje,media:vMedia,sondaze:vSondaze,kampania:vKampania,wladza:vWladza}[S.view]();
  const nSyn=Object.keys(SYNS).filter(synFree).length,nPos=S.gov?POSITIONS.filter(P=>S.pos[P.id]==null).length:0,nTer=S.terOffer.filter(k=>!S.terDone[k]).length;
- root.innerHTML='<div class="app"><header><div class="brand">Wspólne Miasto<small>'+(S.gov?'współrządzi':'opozycja')+' · '+CITY+'</small><small class="dtag" title="'+esc(DF().lv)+'">'+DF().n+'</small></div><div class="kpis">'+
+ root.innerHTML='<div class="app"><header><h1 class="sr-only">Samorząd Manager — klub Wspólne Miasto w Wierzbinie</h1><div class="brand">Wspólne Miasto<small>'+(S.gov?'współrządzi':'opozycja')+' · '+CITY+'</small><small class="dtag" title="'+esc(DF().lv)+'">'+DF().n+'</small></div><div class="kpis">'+
  '<div class="kpi">'+qlabel(S.turn)+'<b>tura '+S.turn+'/10</b></div>'+
  '<div class="kpi" title="'+esc(ABBR.PA)+'">Punkty akcji <span class="apn">'+S.ap+'/'+mx+'</span><div class="ap" aria-hidden="true">'+Array.from({length:mx},(_,i)=>'<i class="'+(i<S.ap?'on':'')+'"></i>').join('')+'</div></div>'+
- '<div class="kpi" title="'+esc(sp.length>1?sp.map(p=>POLLSTERS[p.id].n).join(', '):POLLSTERS[lp.id].n)+', '+plabel(lp)+'">Ostatni sondaż<b>'+(sp.length>1?pollRange(sp):pc(lp.city.WM))+' <span style="font:500 11px Archivo Narrow,sans-serif;color:#8fb3ad">'+plabel(lp)+'</span></b></div><div class="kpi">Lojalność<b>'+clubLoyShort()+'</b></div>'+
+ '<div class="kpi" title="'+esc(sp.length>1?sp.map(p=>POLLSTERS[p.id].n).join(', '):POLLSTERS[lp.id].n)+', '+plabel(lp)+'">Ostatni sondaż<b>'+(sp.length>1?pollRange(sp):pc(lp.city.WM))+' <span style="font:500 11px Rubik,sans-serif;color:#8fb3ad">'+plabel(lp)+'</span></b></div><div class="kpi">Lojalność<b>'+clubLoyShort()+'</b></div>'+
  '<div class="kpi">Ton mediów<b>'+tone+'</b></div><div class="kpi" title="Kapitał polityczny: co półrocze +1 za każdego radnego, rośnie za sukcesy w radzie i mediach, maleje za porażki. Maks. 60.">Kapitał<b>'+S.cap+'</b></div><div class="kpi" title="Pieniądze Wspólnego Miasta. Szczegóły w zakładce Finanse.">Kasa klubu<b>'+zl(S.budget)+'</b></div><div class="kpi">Radni<b>'+seatsWM()+'</b></div></div>'+
  (S.pending.length?'<button class="inboxbtn" data-a="inbox">Decyzje: '+S.pending.length+'</button>':'')+
  '<button class="endbtn" data-a="end"'+dz(S.pending.length?'Najpierw podejmijcie decyzje czekające w skrzynce.':'')+'>'+(S.turn>=10?'Ruszaj z kampanią':'Zakończ półrocze')+'</button></header>'+
- '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'">'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&factions.urgent()?' <span class="badge">Ultimatum</span>':'')+(k==='rada'&&S.coal&&S.coal.st==='deal'&&S.coal.ult?' <span class="badge">Ultimatum</span>':'')+(k==='kadra'&&S.bonds.open?' <span class="badge">Spór</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='gabinet'&&msgOpen().length?' <span class="badge" title="Wiadomości bez odpowiedzi">'+msgOpen().length+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
- TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main>'+body+'</main></div>'+(S.lossRes?vLoss():S.flipRes?(S.flipRes.doc?vCoalDoc():vFlip()):S.showEv!==false&&S.pending.length?vEvent():vProf());
+ '<nav aria-label="Sekcje">'+VIEWS.map(([k,n])=>'<button class="'+(S.view===k?'on':'')+'" data-a="view" data-v="'+k+'"'+(S.view===k?' aria-current="page"':'')+'>'+n+(k==='kampania'&&S.turn>=9?' <span class="badge">!</span>':'')+(k==='kadra'&&factions.urgent()?' <span class="badge">Ultimatum</span>':'')+(k==='rada'&&S.coal&&S.coal.st==='deal'&&S.coal.ult?' <span class="badge">Ultimatum</span>':'')+(k==='kadra'&&S.bonds.open?' <span class="badge">Spór</span>':'')+(k==='kadra'&&nSyn?' <span class="badge" title="Wolne synekury">'+nSyn+'</span>':'')+(k==='gabinet'&&msgOpen().length?' <span class="badge" title="Wiadomości bez odpowiedzi">'+msgOpen().length+'</span>':'')+(k==='wladza'&&nPos?' <span class="badge" title="Wolne stanowiska">'+nPos+'</span>':'')+(k==='teren'&&nTer?' <span class="small" style="opacity:.7">'+nTer+'</span>':'')+(k==='wladza'&&!S.gov?' <span class="small" aria-hidden="true">🔒</span>':'')+'</button>').join('')+
+ TH('nav')+'<button data-a="newgame" style="margin-top:auto;opacity:.6">Nowa gra</button></nav><main id="main" tabindex="-1">'+body+'</main></div>'+(S.lossRes?vLoss():S.flipRes?(S.flipRes.doc?vCoalDoc():vFlip()):S.showEv!==false&&S.pending.length?vEvent():vProf());
 }
 
 /* ================= OBSŁUGA ================= */
@@ -3984,7 +3995,12 @@ function act(a,ds,el){
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
   case 'komOk':if(komErr())return;S.phase='play';KOMS.forEach(K=>komMem(K.k).forEach(p=>fhAdd(p,'członkostwo: '+K.n)));log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
   case 'qprev':showQuote(-1);return;case 'qnext':showQuote(1);return;
-  case 'cont':S=load();if(!saveOk(S)){newGame();S.phase='play'}else{migrate(S);hxTurn()}break;
+  case 'cont':{const raw=load();if(!raw){newGame();break}
+  if(!saveOk(raw)){if(typeof confirm==='function'&&!confirm('Zapis w tej przeglądarce jest niezgodny z tą wersją gry. Rozpocząć nową grę? Dotychczasowy zapis zostanie nadpisany.'))return;newGame();break}
+  try{S=raw;migrate(S);hxTurn()}catch(e){if(typeof alert==='function')alert('Nie udało się wczytać zapisu: '+e.message);newGame()}
+  break}
+ case 'export':exportSave();return;
+ case 'import':importSave();return;
   case 'ysum':S.yr.step='plan';break;
   case 'yok':if(!confirmPlan())return;break;
   case 'newgame':S.phase='intro';render();return;
@@ -4093,10 +4109,12 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.ui||!S)return;S.ui=S.ui||{};S.ui[d.dataset.ui]=d.open;save()},true);
  document.addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(b)change(b.dataset.a,b.dataset,b)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.pending.length&&!S.evRes){S.showEv=false;render()}});
+ /* Enter/Space na elementach [data-a], które nie są natywnie aktywowalne (np. ścieżki SVG mapy) — odpowiednik kliknięcia */
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-a]');if(!b)return;const tag=b.tagName;if(tag==='BUTTON'||tag==='A'||tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='SUMMARY')return;e.preventDefault();b.click()});
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
@@ -4110,7 +4128,7 @@ var SND=(function(){
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
  var pre={},cur=null,curK=null,want=null,unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
  function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
- var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='auto';a.volume=0;
+ var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='metadata';a.volume=0;
   if(L)a.addEventListener('ended',function(){if(cur!==a)return;pl++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
  function fadeTo(a,v,ms,done){var v0=a.volume,t0=Date.now();var id=setInterval(function(){var x=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,v0+(v-v0)*x))}catch(e){}if(x>=1){clearInterval(id);if(done)done()}},40)}
  function music(k){want=k;if(!unlocked||!st.muz){if(!st.muz&&cur){cur.pause()}return}
@@ -4131,7 +4149,7 @@ var SND=(function(){
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
   if(ph==='play'){if(ev&&ev!==lastEv)sfx('powiadomienie');lastEv=ev}
   lastPh=ph;lastStep=S.yr&&S.yr.step;paint()}
- function unlock(){if(AC&&AC.state==='suspended')AC.resume();if(unlocked)return;unlocked=true;music(want)}
+ function unlock(){if(!AC)ac();if(AC&&AC.state==='suspended')AC.resume();if(unlocked)return;unlocked=true;music(want)}
  function paint(){var b=document.getElementById('sndbar');if(!b){b=document.createElement('div');b.id='sndbar';b.className='sndbar';b.setAttribute('role','group');b.setAttribute('aria-label','Dźwięk');document.body.appendChild(b)}
   b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
  var CR=[
@@ -4153,7 +4171,7 @@ var SND=(function(){
   unlock()},true);
  ['pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,unlock,{capture:true,passive:true})});
  document.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button,[data-a],[data-s]');if(b&&!b.disabled&&b.tagName!=='SELECT')sfx('klik')},true);
- ac();
+ /* AudioContext tworzony dopiero w unlock() — po pierwszym geście użytkownika (browser autoplay policy) */
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var c=document.getElementById('sndcr');if(c)c.remove()}unlock()},true);
  if(document.readyState!=='loading')paint();else document.addEventListener('DOMContentLoaded',paint);
  return{scene:scene,sfx:sfx,credits:credits};
