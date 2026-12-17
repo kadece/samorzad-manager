@@ -1,5 +1,14 @@
 # Dziennik zmian
 
+## 1.6.1 „Umów należy dotrzymywać”
+
+- Rozmowy wymagają 20 punktów kapitału. Płacicie 10 przy rozpoczęciu i 10 przy podpisaniu. Podgląd szans uwzględnia odpowiedzi obu klubów, a oferty i kontrpropozycje korzystają ze wspólnej puli czterech stanowisk.
+- Ultimatum pokazuje, kto straci posadę. Najpierw oddajecie wolne stanowiska. Gdy ich i zajętych przez was posad zabraknie, możecie renegocjować lub odrzucić ultimatum. Na telefonie przyciski i pola oferty układają się pionowo.
+- Pulpit i Gabinet uwzględniają faktycznych koalicjantów. Zakaz nowych synekur obejmuje lokalne elity. Rozpad większości zamyka zobowiązania z rozwiązanej umowy.
+- Obietnice i ultimata rozliczają się również przy przejściu do kampanii. W drugiej rundzie po wyborach pomagają wynik od 10 mandatów, zaufanie od 45 i dodatni bilans publicznych obietnic.
+- Dobór listów zależy od sytuacji klubu. Limit dwóch historii obejmuje też wątki czekające na pierwszą decyzję w danej turze.
+- Przy wczytaniu gry z 1.6 nadmiarowe stanowiska w podpisanej umowie są korygowane zgodnie z przydziałem. Zbyt wysokie oferty w toku wracają do podziału po dwa stanowiska.
+
 ## 1.6 „Kto z kim i za ile” (wersja testowa)
 
 - Nowa większość w trakcie kadencji to teraz rozmowy, a nie jeden rzut kostką. Blok Obywatelski i Prawica Lokalna mówią, czego chcą: stanowisk, inwestycji w swojej dzielnicy (Stare Miasto, Zagórze) i jednego warunku programowego.
