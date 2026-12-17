@@ -778,17 +778,17 @@ const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v=
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
 const VER_NAME='Obiecanki cacanki';
 const DIFF={
- easy:{n:'Samorządowiec',lv:'Poziom łatwy',
+ easy:{n:'Radny Gminy',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
   feat:['dokładne skutki decyzji','wartości liczbowe','dokładne prawdopodobieństwo powodzenia','rozszerzone podpowiedzi','pełne informacje o lojalności','aktualny, podstawowy balans gry'],who:'Dla nowych graczy.',
   show:{fx:'num',loy:'num',loyClub:'num',rel:'num',trait:'num',chance:'num',tz:'num',sup:'num',poll:'full',future:'num',img:'num'},
   mod:{negEv:1,posEv:1,pollErr:1,nego:1,scandal:1,unmet:1,rival:1}},
- normal:{n:'Stary wyjadacz',lv:'Poziom normalny',rec:1,
+ normal:{n:'Starosta Powiatu',lv:'Poziom normalny',rec:1,
   q:'Wiesz już, że jednogłośne poparcie na spotkaniu klubu niekoniecznie oznacza jednogłośne poparcie na sesji rady.',
   feat:['opisowe skutki decyzji','ukryte dokładne zmiany poparcia','przybliżone relacje','opisowe prawdopodobieństwo','kompetencje współpracowników mają znaczenie','część konsekwencji pojawia się z opóźnieniem','dokładne informacje finansowe'],who:'Rekomendowany.',
   show:{fx:'desc',loy:'band',loyClub:'band',rel:'band',trait:'num',chance:'band',tz:'band',sup:'dir',poll:'full',future:'hint',img:'band'},
   mod:{negEv:1,posEv:1,pollErr:1,nego:1,scandal:1,unmet:1,rival:1}},
- hard:{n:'Polska powiatowa',lv:'Poziom trudny',
+ hard:{n:'Prezydent Miasta',lv:'Poziom trudny',
   q:'Prezydent jest szwagrem prezesa spółdzielni, lokalna gazeta należy do dewelopera, a człowiek, któremu najbardziej ufasz, właśnie wyszedł odebrać telefon.',
   feat:['ograniczone informacje','ukryte konsekwencje','niepewna lojalność współpracowników','kompetencje współpracowników jeszcze ważniejsze','mniej precyzyjne sondaże','trudniejsze negocjacje','większe ryzyko kryzysów','mniej podpowiedzi','większe znaczenie mediów i elit'],who:'Dla doświadczonych graczy.',
   show:{fx:'narr',loy:'obs',loyClub:'band',rel:'obs',trait:'band',chance:'obs',tz:'sig',sup:'none',poll:'limited',future:'none',img:'band'},
@@ -797,8 +797,8 @@ const DIFF={
 };
 const DORDER=['easy','normal','hard'];
 /* ================= 1.3 część 2: CECHY OSOBOWOŚCI ================= */
-/* Centralna konfiguracja. n: nazwa, d: opis humorystyczny (widoczny zawsze), e: dokładny efekt (Samorządowiec), q: opis efektu (Stary wyjadacz).
-   Na poziomie Polska powiatowa widać tylko nazwę i opis humorystyczny. Liczby efektów: obiekt TC. */
+/* Centralna konfiguracja. n: nazwa, d: opis humorystyczny (widoczny zawsze), e: dokładny efekt (Radny Gminy), q: opis efektu (Starosta Powiatu).
+   Na poziomie Prezydent Miasta widać tylko nazwę i opis humorystyczny. Liczby efektów: obiekt TC. */
 const TC={media:1.25,celeb:1.2,celebGaffe:.08,celebLive:1.5,baron:1.3,chamb:2,beton:.5,devRel:1.5,devTz:.5,devDrift:1,spol:1.2,spolNep:-5,intrInf:3,
  wyga:1.15,konfl:.8,ideoComp:-4,ideoWin:3,karier:2,malk:2,senior:1.2,seniorVote:.15,seniorD:[0,5],baronVote:.2,biz:1.2,green:1.3,church:1.5,churchDrift:1,
  skarb:.9,orator:2,oratorCamp:1.15,urzedCap:1,loyal:.6,oport:1.5,oportMax:6,unpred:.2};
@@ -1060,7 +1060,7 @@ const PROF={
 const PRM=[['amb','Ambicja','f'],['hon','Uczciwość','f'],['str','Odporność na stres','f'],['pop','Popularność lokalna','f'],['inf','Wpływy wewnętrzne','pl']];
 const PRBL=[['bardzo niska','niska','przeciętna','wysoka','bardzo wysoka'],['bardzo małe','małe','przeciętne','duże','bardzo duże']];
 const prBand5=v=>v<20?0:v<40?1:v<60?2:v<80?3:4;
-/* Polska powiatowa: obserwacje zachowania. [m|ż] = forma męska|żeńska. Co najmniej 2 warianty na próg. */
+/* Prezydent Miasta: obserwacje zachowania. [m|ż] = forma męska|żeńska. Co najmniej 2 warianty na próg. */
 const PRO={
  amb:[['Gdy padają propozycje funkcji, sam[|a] podsuwa kogoś innego.','Na pytanie o listy wyborcze odpowiada, że „miejsce się znajdzie, byle nie pierwsze”.','Nie przychodzi na spotkania, na których dzieli się stanowiska.'],
   ['Funkcje przyjmuje, ale dopiero gdy nikt inny się nie zgłasza.','Rzadko mówi o sobie, częściej o sprawach dzielnicy.','Wyraźnie woli robić niż być wymienian[y|a] z nazwiska.'],
@@ -1460,7 +1460,7 @@ function vProf(){const id=S.ui&&S.ui.prof;if(id==null)return'';const p=pp(id);if
  '<div class="akbody"><div class="akside">'+portrait(p,'m')+'</div><div class="akmain">'+
  '<h3>I. Dane osobowe</h3><table class="akt"><tbody>'+row('Imię i nazwisko',esc(p.name))+row('Wiek',p.age+' l.')+row('Zawód',esc(p.job)+' <span title="prestiż zawodu">'+'★'.repeat(p.pr)+'</span>')+row('Wykształcenie',esc(P?P.edu:'brak danych'))+row('Dzielnica pochodzenia',NAME(p.d))+'</tbody></table>'+
  '<h3>II. Charakterystyka</h3><h4>Cechy osobowości</h4>'+traitsBlock(p)+'<p class="akbio">'+esc(P?gt(p,P.bio):'Akta niekompletne. Sekretariat obiecał uzupełnić je „po sezonie urlopowym”.')+'</p><table class="akt"><tbody>'+ch+'</tbody></table>'+
- (DK()==='hard'?'<p class="small mut">Polska powiatowa: o ludziach wiecie tyle, ile widać na zebraniach.</p>':DK()==='normal'?'<p class="small mut">Ocena przybliżona na podstawie obserwacji klubu.</p>':'')+
+ (DK()==='hard'?'<p class="small mut">Prezydent Miasta: o ludziach wiecie tyle, ile widać na zebraniach.</p>':DK()==='normal'?'<p class="small mut">Ocena przybliżona na podstawie obserwacji klubu.</p>':'')+
  '<h3>III. Kariera polityczna</h3><table class="akt"><tbody>'+row('Mandat',p.radny?gx(p,'radny','radna')+' Rady Miasta Wierzbin':'bez mandatu, działa w klubie')+row('Staż w samorządzie',stazTxt(p))+row('Poprzednia działalność',esc(P?gt(p,P.prev):'brak danych'))+'</tbody></table>'+
  '<h3>IV. Obowiązki</h3>'+profDuties(p)+
  '<h3>V. Oczekiwania</h3><div>'+expText(p)+(p.promise&&!/obietnic/.test(expText(p))?' '+prmTxt(p):'')+'</div>'+
