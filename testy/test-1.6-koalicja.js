@@ -13,7 +13,7 @@ const seats=g=>g.S.council;
  const lo=(g.cOff('BO','pos',0),g.cOff('BO','inv',false),g.cChance('BO'));g.cOff('BO','pos',3);g.cOff('BO','inv',true);assert(g.cChance('BO')>lo,'lepsza oferta = większa szansa');
  assert(g.vRada0().includes('Rozmowy o nowej większości'))}
 /* pełna zgoda: umowa, stanowiska partnerów, rejestr, ekran umowy */
-{const g=game(),S=g.S;g.cStart();for(const k of ['BO','PL']){S.coal.P[k].off={pos:4,inv:1,pol:1}}S.rel.BO=60;S.rel.PL=60;S.cap=60;
+{const g=game(),S=g.S;g.cStart();for(const k of ['BO','PL']){S.coal.P[k].off={pos:2,inv:1,pol:1}}S.rel.BO=60;S.rel.PL=60;S.cap=60;
  let n=0;while(S.coal.st==='talks'&&n++<6){const c=['BO','PL'].find(k=>S.coal.P[k].res==='ctr');if(c)g.cTake(c);else g.cOffer()}
  assert.equal(S.coal.st,'deal');assert(S.gov);assert(S.flipRes&&S.flipRes.doc);assert(g.vCoalDoc().includes('Umowa koalicyjna'));
  const C=S.coal,given=C.parts.flatMap(k=>C.give[k]);assert(given.length>=2);assert.equal(new Set(given).size,given.length,'stanowiska bez powtórzeń');
@@ -32,10 +32,10 @@ const seats=g=>g.S.council;
  if(g.seatsWM()+S.council.PL<16){assert(!S.gov);assert.equal(S.coal.st,'lost');assert(S.lossRes);assert(g.vLoss().includes('Utrata większości'));assert.equal(Object.keys(S.pos).length,0)}
  else assert(!S.coal.parts.includes('BO'))}
 /* zerwanie: bardzo słaba oferta przy złych relacjach */
-{const g=game(),S=g.S;S.rel.BO=-90;S.rel.PL=-90;S.cap=10;g.cStart();for(const k of ['BO','PL'])S.coal.P[k].off={pos:0,inv:0,pol:0};g.cOffer();
+{const g=game(),S=g.S;S.rel.BO=-90;S.rel.PL=-90;S.cap=20;g.cStart();for(const k of ['BO','PL'])S.coal.P[k].off={pos:0,inv:0,pol:0};g.cOffer();
  assert(S.coal.st==='none'&&S.flipRes&&!S.flipRes.ok,'rozmowy upadają');assert(!S.gov)}
 /* kontrpropozycja kosztuje więcej stanowisk */
-{let seen=0;for(let sd=1;sd<40&&!seen;sd++){const g=game(sd),S=g.S;S.rel.BO=10;S.rel.PL=10;S.cap=10;g.cStart();const a=S.coal.P.BO.ask.pos;g.cOffer();const P=S.coal.P&&S.coal.P.BO;if(P&&P.res==='ctr'){seen=1;assert(P.ctr.pos>a);g.cTake('BO');assert.equal(S.coal.P?S.coal.P.BO.terms.pos:S.coal.terms.BO.pos,P.ctr.pos)}}assert(seen,'kontrpropozycja w 40 grach')}
+{let seen=0;for(let sd=1;sd<40&&!seen;sd++){const g=game(sd),S=g.S;S.rel.BO=10;S.rel.PL=10;S.cap=20;g.cStart();const a=S.coal.P.BO.ask.pos;g.cOffer();const P=S.coal.P&&S.coal.P.BO;if(P&&P.res==='ctr'){seen=1;assert(P.ctr.pos>a);g.cTake('BO');assert.equal(S.coal.P?S.coal.P.BO.terms.pos:S.coal.terms.BO.pos,P.ctr.pos)}}assert(seen,'kontrpropozycja w 40 grach')}
 /* warunek BO: bez synekur; warunek PL: mniejszy przyrost funduszu */
 {const g=game(),S=g.S;g.cStart();S.rel.BO=60;S.rel.PL=60;S.cap=60;let n=0;while(S.coal.st==='talks'&&n++<6){const c=['BO','PL'].find(k=>S.coal.P[k].res==='ctr');if(c)g.cTake(c);else g.cOffer()}
  if(S.coal.st==='deal'){if(S.coal.terms.BO&&S.coal.terms.BO.pol)assert(/synekur/.test(g.cLock('dor'))||/prezydent/.test(g.cLock('dor')));}}

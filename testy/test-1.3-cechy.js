@@ -64,8 +64,8 @@ for(const dk of ['easy','hard']){const r=pair(9,P,'chamb',(g,p)=>{g.S.people.for
 // stary wyga i konfliktowy: negocjacje
 {const r=pair(3,P,'wyga',(g,p)=>{p.inf=40;g.A.role(p.id,'prz');g.S.rel.BO=0;g.A.club('BO');return g.S.rel.BO});T('wyga: rozmowy ×1,15',r[1]>=r[0]&&r[1]===Math.max(2,Math.round(r[0]*1.15)),r);
  const r2=pair(3,P,'konfl',(g,p)=>{p.inf=40;g.A.role(p.id,'prz');g.S.rel.BO=0;g.A.club('BO');return g.S.rel.BO});T('konfliktowy: rozmowy ×0,8',r2[1]<=r2[0]&&r2[1]===Math.max(2,Math.round(r2[0]*.8)),r2);
- const f=pair(3,P,'wyga',(g,p)=>{g.A.role(p.id,'prz');g.S.rel.BO=10;g.S.rel.PL=10;g.S.cap=30;return g.chFlip()});T('wyga: szansa przewrotu ×1,15',near(f[1]/f[0],1.15,1e-6),f);
- const f2=pair(3,P,'konfl',(g,p)=>{g.A.role(p.id,'prz');g.S.rel.BO=10;g.S.rel.PL=10;g.S.cap=30;return g.chFlip()});T('konfliktowy: szansa przewrotu ×0,8',near(f2[1]/f2[0],.8,1e-6),f2)}
+ const f=pair(3,P,'wyga',(g,p)=>{g.A.role(p.id,'prz');g.S.rel.BO=10;g.S.rel.PL=10;g.S.cap=30;g.cStart();return g.cChance('BO')});T('wyga: szansa na zgodę BO ×1,15',near(f[1]/f[0],1.15,1e-6),f);
+ const f2=pair(3,P,'konfl',(g,p)=>{g.A.role(p.id,'prz');g.S.rel.BO=10;g.S.rel.PL=10;g.S.cap=30;g.cStart();return g.cChance('BO')});T('konfliktowy: szansa na zgodę BO ×0,8',near(f2[1]/f2[0],.8,1e-6),f2)}
 // ideowiec
 {const r=pair(3,P,'ideo',(g,p)=>{p.loy=60;g.A.cfavor('PL');return p.loy});T('ideowiec: przysługa dla innego klubu −4',near(r[0]-r[1],4),r);
  let done=0;for(let sd=1;sd<60&&!done;sd++){const r2=pair(sd,P,'ideo',(g,p)=>{p.loy=60;g.S.rel.PL=60;g.S.rel.BO=60;const q=g.S.people[0];const L=g.S.log.length;g.A.bill(1,q.id);return[p.loy,/przechodzi/.test(JSON.stringify(g.S.log[0]))]});if(r2[1][1]){done=1;T('ideowiec: przyjęta uchwała +3',near(r2[1][0]-r2[0][0],3),r2)}}T('ideowiec: znaleziono przyjętą uchwałę',done)}
