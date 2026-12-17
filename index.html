@@ -576,7 +576,6 @@ function hiddenBox(){let el=document.getElementById('thid');const g=G(),S=g&&g.S
  el.innerHTML='<b>Ukryte liczby</b> (test)<table>'+g.DIST.map((D,i)=>'<tr><td>'+esc(D.n)+'</td><td>zauf. '+Math.round(S.d[i].trust)+'</td><td>'+pc(c.ds[i].sh.WM||0)+'</td></tr>').join('')+'</table>'+
  'Miasto: WM <b>'+pc(c.city.WM)+'</b> · mandaty: '+Object.entries(c.seats).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')+'<br>Teczka '+Math.round(S.teczka)+' · wizerunek '+Math.round(S.image)+' · lojalność '+Math.round(g.avgLoy())+'<br>Relacje RP '+S.rel.RP+' / BO '+S.rel.BO+' / PL '+S.rel.PL+(S.gov?'<br>Fundusz miasta '+S.cityFund+' mln':'')}
 function download(){const S=G().S;const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-tura'+S.turn+'-'+S.phase+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function loadState(obj){const g=G();const S=obj&&obj.S?obj.S:obj;if(!S||!S.people||!S.d)throw new Error('To nie jest zapis gry.');g.S=S;drawer(false);MSG='';g.save();g.render()}
 function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
 async function fromReport(){const k=String(OPT.kod||'').trim().toUpperCase();if(!k)return;if(!url()){MSG='Brak adresu arkusza zgłoszeń.';refreshPanels();return}
  busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
@@ -739,7 +738,7 @@ const RECRUITS=[
 const RNAMES={k:[['Julia','Zuzanna','Natalia','Weronika','Aleksandra','Oliwia','Martyna','Karolina','Paulina'],['Agnieszka','Iwona','Beata','Monika','Katarzyna','Joanna','Małgorzata','Dorota','Renata','Magdalena','Justyna'],['Danuta','Halina','Krystyna','Elżbieta','Barbara','Wanda','Jadwiga','Bożena','Maria']],
  m:[['Łukasz','Michał','Kamil','Mateusz','Adrian','Damian','Szymon','Przemysław','Jakub'],['Krzysztof','Piotr','Andrzej','Dariusz','Grzegorz','Mariusz','Wojciech','Sławomir','Jacek','Marian','Rafał'],['Stanisław','Henryk','Zbigniew','Kazimierz','Tadeusz','Władysław','Czesław','Józef','Bogdan']]};
 const RSURN=['Wilk','Czajka','Rogal','Biel','Sikora','Grab','Mak','Perz','Wróbel','Zając','Kubiak','Majewski','Szczepański','Dudek','Sadowski','Kalinowski','Michalak','Jasiński','Pawlak','Sobczak','Górecki','Wawrzyniak','Adamczyk','Krajewski','Baran','Chmiel','Stasiak','Kozłowski','Żurek','Mróz','Cieślak','Zawadzki','Rutkowski','Sowiński','Kołodziej','Wieczorek'];
-const recCost=p=>[0,4,7,10][p.pr]||10;
+const recCost=p=>[0,4,7,10][p.pr]??10;
 function mkPool(){
  const used=new Set(PEOPLE0.map(a=>a[0].replace('dr ','').split(' ')[1]));const usedF=new Set(PEOPLE0.map(a=>a[0].replace('dr ','').split(' ')[0]));
  const sur=RSURN.filter(x=>!used.has(x)).sort(()=>R()-.5);
@@ -873,17 +872,18 @@ const PRMST={open:'czeka',kept:'dotrzymana',broken:'niedotrzymana',void:'nieaktu
 /* 1.6: rozmowy i umowa koalicyjna; stary zapis przy władzy działa jak dotąd (bez umowy, bez blokad stanowisk) */
 function migrate17(s){if(s.coal===undefined)s.coal=null;
  const C=s.coal;
- if(C?.st==='deal')for(const k of C.parts){
+ if(C?.st==='deal'&&Array.isArray(C.parts)&&C.give&&C.terms&&C.stab)for(const k of C.parts){
+  if(!C.give[k]||!C.terms[k])continue;
   const n=C.give[k].length;
-  if(C.terms[k].pos>n){C.stab[k]=cl(C.stab[k]-8*(C.terms[k].pos-n),0,100);C.terms[k].pos=n}
+  if(C.terms[k].pos>n){C.stab[k]=cl((C.stab[k]||0)-8*(C.terms[k].pos-n),0,100);C.terms[k].pos=n}
  }
- if(C?.st==='talks'&&Object.values(C.P).filter(p=>p.in).reduce((a,p)=>a+p.off.pos,0)>4){
-  for(const p of Object.values(C.P))if(p.in){p.res=null;p.ctr=null;p.off.pos=2}
+ if(C?.st==='talks'&&C.P&&Object.values(C.P).filter(p=>p&&p.in&&p.off).reduce((a,p)=>a+p.off.pos,0)>4){
+  for(const p of Object.values(C.P))if(p&&p.in&&p.off){p.res=null;p.ctr=null;p.off.pos=2}
   C.r=Math.min(C.r,3);C.msg='Poprzednia oferta przekraczała pulę stanowisk. Sprawdźcie nowy podział.'
  }
  for(const x of s.prm||[])if(x.st==='open'&&x.kind==='stanowisko'&&x.due>10)x.due=10;
  for(const x of s.prm||[])if(x.st==='open'&&x.src==='umowa'&&x.kind==='inwestycja'){
-  if(C?.st==='lost'||(C?.st==='deal'&&(!C.parts.includes(x.to)||x.t<C.t))){x.st='void';x.end=s.turn}
+  if(C?.st==='lost'||(C?.st==='deal'&&Array.isArray(C.parts)&&(!C.parts.includes(x.to)||x.t<C.t))){x.st='void';x.end=s.turn}
   else if(x.due>10)x.due=10
  }
  if(s.lossRes===undefined)s.lossRes=null;return s}
@@ -1604,7 +1604,7 @@ function fsnap(){return{tr:S.d.map(x=>x.trust),rp:S.d.map(x=>x.rp),im:S.image,tz
  loy:Object.fromEntries(act_().map(p=>[p.id,p.loy])),rel:Object.assign({},S.rel),med:Object.assign({},S.media),eli:Object.assign({},S.elite),ids:act_().map(p=>p.id)}}
 function fdiff(a){if(!a)return null;const b=fsnap(),d={},r1=v=>Math.round(v*10)/10;
  const tr=b.tr.map((v,i)=>[i,r1(v-a.tr[i])]).filter(x=>Math.abs(x[1])>=.3);if(tr.length)d.tr=tr;
- const rp=r1(b.rp.reduce((s,v,i)=>s+v-a.rp[i],0)/6);if(Math.abs(rp)>=.1)d.rp=rp;
+ const rp=r1(b.rp.reduce((s,v,i)=>s+v-a.rp[i],0)/DIST.length);if(Math.abs(rp)>=.1)d.rp=rp;
  [['im',.3],['tz',.5],['cap',1],['bud',500],['fund',.5],['ap',1]].forEach(([k,m])=>{const v=b[k]-a[k];if(Math.abs(v)>=m)d[k]=k==='bud'?Math.round(v):r1(v)});
  const loy=Object.keys(b.loy).map(id=>[+id,a.loy[id]==null?null:r1(b.loy[id]-a.loy[id])]).filter(x=>x[1]!=null&&Math.abs(x[1])>=1);if(loy.length)d.loy=loy;
  ['rel','med','eli'].forEach(k=>{const o={};for(const x in b[k]){const v=r1((b[k][x]||0)-(a[k][x]||0));if(Math.abs(v)>=1)o[x]=v}if(Object.keys(o).length)d[k]=o});
@@ -2549,7 +2549,7 @@ const EV={
    {t:'Zachowaj dystans',h:'Zaufanie w dzielnicy −3',r:c=>{trust(c.d,-3);return'Mieszkańcy zapamiętują, kogo nie było.'}}]},
  sparta:{u:1,w:()=>S.turn>=2?1.5:0,src:'TV Wierzbin',title:'Sparta Wierzbin awansowała!',
   text:()=>'Klub awansował do III ligi. Prezes Robert Kłos żąda nowej trybuny za 12 mln zł i pyta, kto go poprze.',
-  opts:[{t:'Poprzyj trybunę',h:'Sparta +15, zaufanie +1 wszędzie, Teczka +3',r:()=>{eli('spa',15);trust('all',1);tz(3);if(S.gov)S.cityFund-=12;return'Kibice skandują nazwę klubu… i waszą.'}},
+  opts:[{t:'Poprzyj trybunę',h:()=>'Sparta +15, zaufanie +1 wszędzie, Teczka +3'+(S.gov?', fundusz miasta −12 mln':''),r:()=>{eli('spa',15);trust('all',1);tz(3);if(S.gov)S.cityFund=Math.max(0,S.cityFund-12);return'Kibice skandują nazwę klubu… i waszą.'}},
    {t:'Najpierw szkoły, potem trybuny',h:'Sparta −10, wizerunek +2 (kto ma u niego etat, może go stracić)',r:()=>{eli('spa',-10);img(2);return'Część kibiców jest wściekła, rodzice zadowoleni.'+refuse('spa')}}]},
  eu:{w:()=>S.gov?2:0,cd:6,src:'Urząd marszałkowski',title:'Nabór na dotację unijną',
   text:()=>'Otwiera się nabór na 60 mln zł dotacji. Wniosek trzeba złożyć w tym półroczu.',
@@ -2604,7 +2604,7 @@ const EV={
    {t:'Nie komentuj',h:'Osiedle Słoneczne −2',r:()=>{trust(1,-2);return'Na grupie osiedlowej ktoś pyta: „a gdzie są nasi radni?”.'}}]},
  boDef:{u:1,w:()=>!S.gov&&S.turn>=3&&S.turn<=8&&S.council.BO>=2?1.5:0,src:'Poufna wiadomość',title:'Radny Bloku Obywatelskiego puka do waszych drzwi',
   text:()=>'Marcin Gaweł, radny BO z Zagórza, nauczyciel WF i trener młodzików, chce przejść do Wspólnego Miasta. Ma jeden warunek: „jedynkę” w Zagórzu w następnych wyborach. Blok Obywatelski się wścieknie.',
-  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};p.joinT=S.turn;fhAdd(p,'przejście z klubu Bloku Obywatelskiego do Wspólnego Miasta');S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz tylko 16 głosów. W ratuszu nerwowo liczą szable.'}},
+  opts:[{t:'Przyjmij go do klubu',h:'+1 radny, relacje z BO −20, zechce „jedynki” w Zagórzu',r:()=>{const p=mkPerson(['Marcin Gaweł',46,'nauczyciel WF, trener młodzików',2,1,2,11,13,14,11,50],201);p.exp={type:'jedynka',d:2,due:10};p.joinT=S.turn;fhAdd(p,'przejście z klubu Bloku Obywatelskiego do Wspólnego Miasta');S.people.push(p);S.council.BO--;rel('BO',-20);return'Rządząca koalicja ma teraz '+(S.council.RP+S.council.BO)+' głosów. W ratuszu nerwowo liczą szable.'}},
    {t:'Odmów i powiedz o tym szefowi BO',h:'Relacje z BO +12',r:()=>{rel('BO',12);return'BO docenia waszą lojalność. Gaweł już mniej.'}},
    {t:'Odmów po cichu',h:'Bez zmian',r:()=>'Gaweł zostaje w BO i będzie to pamiętał.'}]},
  school:{u:1,w:()=>S.turn>=2?1.3:0,src:'Rozmowa w kuluarach',title:'Konkurs na dyrektora szkoły',
@@ -2756,7 +2756,7 @@ const A={
  dues(){if(!spend(1))return;const s=roleHolder('ska');const g=Math.round((20000+(s?s.k*1500:0))*(anyT('bizf')?TC.biz:1));bud(g);log('Zbiórka wśród członków: '+zl(g)+'.','g')},
  camp(d){if(S.turn<9||S.budget<40000||!spend(1))return;bud(-40000);const s=roleHolder('sza');const g=2.2*(1+(s?s.k/40:0))*(has(s,'orator')?TC.oratorCamp:1);S.d[+d].camp+=g;log('Kampania w dzielnicy '+NAME(+d)+'. Siła kampanii +'+g.toFixed(1)+'.','g')},
  bill2(){if(S.turn<9||S.budget<60000||!spend(1))return;bud(-60000);S.d.forEach(x=>x.camp+=1.1);log('Billboardy w całym mieście. Siła kampanii +1,1 wszędzie.','g')},
- debate(){if(S.turn<9||S.f.debate||!spend(1))return;S.f.debate=1;const c=Math.max(...act_().map(p=>p.c));const g=rnd(-4,8)+c/4+(anyT('orator')?TC.orator:0)+(anyT('media')?1:0);img(g);cap(g>3?4:g>0?0:-3);log('Debata w TV Wierzbin. '+(g>3?'Komentatorzy wskazują was jako zwycięzców.':g>0?'Remis, nikt nie zaliczył wpadki.':'Nieudany występ, internet nie wybacza.'),g>0?'g':'b')},
+ debate(){if(S.turn<9||S.f.debate||!act_().length||!spend(1))return;S.f.debate=1;const c=Math.max(...act_().map(p=>p.c));const g=rnd(-4,8)+c/4+(anyT('orator')?TC.orator:0)+(anyT('media')?1:0);img(g);cap(g>3?4:g>0?0:-3);log('Debata w TV Wierzbin. '+(g>3?'Komentatorzy wskazują was jako zwycięzców.':g>0?'Remis, nikt nie zaliczył wpadki.':'Nieudany występ, internet nie wybacza.'),g>0?'g':'b')},
  reveal(){if(!S.f.reserve||S.turn<9||!spend(1))return;S.f.reserve--;rp(-3.5);img(4);cap(5);log('Ujawniacie zachowaną aferę ratusza. Kampania Ruchu Prezydenckiego tonie w tłumaczeniach.','g')},
  poll(){if(S.budget<25000||!spend(1))return;bud(-25000);mkPoll('own');log('Wasz sondaż wewnętrzny jest gotowy (zakładka Sondaże).','e')},
  happ(d,pid){if(en(pp(pid))<1)return tiredP(pp(pid));if(balks(pp(pid)))return;if(S.budget<15000||!spend(1))return;const p=pp(pid);bud(-costT(15000,p));const _u=useP(p),r=R()+p.c/40+(p.age<35?.1:0),fm=fatM(+d,'happ');
@@ -2807,7 +2807,7 @@ function endTurn(){
  {const inc=Math.round(seatsWM()*1)+(S.gov?3:0);cap(inc)}
  // dryf
  S.image*=.85;S.teczka=Math.max(0,S.teczka-2.5);{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
- S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(8,x.rp+(START.RP[i]-3-x.rp)*.12*MOD('rival')+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
+ S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(5,x.rp+(START.RP[i]-3-x.rp)*.12*MOD('rival')+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
   x.low=x.trust<18?x.low+1:0;if(x.trust>45)addSym(i,.2);if(x.low>=2&&!x.rm){x.rm=13;log('W dzielnicy '+NAME(i)+' powstaje komitet Ruch Mieszkańców. Odbierze głosy wszystkim.','b')}});
  if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk===1){trust(d,.3);log('W dzielnicy '+NAME(d)+' przyszliście, ale nie ten, na kogo czekali. Ludzie wzruszają ramionami.','e')}else if(S.f.demOk){trust(d,demKom()?2:1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali'+(demKom()?', i to z kimś, kto zna sprawę z komisji':'')+'.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}S.f.dem=null}
  S.f.rpN=0;dqRun();
@@ -3192,8 +3192,17 @@ function vLoss(){const L=S.lossRes;if(!L)return'';return'<div class="modalbg"><d
 /* ================= ZAPIS ================= */
 /* „Pomiń samouczek”: domyślnie odznaczone, zaznacza się samo po przejściu samouczka */
 function skipTut(v){try{if(v!=null)localStorage.setItem('samorzad-skiptut',v?'1':'0');return localStorage.getItem('samorzad-skiptut')==='1'}catch(e){return false}}
-function save(){try{localStorage.setItem('samorzad-l1',JSON.stringify(S))}catch(e){}}
-function load(){try{const t=localStorage.getItem('samorzad-l1');return t?JSON.parse(t):null}catch(e){return null}}
+const SAVE_K='samorzad-l1',SAVE_BAK='samorzad-l1-bak';
+/* Zapis z kopią zapasową poprzedniego stanu; przy błędzie (limit pamięci, tryb prywatny) gracz dostaje komunikat zamiast cichej utraty postępu. */
+function save(){try{const old=localStorage.getItem(SAVE_K);if(old)localStorage.setItem(SAVE_BAK,old);localStorage.setItem(SAVE_K,JSON.stringify(S));return true}catch(e){try{if(typeof toast==='function')toast('Nie udało się zapisać gry — przeglądarka blokuje pamięć lokalną. Postęp może przepaść po odświeżeniu strony.')}catch(_){}return false}}
+/* Odczyt z fallbackiem na kopię zapasową, gdy główny slot jest uszkodzony. */
+function load(){for(const k of [SAVE_K,SAVE_BAK]){try{const t=localStorage.getItem(k);if(t)return JSON.parse(t)}catch(e){}}return null}
+/* Eksport/import zapisu do pliku — z ekranu startowego, nie tylko z panelu testowego. */
+function exportSave(){const raw=load();if(!raw){toast('Nie ma zapisanego stanu do wyeksportowania.');return}const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S:raw})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-zapis-tura'+raw.turn+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function importSave(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),raw=o&&o.S?o.S:o;if(!saveOk(raw))throw new Error('to nie jest obsługiwany zapis gry');migrate(raw);S=raw;hxTurn();if(S.phase==='intro'||S.phase==='end')S.phase='play';save();render()}catch(e){alert('Nie udało się wczytać zapisu: '+e.message)}};r.readAsText(f.files[0])};f.click()}
+/* Wczytanie stanu z obiektu (plik, zgłoszenie WRZ) — ta sama walidacja i migracja co przy „Kontynuuj”.
+   Uwaga: funkcja żyje w głównym skrypcie, żeby testy node'owe (load.js wyciąga tylko ten blok) też ją widziały. */
+function loadState(obj){const raw=obj&&obj.S?obj.S:obj;if(!raw||!raw.people||!raw.d)throw new Error('To nie jest zapis gry.');if(!saveOk(raw))throw new Error('To nie jest obsługiwana wersja zapisu.');try{migrate(raw)}catch(e){throw new Error('Zapis jest uszkodzony: '+e.message)}S=raw;ties.init(S);S.facs=S.facs||{};hxTurn();if(typeof drawer==='function')drawer(false);if(typeof MSG!=='undefined')MSG='';save();render()}
 
 /* ================= WIDOKI ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3889,7 +3898,7 @@ function armQuotes(){if(QTMR){clearInterval(QTMR);QTMR=null}if(S.phase!=='intro'
 function vIntro(){const has=load(),can=saveOk(has)&&has.phase!=='intro'&&has.phase!=='end';
  return'<div class="bipstart">'+bipBar('Samorząd Manager · gra o władzy lokalnej')+
  '<div class="bipmain"><div class="bipt"><div class="bipcrumb">Strona główna › Gry › Samorząd Manager</div><h1>Samorząd Manager</h1><p class="bipsub">Symulacja klubu radnych w fikcyjnym mieście Wierzbin. Jakiekolwiek podobieństwo do prawdziwych sesji rady jest niestety zamierzone.</p>'+
- '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><label><input type="checkbox" data-a="skiptut" '+(skipTut()?'checked':'')+'> Pomiń samouczek</label></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+' · '+(DIFF[has.diff]||DIFF.easy).n+')</a></p>':'')+'</div>'+
+ '<button class="btn pri big" data-a="start">Rozpocznij grę</button><p class="small"><label><input type="checkbox" data-a="skiptut" '+(skipTut()?'checked':'')+'> Pomiń samouczek</label></p>'+(can?'<p class="small"><a href="#" data-a="cont">Kontynuuj zapisaną grę ('+qlabel(has.turn)+' · '+(DIFF[has.diff]||DIFF.easy).n+')</a></p>':'')+'<p class="small"><a href="#" data-a="export">Wyeksportuj zapis do pliku</a> · <a href="#" data-a="import">Wczytaj zapis z pliku</a></p></div>'+
  '<section class="qbox" aria-label="Cytaty z polskiego samorządu"><div class="qh"><span>Z protokołów, sesji i transmisji</span></div><div id="quote" aria-live="polite">'+quoteHTML(QI)+'</div><div class="qnav"><button class="btn sm" data-a="qprev" aria-label="Poprzedni cytat">‹ poprzedni</button><button class="btn sm" data-a="qnext" aria-label="Następny cytat">następny ›</button></div><p class="qfoot">Wszystkie cytaty są prawdziwe, wypowiedziane przez polskich samorządowców. Źródła przy każdym.</p></section></div>'+TH('intro')+
  '<div class="bipfoot"><span>Wytworzył: Wydział Organizacyjny</span><span>Udostępnił: Biuro Rady Miasta</span><span>Wersja: '+VER+' „'+VER_NAME+'”</span><span>Data wytworzenia: 12.12.2026</span><span>Liczba odwiedzin: 048 213</span><span><a href="#" data-a="credits">Autorzy i licencje muzyki</a></span></div></div>'}
 
@@ -3984,7 +3993,12 @@ function act(a,ds,el){
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
   case 'komOk':if(komErr())return;S.phase='play';KOMS.forEach(K=>komMem(K.k).forEach(p=>fhAdd(p,'członkostwo: '+K.n)));log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
   case 'qprev':showQuote(-1);return;case 'qnext':showQuote(1);return;
-  case 'cont':S=load();if(!saveOk(S)){newGame();S.phase='play'}else{migrate(S);hxTurn()}break;
+  case 'cont':{const raw=load();if(!raw){newGame();break}
+  if(!saveOk(raw)){if(typeof confirm==='function'&&!confirm('Zapis w tej przeglądarce jest niezgodny z tą wersją gry. Rozpocząć nową grę? Dotychczasowy zapis zostanie nadpisany.'))return;newGame();break}
+  try{S=raw;migrate(S);hxTurn()}catch(e){if(typeof alert==='function')alert('Nie udało się wczytać zapisu: '+e.message);newGame()}
+  break}
+ case 'export':exportSave();return;
+ case 'import':importSave();return;
   case 'ysum':S.yr.step='plan';break;
   case 'yok':if(!confirmPlan())return;break;
   case 'newgame':S.phase='intro';render();return;
@@ -4096,7 +4110,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
