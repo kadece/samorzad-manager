@@ -76,11 +76,13 @@ function campaign(G,name){const S=G.S,C=S.camp;
  G.act('cnext',{});if(S.camp.step!=='events'){throw new Error('camp stuck '+G.campErr(S.camp.step))}
  while(S.camp.step==='events'){const e=G.CEV[S.camp.ev[S.camp.evi]];let i=e.o.findIndex(o=>!o.need||o.need());G.act('cev',{i});G.act('cevok',{})}
  G.act('cnext',{})}
-function election(G){const S=G.S;S.elec.shown=6;const s=S.elec.r.seats;
+function election(G){const S=G.S;S.elec.shown=7;const s=S.elec.r.seats;
  if(s.WM>=16){G.negotiate();return}
  const combos=[['RP'],['BO'],['PL'],['BO','PL'],['RP','BO'],['RP','PL']];
- for(let t=0;t<3&&S.phase==='election';t++){let bestC=null,bv=-1;
-  for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*G.chance(k),1);if(v>bv){bv=v;bestC=c}}
+ for(let t=0;t<2&&S.phase==='election';t++){
+  if(S.elec.bid&&process.env.NO_BID!=='1'){G.acceptBid();return}
+  let bestC=null,bv=-1;
+  for(const c of combos){if(s.WM+c.reduce((a,k)=>a+s[k],0)<16)continue;c.forEach(k=>S.elec.offer[k]=2);const v=c.reduce((a,k)=>a*G.chance(k,2,c),1);if(v>bv){bv=v;bestC=c}}
   if(!bestC){G.finishLose();return}
   Object.keys(S.elec.sel).forEach(k=>S.elec.sel[k]=bestC.includes(k));G.negotiate()}}
 function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame();if(process.env.DIFF)G.S.diff=process.env.DIFF;G.act('go',{});if(G.S.phase==='kom'){const rad=G.S.people.filter(p=>p.radny&&!p.gone);const K=['rew','bud','inf','zdr','kul'];rad.forEach((p,i)=>{const el={checked:true};G.change('komT',{k:K[i%5],p:String(p.id)},el)});G.act('komOk',{})}G.S.phase='play';let guard=0;const tr={};

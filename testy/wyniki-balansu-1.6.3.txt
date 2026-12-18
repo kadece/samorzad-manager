@@ -1,0 +1,23 @@
+# Samorząd Manager 1.6.3 · 18 grudnia 2026 · Node 24.24.0
+# node testy/bot.js index.html 150
+# 14 strategii po 150 kampanii na poziomie Radny Gminy. Ziarna 1000 + 7919 * i, i od 0 do 149.
+# Każda strategia była uruchamiana osobno, bez BOT_FAC. Strategia mieszana korzysta z generatora gry.
+# Przyjęcie każdej gwarancji: 941 wygranych (759 zwykłych, 182 kosztowne), 1154 bez umowy, 5 rozpadów.
+# NO_BID=1 przy tych samych ziarnach: 883 wygrane, 1212 bez umowy, 5 rozpadów.
+# WM i BO mają razem przynajmniej 16 mandatów w 270 z 2095 wyborów. BO średnio 5,5 mandatu.
+# Przy 11 mandatach WM bez umowy kończy się 3/184 kampanii z gwarancjami oraz 35/184 przy ich odrzucaniu.
+# Są to wyniki strategii botów. Nie opisują prawdopodobieństwa wygranej gracza.
+nic            wygr  15% mand   7.4 udział  25.0 zauf 38.9 RP 34.8 tecz 3 przewrót 0% słupy 18.3 symp 10.4 relBO/PL 10/-15 {"koalicja":23,"bez":126,"rozpad":1} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+spotkania      wygr  85% mand  10.6 udział  31.2 zauf 53.8 RP 34.6 tecz 1 przewrót 0% słupy 0.0 symp 27.8 relBO/PL 8/-12 {"koalicja":84,"cena":44,"bez":22} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+happeningi     wygr  29% mand   7.7 udział  25.5 zauf 41.0 RP 34.8 tecz 3 przewrót 0% słupy 16.4 symp 12.3 relBO/PL 10/-14 {"bez":106,"koalicja":43,"rozpad":1} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+teren          wygr  83% mand  10.8 udział  32.2 zauf 52.7 RP 33.6 tecz 2 przewrót 0% słupy 0.4 symp 27.5 relBO/PL 14/-22 {"cena":53,"koalicja":72,"bez":25} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+dogadywanie    wygr  36% mand   7.9 udział  26.0 zauf 40.4 RP 34.9 tecz 2 przewrót 0% słupy 8.7 symp 20.2 relBO/PL 36/23 {"bez":96,"koalicja":54} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+lapowki        wygr  11% mand   7.6 udział  25.2 zauf 32.3 RP 34.9 tecz 100 przewrót 0% słupy 17.1 symp 9.7 relBO/PL 7/0 {"bez":133,"koalicja":17} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+lapowki_umiar  wygr  46% mand   9.4 udział  29.4 zauf 45.3 RP 35.0 tecz 78 przewrót 0% słupy 0.0 symp 27.7 relBO/PL 5/-7 {"bez":81,"koalicja":69} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+media          wygr  25% mand   7.9 udział  25.8 zauf 36.9 RP 34.7 tecz 1 przewrót 0% słupy 18.4 symp 10.1 relBO/PL 10/-17 {"bez":111,"koalicja":38,"rozpad":1} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+atak           wygr  11% mand   7.3 udział  24.1 zauf 34.6 RP 21.4 tecz 97 przewrót 0% słupy 19.4 symp 10.1 relBO/PL 10/-24 {"bez":132,"koalicja":17,"rozpad":1} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+interpelacje   wygr  42% mand   8.7 udział  27.2 zauf 37.1 RP 29.0 tecz 2 przewrót 0% słupy 18.4 symp 10.4 relBO/PL 9/-18 {"bez":87,"koalicja":58,"cena":5} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+kasa_kampania  wygr  25% mand   8.5 udział  27.1 zauf 35.0 RP 34.8 tecz 5 przewrót 0% słupy 19.2 symp 10.4 relBO/PL 16/-23 {"bez":112,"koalicja":34,"cena":4} historie 2.6/2.6 utrata większości 0% ultimata 0.00
+dobry          wygr  75% mand   9.3 udział  28.8 zauf 45.3 RP 31.8 tecz 1 przewrót 0% słupy 5.7 symp 22.8 relBO/PL 31/35 {"bez":37,"koalicja":88,"cena":24,"rozpad":1} historie 3.0/3.0 utrata większości 0% ultimata 0.00
+wladza         wygr  74% mand   9.5 udział  29.2 zauf 49.0 RP 34.7 tecz 1 przewrót 0% słupy 0.0 symp 28.3 relBO/PL 33/21 {"koalicja":86,"bez":39,"cena":25} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+mieszana       wygr  69% mand  10.2 udział  31.3 zauf 50.2 RP 33.9 tecz 7 przewrót 1% słupy 0.0 symp 27.7 relBO/PL 15/-4 {"cena":27,"koalicja":76,"bez":47} historie 2.9/2.9 utrata większości 0% ultimata 0.00
