@@ -1,0 +1,21 @@
+# Baseline balansu PO poprawkach fazy 6 (runProjects: jedno naliczenie efektu i kosztu;
+# fundusz miasta zachowuje saldo przy zmianie władzy; usunięcie martwego ri(-4,4) — zmiana strumienia RNG).
+# Wyścig prezydencki BEZ zmian mechaniki (oryginalna narracja: urzędujący wygrywa w tej kadencji).
+# Komenda: node testy/bot.js index.html 150
+# Uwaga: nazwa pliku zakłada kolejny numer wersji 1.6.2 — przy nadaniu wersji przemianować wg konwencji.
+# Format kolumn jak w poprzednich baseline'ach: strategia, wygrane %, mandaty, udział %, zaufanie,
+# RP, teczka, przewrót %, słupy, sympatycy, relBO/PL, rozstrzygnięcia, historie, utrata większości, ultimata.
+nic            wygr  21% mand   7.8 udział  25.1 zauf 38.8 RP 34.9 tecz 3 przewrót 0% słupy 18.4 symp 10.5 relBO/PL 11/-17 {"bez":119,"koalicja":31} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+spotkania      wygr  70% mand  11.0 udział  31.5 zauf 55.3 RP 34.7 tecz 1 przewrót 0% słupy 0.0 symp 28.0 relBO/PL 11/-16 {"koalicja":105,"bez":45} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+happeningi     wygr  33% mand   8.1 udział  25.4 zauf 40.8 RP 34.8 tecz 3 przewrót 0% słupy 16.5 symp 12.2 relBO/PL 11/-16 {"bez":100,"koalicja":49,"rozpad":1} historie 2.6/2.6 utrata większości 0% ultimata 0.00
+teren          wygr  47% mand  10.7 udział  31.2 zauf 50.7 RP 33.6 tecz 2 przewrót 0% słupy 0.9 symp 27.0 relBO/PL 16/-29 {"bez":80,"koalicja":70} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+dogadywanie    wygr  28% mand   7.9 udział  25.6 zauf 39.6 RP 34.8 tecz 2 przewrót 0% słupy 14.1 symp 14.8 relBO/PL 35/22 {"bez":108,"koalicja":42} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+lapowki        wygr   9% mand   8.1 udział  25.2 zauf 32.3 RP 35.0 tecz 100 przewrót 0% słupy 16.9 symp 9.9 relBO/PL 3/3 {"bez":136,"koalicja":14} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+lapowki_umiar  wygr  61% mand  10.2 udział  29.7 zauf 47.3 RP 35.1 tecz 79 przewrót 0% słupy 0.0 symp 27.5 relBO/PL 2/-6 {"koalicja":92,"bez":58} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+media          wygr  29% mand   8.2 udział  25.7 zauf 36.7 RP 34.8 tecz 1 przewrót 0% słupy 18.3 symp 10.1 relBO/PL 12/-19 {"bez":106,"koalicja":43,"rozpad":1} historie 2.9/2.9 utrata większości 0% ultimata 0.00
+atak           wygr  11% mand   6.9 udział  23.9 zauf 34.6 RP 21.5 tecz 97 przewrót 0% słupy 19.0 symp 9.9 relBO/PL 11/-14 {"bez":130,"koalicja":17,"rozpad":3} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+interpelacje   wygr  45% mand   9.3 udział  27.4 zauf 37.3 RP 29.0 tecz 2 przewrót 0% słupy 18.4 symp 10.5 relBO/PL 11/-18 {"koalicja":68,"bez":82} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+kasa_kampania  wygr  25% mand   8.8 udział  27.1 zauf 34.7 RP 34.9 tecz 5 przewrót 0% słupy 19.2 symp 10.4 relBO/PL 18/-24 {"bez":112,"koalicja":38} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+dobry          wygr  79% mand   9.9 udział  29.1 zauf 45.0 RP 31.8 tecz 1 przewrót 0% słupy 5.8 symp 22.9 relBO/PL 31/35 {"koalicja":118,"bez":32} historie 2.8/2.8 utrata większości 0% ultimata 0.00
+wladza         wygr  75% mand  10.2 udział  29.9 zauf 50.5 RP 34.6 tecz 1 przewrót 0% słupy 0.0 symp 28.1 relBO/PL 34/22 {"koalicja":112,"bez":38} historie 2.7/2.7 utrata większości 0% ultimata 0.00
+mieszana       wygr  64% mand  10.0 udział  29.5 zauf 48.9 RP 33.5 tecz 8 przewrót 1% słupy 0.0 symp 27.7 relBO/PL 15/-0 {"koalicja":96,"bez":54} historie 2.8/2.8 utrata większości 0% ultimata 0.00
