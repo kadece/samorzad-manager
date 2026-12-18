@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.7.0 „Proszę państwa o spokój” · 18 grudnia 2026
+
+- W zakładce Rada co półrocze pojawia się opcjonalny projekt WM. Możecie uzgodnić poprawkę z PL, zarządzić dyscyplinę albo delegować głosowanie. Projekt kosztuje 1 PA. Wynik wpływa na kapitał i zaufanie w dzielnicy.
+- Sala ma 31 miejsc. Do kworum potrzeba 16 obecnych. Remis oznacza odrzucenie projektu. Protokół pokazuje głos każdej osoby i nieobecności. Animację można pominąć.
+- Po zwycięstwie można rozpocząć prolog II kadencji. Nowa rada głosuje nad podziałem odpowiedzialności, programem większości oraz budżetem. Wyniki i stosunek WM do umowy wpływają na spójność większości. Gra zachowuje wynik pierwszej kadencji i protokoły. Prolog kończy się podsumowaniem trzech głosowań.
+- Z ekranu startowego można wznowić także wygraną z 1.6.3, jeśli zapis nadal znajduje się w przeglądarce. Przed rozpoczęciem innej gry warto wyeksportować zapis.
+
 ## 1.6.3 „Cena większości” · 18 grudnia 2026
 
 - Po pierwszej odmowie możecie dostać wiążącą ofertę. Jeden partner musi dać wam łącznie 16 mandatów, a Teczka musi mieć mniej niż 30 punktów. Potrzebujecie 11 mandatów i średniego zaufania co najmniej 45 albo 10 mandatów i co najmniej 60% szans z tym partnerem przy ofercie dwóch stanowisk.
