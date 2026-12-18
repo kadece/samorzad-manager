@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.6.3 „Cena większości” · 18 grudnia 2026
+
+- Po pierwszej odmowie możecie dostać wiążącą ofertę. Jeden partner musi dać wam łącznie 16 mandatów, a Teczka musi mieć mniej niż 30 punktów. Potrzebujecie 11 mandatów i średniego zaufania co najmniej 45 albo 10 mandatów i co najmniej 60% szans z tym partnerem przy ofercie dwóch stanowisk.
+- Gwarancja kosztuje fotel zastępcy prezydenta, dwa miejsca w radach nadzorczych i ustępstwo programowe. Za takie zwycięstwo dostaniecie najwyżej dwie gwiazdki. Gra zapisuje warunki umowy. Kolejna kadencja pozostaje w przygotowaniu.
+- Możecie odrzucić ofertę i podjąć drugą próbę. Największy klub ma premię w pierwszej rundzie. Liczą się wspólne rządy i realizacja obiecanych inwestycji.
+- BO zyskuje część poparcia RP i chętniej współpracuje z WM. Przy udziale PL oczekuje więcej stanowisk. Od czwartego spotkania w półroczu zaufanie mieszkańców rośnie wolniej.
+- Sześć finałów wyborczych uwzględnia m.in. samodzielną większość, cenę kompromisu i utratę władzy.
+
 ## 1.6.2 „Rachunki się zgadzają” · 18 grudnia 2026
 
 - Projekty naliczają koszt, dotację i efekt raz na półrocze. Plan, prognoza i ekran finansów pokazują te same kwoty. Odrzucony plan nie zmienia koordynatorów ani stażu projektów.
