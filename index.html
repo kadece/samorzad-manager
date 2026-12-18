@@ -147,7 +147,7 @@ th{font-family:Rubik,sans-serif}
 .banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--lemon);border:2px solid var(--ink);border-radius:14px;padding:10px 14px}.banner p{margin:0;flex:1 1 260px}
 .note{background:#fde4d8;border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0 0}.note.soft{background:#fff3cc;border-color:var(--warn)}
 /* portrety: prostokątne kadry 3:4 (popiersie) */
-.pt{display:inline-block;flex:none;overflow:hidden;background:var(--chip);vertical-align:middle}.pt svg,.pt img{display:block;width:100%;height:100%;object-fit:cover}
+.pt-aged{position:relative}.pt{display:inline-block;flex:none;overflow:hidden;background:var(--chip);vertical-align:middle}.pt svg,.pt img{display:block;width:100%;height:100%;object-fit:cover}
 .pt-s{width:72px;height:96px;border-radius:10px;border:2px solid var(--ink)}.pt img{object-position:50% 12%}.pt-ini{display:inline-grid;place-items:center;font-weight:700;font-size:22px;color:var(--ink)}
 .pt-m{width:150px;height:200px;border-radius:12px;border:3px solid var(--ink)}
 .gone-row{display:flex;flex-wrap:wrap;gap:8px}.gone-row .pt{filter:grayscale(1);opacity:.8}
@@ -3628,7 +3628,7 @@ function agePortrait(p,cls){
  const kamila=ageKeys[index]==='kamila-dziedzic';
  const sheet=kamila?'kamila':1+Math.floor(index/4);
  const col=kamila?row%2:index%4,y=kamila?Math.floor(row/2):row,size=kamila?204:408;
- return '<span class="'+cls+'" style="position:relative"><img src="portrety/wiek/'+sheet+'.webp" style="position:absolute;max-width:none;width:'+size+'%;height:'+size+'%;left:-'+(col*102+1)+'%;top:-'+(y*102+1)+'%;object-fit:fill" alt="Portret: '+esc(p.name)+'" loading="lazy" decoding="async"></span>';
+ return '<span class="'+cls+' pt-aged"><img src="portrety/wiek/'+sheet+'.webp" style="position:absolute;max-width:none;width:'+size+'%;height:'+size+'%;left:-'+(col*102+1)+'%;top:-'+(y*102+1)+'%;object-fit:fill" alt="Portret: '+esc(p.name)+'" loading="lazy" decoding="async"></span>';
 }
 function portrait(p,sz){const cls='pt pt-'+sz,aged=agePortrait(p,cls);if(aged)return aged;const im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'"'+ptSet(im)+' sizes="'+({s:'72px',m:'150px',e:'180px'}[sz]||'150px')+'" alt="Portret: '+esc(p.name)+'" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
  const h=hsh(p.name),f=fem(p),skin=['#f2c9a5','#e8b98f','#f6d7bf','#d6a57c'][h%4],hair=p.age>=56?'#b9b4ad':['#2e3a40','#6b4a2b','#a0522d','#c9a063','#3d2b1f'][h%5],shirt=['#2e3a40','#456b7a','#7a4e6b','#5b6b3a','#8a5a44'][(h>>>3)%5];
