@@ -1,5 +1,15 @@
 # Dziennik zmian
 
+## 1.6.2 „Rachunki się zgadzają” · 18 grudnia 2026
+
+- Projekty naliczają koszt, dotację i efekt raz na półrocze. Plan, prognoza i ekran finansów pokazują te same kwoty. Odrzucony plan nie zmienia koordynatorów ani stażu projektów.
+- Prezydent może przeciągnąć BO na swoją stronę tylko wtedy, gdy BO współrządzi z wami. Po odejściu klubu gra sprawdza, czy pozostało 16 głosów, i rozlicza umowę.
+- Przy pierwszym przejęciu władzy dostajecie 30 mln zł. Po powrocie do władzy zachowujecie poprzednie saldo, nawet gdy wynosi zero. Wydarzenie Sparty pokazuje koszt trybuny i wymaga 12 mln zł, gdy płaci miasto.
+- Z ekranu startowego można eksportować i importować zapisy. Gra sprawdza dane przed wczytaniem, uzupełnia brakujące informacje o starszych koalicjach i sięga po kopię zapasową, jeśli głównego zapisu nie można odczytać.
+- Przy każdym nowym zgłoszeniu sami decydujecie, czy dołączyć stan gry.
+- Poprawiliśmy kontrast, obsługę mapy z klawiatury i przyciski na telefonach. Portrety i ilustracje ładują się w miarę potrzeb. Dźwięk rusza po pierwszej interakcji.
+- Bot sprawdza projekty bez zmiany gry i korzysta z tych samych warunków wyboru co gracz. Wyniki 2100 symulacji są w `testy/wyniki-balansu-1.6.2.txt`. Zasady wyścigu prezydenckiego pozostają bez zmian.
+
 ## 1.6.1 „Umów należy dotrzymywać”
 
 - Rozmowy wymagają 20 punktów kapitału. Płacicie 10 przy rozpoczęciu i 10 przy podpisaniu. Podgląd szans uwzględnia odpowiedzi obu klubów, a oferty i kontrpropozycje korzystają ze wspólnej puli czterech stanowisk.

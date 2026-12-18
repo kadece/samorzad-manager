@@ -461,7 +461,7 @@ const B=(function(){
  };
  function yearPlan(g,name){const S=g.S;g.act('ysum',{});const sel=S.yr.sel;const free=people(g).filter(p=>!Object.values(sel).includes(p.id));
   const want={lapowki:['biz','rwl'],wladza:['rwl','dyz'],mieszana:['dyz','fun','fmo'],dobry:['dyz','fun']}[name]||[];
-  for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!g.confirmPlanDry()){delete sel[id]}}
+  for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!g.confirmPlanDry()){delete sel[id];free.unshift(p)}}
   if(!g.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)g.confirmPlan()}
   if(S.phase==='year')S.phase='play'}
  function campaign(g,name){const S=g.S,C=S.camp;
@@ -502,7 +502,7 @@ const B=(function(){
 
 /* ================= PANEL TESTOWY ================= */
 let MSG='',BUSY=false;
-function forceGov(S,g){if(S.gov)return;S.gov=true;S.cityFund=Math.max(S.cityFund||0,30);g.log('[TEST] Przewrót wymuszony z panelu testowego: Wspólne Miasto współrządzi.','g')}
+function forceGov(S,g){if(S.gov)return;if(!S.f.wasGov)S.cityFund=30;S.f.wasGov=1;S.gov=true;g.log('[TEST] Przewrót wymuszony z panelu testowego: Wspólne Miasto współrządzi.','g')}
 function applyRes(){const g=G(),S=g.S;if(!S)return;const n=v=>v!==''&&v!=null&&!isNaN(+v);
  if(n(OPT.budget))S.budget=+OPT.budget;if(n(OPT.cap))S.cap=+OPT.cap;if(n(OPT.ap))S.ap=+OPT.ap;if(n(OPT.teczka))S.teczka=+OPT.teczka;if(n(OPT.image))S.image=+OPT.image;
  ['RP','BO','PL'].forEach(k=>{if(n(OPT['r'+k]))S.rel[k]=+OPT['r'+k]});
@@ -575,9 +575,9 @@ function hiddenBox(){let el=document.getElementById('thid');const g=G(),S=g&&g.S
  el.innerHTML='<b>Ukryte liczby</b> (test)<table>'+g.DIST.map((D,i)=>'<tr><td>'+esc(D.n)+'</td><td>zauf. '+Math.round(S.d[i].trust)+'</td><td>'+pc(c.ds[i].sh.WM||0)+'</td></tr>').join('')+'</table>'+
  'Miasto: WM <b>'+pc(c.city.WM)+'</b> · mandaty: '+Object.entries(c.seats).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')+'<br>Teczka '+Math.round(S.teczka)+' · wizerunek '+Math.round(S.image)+' · lojalność '+Math.round(g.avgLoy())+'<br>Relacje RP '+S.rel.RP+' / BO '+S.rel.BO+' / PL '+S.rel.PL+(S.gov?'<br>Fundusz miasta '+S.cityFund+' mln':'')}
 function download(){const S=G().S;const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-tura'+S.turn+'-'+S.phase+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
+function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{G().loadState(JSON.parse(r.result));drawer(false);MSG=''}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
 async function fromReport(){const k=String(OPT.kod||'').trim().toUpperCase();if(!k)return;if(!url()){MSG='Brak adresu arkusza zgłoszeń.';refreshPanels();return}
- busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k)+'&tester='+encodeURIComponent(ls.get('samorzad-tester','')));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
+ busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k)+'&tester='+encodeURIComponent(ls.get('samorzad-tester','')));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');G().loadState(JSON.parse(j.stan));drawer(false);MSG=''}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
 
 /* ================= ZGŁOŚ UWAGĘ ================= */
 const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:false,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
@@ -623,7 +623,7 @@ async function send(){const opis=ZG.opis.trim();if(opis.length<5){ZG.err='Opisz 
  ZG.sending=true;ZG.err='';zgl();const c=ctxInfo();let stan=null;if(ZG.stan){try{stan=JSON.stringify(G().S)}catch(e){}}
  ls.set('samorzad-podpis',ZG.podpis);
  try{const r=await fetch(url(),{method:'POST',body:JSON.stringify({akcja:'dodaj',tester:tester(),typ:ZG.typ,opis,podpis:ZG.podpis.trim(),kontekst:ctxLine(c)+' · wersja '+c.wersja,stan})});const j=await r.json();if(!j.ok)throw new Error(j.blad||'błąd serwera');
-  ZG.ok=j;ZG.opis='';const k=myCodes();k.push(j.kod);ls.set('samorzad-zgl-kody',k);
+  ZG.ok=j;ZG.stan=false;ZG.opis='';const k=myCodes();k.push(j.kod);ls.set('samorzad-zgl-kody',k);
  }catch(e){ZG.err='Nie udało się wysłać ('+e.message+'). Spróbuj za chwilę.'}
  ZG.sending=false;zgl()}
 function badge(){document.querySelectorAll('[data-t="zopen"] .tdot').forEach(e=>e.remove());if(ZG.unseen)document.querySelectorAll('[data-t="zopen"]').forEach(b=>b.insertAdjacentHTML('beforeend','<span class="tdot">nowa odpowiedź</span>'))}
@@ -650,12 +650,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b
   case'ev':{const S=g.S,n=S.pending.length;g.addEv(OPT.ev);if(S.pending.length===n){MSG='Wydarzenie „'+OPT.ev+'” nie może teraz wystąpić (warunki niespełnione).';refreshPanels();return}MSG='';S.showEv=true;drawer(false);g.save();g.render();break}
   case'dl':download();break;case'ul':upload();break;case'fromrep':fromReport();break;
   case'dopen':MSG='';drawer(true);break;case'dclose':drawer(false);break;
-  case'zopen':ZG.ok=null;ZG.err='';ZG.tab=ZG.unseen?'my':'new';zgl(true);if(ZG.tab==='my')fetchList(true);break;
+  case'zopen':ZG.stan=false;ZG.ok=null;ZG.err='';ZG.tab=ZG.unseen?'my':'new';zgl(true);if(ZG.tab==='my')fetchList(true);break;
   case'zclose':zgl(false);break;
   case'ztab':ZG.tab=x;ZG.err='';zgl();if(x==='my')fetchList(true);break;
   case'ztyp':ZG.typ=x;zgl();break;
   case'zsend':send();break;
-  case'znew':ZG.ok=null;zgl();break;
+  case'znew':ZG.stan=false;ZG.ok=null;zgl();break;
   case'zrefresh':fetchList(true);break;
   case'zaddkod':{const k=ZG.kod.trim().toUpperCase();if(!/^WRZ-[A-Z0-9]{4}$/.test(k)){ZG.err='Kod wygląda tak: WRZ-7K3Q.';zgl();return}const c=myCodes();if(!c.includes(k))c.push(k);ls.set('samorzad-zgl-kody',c);ZG.kod='';fetchList(true);break}
  }});
@@ -756,7 +756,7 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.6.1',SAVE_V=13;
+const VER='1.6.2',SAVE_V=13;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  coal:{start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2}, // 1.6: rozmowy koalicyjne, umowa i stabilność
@@ -775,7 +775,7 @@ const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v=
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
-const VER_NAME='Obiecanki cacanki';
+const VER_NAME='Rachunki się zgadzają';
 const DIFF={
  easy:{n:'Radny Gminy',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
@@ -870,13 +870,43 @@ const PRMSRC={umowa:'w umowie koalicyjnej',gabinet:'w odpowiedzi w Gabinecie',ro
 const PRMST={open:'czeka',kept:'dotrzymana',broken:'niedotrzymana',void:'nieaktualna'};
 /* 1.5: stan łańcuchów wydarzeń */
 /* 1.6: rozmowy i umowa koalicyjna; stary zapis przy władzy działa jak dotąd (bez umowy, bez blokad stanowisk) */
-function migrate17(s){if(s.coal===undefined)s.coal=null;
- const C=s.coal;
- if(C?.st==='deal'&&Array.isArray(C.parts)&&C.give&&C.terms&&C.stab)for(const k of C.parts){
-  if(!C.give[k]||!C.terms[k])continue;
-  const n=C.give[k].length;
-  if(C.terms[k].pos>n){C.stab[k]=cl((C.stab[k]||0)-8*(C.terms[k].pos-n),0,100);C.terms[k].pos=n}
+function migrate17(s){
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ let C=obj(s.coal)?s.coal:null;
+ if(!Number.isFinite(s.cityFund))s.cityFund=0;
+ if(s.gov||C?.st==='lost'||C?.st==='deal'||s.cityFund>0)s.f.wasGov=1;
+ // Starszy zapis po powrocie BO do prezydenta mógł mieć nieaktualną umowę.
+ if(C?.st==='deal'&&!s.gov){
+  C={st:'lost',t:s.turn,why:'Powrót do opozycji'};
+  s.flipRes=null;
+  for(const m of s.msgs||[])if(m.id==='koalicja'&&m.st==='new')m.st='void'
  }
+ if(C?.st==='deal'){
+  if(!Array.isArray(C.parts)||!C.parts.length||C.parts.some(k=>!CP.includes(k)))throw new Error('Brak składu koalicji.');
+  C.parts=[...new Set(C.parts)];
+  for(const key of ['give','terms','stab','r0','reT'])if(!obj(C[key]))C[key]={};
+  const taken=new Set();
+  for(const k of C.parts){
+   C.give[k]=(Array.isArray(C.give[k])?C.give[k]:[]).filter(id=>{
+    if(!CPREF[k].includes(id)||taken.has(id))return false;
+    taken.add(id);return true
+   });
+   if(!obj(C.terms[k]))C.terms[k]={inv:0,pol:0};
+   if(!Number.isFinite(C.terms[k].pos))C.terms[k].pos=C.give[k].length;
+   if(!Number.isFinite(C.stab[k]))C.stab[k]=BAL.coal.stab0;
+   if(!Number.isFinite(C.r0[k]))C.r0[k]=s.rel[k];
+   const n=C.give[k].length;
+   C.stab[k]=cl(C.stab[k]-8*Math.max(0,C.terms[k].pos-n),0,100);
+   C.terms[k].pos=n
+  }
+  if(!Number.isFinite(C.t))C.t=1;
+  if(C.ult&&(!C.parts.includes(C.ult.k)||!Number.isFinite(C.ult.due)))C.ult=null
+ }
+ if(C?.st==='talks'&&(!obj(C.P)||!Object.keys(C.P).length||!Number.isInteger(C.r)||
+    Object.entries(C.P).some(([k,p])=>!CP.includes(k)||!obj(p?.off)||!obj(p.ask)||
+      !Number.isInteger(p.off.pos)||p.off.pos<0||p.res==='ok'&&!obj(p.terms)||p.res==='ctr'&&!obj(p.ctr))))
+  throw new Error('Brakuje danych negocjacji.');
+ s.coal=C;
  if(C?.st==='talks'&&C.P&&Object.values(C.P).filter(p=>p&&p.in&&p.off).reduce((a,p)=>a+p.off.pos,0)>4){
   for(const p of Object.values(C.P))if(p&&p.in&&p.off){p.res=null;p.ctr=null;p.off.pos=2}
   C.r=Math.min(C.r,3);C.msg='Poprzednia oferta przekraczała pulę stanowisk. Sprawdźcie nowy podział.'
@@ -2001,8 +2031,8 @@ function bud(v){const b0=S.budget;S.budget=Math.max(0,S.budget+v);const d=S.budg
 const sumO=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 /* projekty: koszty i wpływy na półrocze (projekty zawieszone nic nie kosztują) */
 const projLive=()=>S.proj.filter(p=>!p.susp);
-const projCost=ps=>ps.reduce((s,p)=>s+Math.max(0,PROJ[p.id].up*2),0);
-const projInc=ps=>ps.reduce((s,p)=>s+Math.max(0,-PROJ[p.id].up*2),0);
+const projCost=ps=>ps.reduce((s,p)=>s+Math.max(0,PROJ[p.id].up),0);
+const projInc=ps=>ps.reduce((s,p)=>s+Math.max(0,-PROJ[p.id].up),0);
 const debtAt=t=>(S.debt||[]).filter(d=>d.t===t).reduce((s,d)=>s+d.v,0);
 /* przewidywane wpływy: średnia ze składek i darczyńców z ostatnich półroczy (bez gwarancji) */
 function predInc(){const rows=(S.fin||[]).filter(r=>r.t<S.turn).slice(-BAL.fin.histN);if(!rows.length)return 0;return Math.round(rows.reduce((s,r)=>s+(r.inc['składki członków']||0)+(r.inc['darczyńcy']||0),0)/rows.length/1000)*1000}
@@ -2118,7 +2148,7 @@ function vFinanse(){const ps=projLive(),L_=liq(),mx=maxAP();
  const histT='<div class="card"><h3>Historia finansów klubu</h3><div class="scroll"><table class="stack"><thead><tr><th>Półrocze</th><th class="n">Na start</th><th class="n">Wpływy</th><th class="n">Wydatki</th><th class="n">Na koniec</th><th>Szczegóły</th></tr></thead><tbody>'+
   (hist.length?hist.map(r=>{const end=r.end!=null?r.end:S.budget;return'<tr><td data-l="Półrocze" style="white-space:nowrap">'+(r.t===S.turn&&S.phase==='play'?'<b>'+qlabel(r.t)+'</b> <span class="small mut">trwa</span>':qlabel(r.t))+'</td><td data-l="Na start" class="n">'+zl(r.start)+'</td><td data-l="Wpływy" class="n up">'+zlS(sumO(r.inc))+'</td><td data-l="Wydatki" class="n dn">'+zlS(-sumO(r.exp))+'</td><td data-l="Na koniec" class="n"><b>'+zl(end)+'</b></td><td data-l="Szczegóły" class="small">'+cats(r)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mut">Brak danych.</td></tr>')+'</tbody></table></div>'+
   '<p class="small mut">Kampania wyborcza: '+(()=>{const v=(S.fin||[]).reduce((s,r)=>s+(r.exp['kampania wyborcza']||0)+(r.exp['kampania']||0),0);return v?zl(v)+' wydane do tej pory':'jeszcze nic nie wydaliście'})()+'. Darczyńcy łącznie: '+zl((S.fin||[]).reduce((s,r)=>s+(r.inc['darczyńcy']||0),0))+'. Składki członków łącznie: '+zl((S.fin||[]).reduce((s,r)=>s+(r.inc['składki członków']||0),0))+'.</p></div>';
- const projRows=S.proj.map(p=>{const D=PROJ[p.id],P=pp(p.pid),w=projWhy(p.id);return'<tr><td data-l="Projekt"><b>'+esc(D.n)+'</b>'+(p.susp?' <span class="tag" style="background:var(--salmon)">zawieszony</span>':p.stall?' <span class="tag" style="background:var(--salmon)">stoi bez pieniędzy</span>':'')+'<div class="small mut">koordynuje: '+esc(P?P.name:'—')+'</div></td><td data-l="Co półrocze" class="n">'+(p.susp?'0 tys. zł':D.up>0?zlS(-D.up*2):D.up<0?zlS(-D.up*2):'0 tys. zł')+(D.ap&&!p.susp?'<br>'+MINUS+D.ap+' PA':'')+'</td><td data-l="Źródło" class="small">'+(D.up<0?'dotacja do kasy klubu':D.up>0?'z kasy klubu':'bez kosztów w złotych')+'</td><td data-l="Działania"><div class="acts">'+(p.susp?'<button class="btn sm" data-a="psusp" data-id="'+p.id+'" data-on="0"'+dz(w)+'>Wznów</button>':'<button class="btn sm" data-a="psusp" data-id="'+p.id+'" data-on="1"'+dz(w)+'>Zawieś</button>')+'<button class="btn sm" data-a="pdrop" data-id="'+p.id+'"'+dz(w)+'>Zrezygnuj</button></div></td></tr>'}).join('');
+ const projRows=S.proj.map(p=>{const D=PROJ[p.id],P=pp(p.pid),w=projWhy(p.id);return'<tr><td data-l="Projekt"><b>'+esc(D.n)+'</b>'+(p.susp?' <span class="tag" style="background:var(--salmon)">zawieszony</span>':p.stall?' <span class="tag" style="background:var(--salmon)">stoi bez pieniędzy</span>':'')+'<div class="small mut">koordynuje: '+esc(P?P.name:'—')+'</div></td><td data-l="Co półrocze" class="n">'+(p.susp?'0 tys. zł':D.up?zlS(-D.up):'0 tys. zł')+(D.ap&&!p.susp?'<br>'+MINUS+D.ap+' PA':'')+'</td><td data-l="Źródło" class="small">'+(D.up<0?'dotacja do kasy klubu':D.up>0?'z kasy klubu':'bez kosztów w złotych')+'</td><td data-l="Działania"><div class="acts">'+(p.susp?'<button class="btn sm" data-a="psusp" data-id="'+p.id+'" data-on="0"'+dz(w)+'>Wznów</button>':'<button class="btn sm" data-a="psusp" data-id="'+p.id+'" data-on="1"'+dz(w)+'>Zawieś</button>')+'<button class="btn sm" data-a="pdrop" data-id="'+p.id+'"'+dz(w)+'>Zrezygnuj</button></div></td></tr>'}).join('');
  const fc='<div class="card"><h3>Zobowiązania i prognoza</h3><p class="small">Płynność na koniec tego półrocza: <b class="'+riskCls(L_)+'">'+L_+'</b>. Ryzyko utraty płynności do końca planu: <b class="'+riskCls(F.risk)+'">'+F.risk+'</b>.</p>'+
   (S.proj.length?'<div class="scroll"><table class="stack"><thead><tr><th>Aktywne zobowiązanie</th><th class="n">Co półrocze</th><th>Źródło</th><th>Działania</th></tr></thead><tbody>'+projRows+'</tbody></table></div><p class="small mut">Zawieszony projekt nic nie kosztuje i nic nie daje, a koordynator jest rozczarowany. Wznowić go można w każdej chwili. Rezygnacja kończy projekt na dobre: media to wytkną. Członkostwa w ruchu ogólnokrajowym nie da się ani zawiesić, ani zerwać.</p>':'<p class="small mut">Nie macie żadnych projektów z planu.</p>')+
   ((S.debt||[]).length?'<p class="small">Pożyczki od członków do spłaty: '+S.debt.map(d=>zl(d.v)+' w '+qlabel(d.t)).join(', ')+'.</p>':'')+
@@ -2140,7 +2170,7 @@ function newGame(){
   people:PEOPLE0.map((a,i)=>mkPerson(a,i)),pool:mkPool(),
   diff:'easy',dq:[],facs:{},prm:[],ch:{},coal:null,lossRes:null,msgs:[],msgCd:{},pos:{},inv:[],proj:[],promises:0,terCd:{},terOffer:[],terDone:{},terP:null,syn:{},synSeen:[],banner:[],mem:[],pending:[],queue:[],delayed:[],used:{},cool:{},f:{unmet:0,lowLoy:0},log:[],hist:[],selD:0,elec:null,end:null};
  const P=S.people;
- P.forEach(p=>{ri(-4,4);p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
+ P.forEach(p=>{p.loy=cl(p.loy+ri(-12,12),30,90);p.ds=cl(p.ds+ri(-3,3),3,20)});
  {const sh=P.slice(1).sort(()=>R()-.5),rl=['ska','rze','sza'].sort(()=>R()-.5);sh[0].exp={type:'rola',role:rl[0],due:2};sh[1].exp={type:'rola',role:rl[1],due:ri(2,3)};sh[2].exp={type:'uwaga',due:2,from:0};sh[3].exp={type:'stanowisko',due:ri(4,6)};sh[4].exp={type:'jedynka',d:sh[4].d,due:10};if(R()<.5)sh[5].exp={type:'uwaga',due:3,from:0}}
  P[0].role='prz';ties.init(S);
  S.polls=[];mkPoll('wyb');S.polls[0].t=0;S.hist.push(snapshot());S.yy=yearStart();S.ap=maxAP();hxInit(S);hxTurn();
@@ -2281,7 +2311,7 @@ const projAP=()=>S.proj.reduce((s,p)=>s+(p.susp?0:PROJ[p.id].ap),0);
 function yearStart(){return{cap:S.cap,trust:S.d.map(x=>x.trust),rel:{...S.rel},media:{...S.media},image:S.image,budget:S.budget,events:[],gone:S.people.filter(p=>p.gone).length,t:S.turn}}
 function runProjects(){
  S.proj=S.proj.filter(p=>{const P=pp(p.pid);if(!P||P.gone){log('Projekt '+qn(PROJ[p.id].n)+' upada: odszedł koordynator.','b');return false}return true});
- S.proj.forEach(p=>{const D=PROJ[p.id],P=pp(p.pid);FC='projekty i dotacje';if(p.susp){log(''+qn(D.n)+' jest zawieszony: nic nie kosztuje i nic nie daje.','');return}if(out(P)){log(''+qn(D.n)+' stoi w tym półroczu: koordynator jest niedostępny.','b');return}if(D.up>0&&S.budget<D.up*2){p.stall=(p.stall||0)+1;loy(P,BAL.fin.stallLoy);img(BAL.fin.stallImg);log('Brak pieniędzy: '+qn(D.n)+' stoi w tym półroczu (potrzeba '+zl(D.up*2)+', w kasie '+zl(S.budget)+'). '+P.name+' się denerwuje, a ludzie pytają, co z projektem.','b');return}p.stall=0;bud(-D.up*2);D.run(p,P);D.run(p,P)});FC='inne'}
+ S.proj.forEach(p=>{const D=PROJ[p.id],P=pp(p.pid);FC='projekty i dotacje';if(p.susp){log(''+qn(D.n)+' jest zawieszony: nic nie kosztuje i nic nie daje.','');return}if(out(P)){log(''+qn(D.n)+' stoi w tym półroczu: koordynator jest niedostępny.','b');return}if(D.up>0&&S.budget<D.up){p.stall=(p.stall||0)+1;loy(P,BAL.fin.stallLoy);img(BAL.fin.stallImg);log('Brak pieniędzy: '+qn(D.n)+' stoi w tym półroczu (potrzeba '+zl(D.up)+', w kasie '+zl(S.budget)+'). '+P.name+' się denerwuje, a ludzie pytają, co z projektem.','b');return}p.stall=0;bud(-D.up);D.run(p,P)});FC='inne'}
 const relWord=v=>v>=50?'sojusznicze':v>=20?'ciepłe':v>=-10?'poprawne':v>=-40?'chłodne':'wrogie';
 function yearSummary(){const y=S.yy,yr=2025+Math.floor((S.turn-2)/2),yr0=2025+Math.floor((y.t-1)/2);const out={yr,yr0,media:[],net:[],clubs:[],gossip:[],polls:[],events:y.events.slice(0,8)};
  const M=S.media,tz_=S.teczka;
@@ -2306,15 +2336,16 @@ function yearSummary(){const y=S.yy,yr=2025+Math.floor((S.turn-2)/2),yr0=2025+Ma
  out.polls=S.polls.filter(p=>p.t>=y.t&&p.t>0);
  out.left=S.people.filter(p=>p.gone).length-y.gone;out.capd=S.cap-(y.cap||0);out.bud=S.budget-y.budget;
  return out}
-function confirmPlan(){const sel=S.yr.sel;const keep=S.proj.filter(p=>PROJ[p.id].nat||sel[p.id]);
+function confirmPlan(dry=false){const sel=S.yr.sel;
  const next=[];let start=0;
- Object.entries(sel).forEach(([id,pid])=>{if(pid===''||pid==null)return;const old=S.proj.find(p=>p.id===id);if(old){old.pid=+pid;old.yrs++;old.susp=false;old.stall=0;next.push(old)}else{next.push({id,pid:+pid,yrs:0,stall:0});start+=PROJ[id].start}});
- S.proj.filter(p=>PROJ[p.id].nat&&!next.some(n=>n.id===p.id)).forEach(p=>{p.yrs++;next.push(p)});
+ Object.entries(sel).forEach(([id,pid])=>{if(pid===''||pid==null)return;const old=S.proj.find(p=>p.id===id);if(old){next.push({...old,pid:+pid,yrs:old.yrs+1,susp:false,stall:0})}else{next.push({id,pid:+pid,yrs:0,stall:0});start+=PROJ[id].start}});
+ S.proj.filter(p=>PROJ[p.id].nat&&!next.some(n=>n.id===p.id)).forEach(p=>{next.push({...p,yrs:p.yrs+1})});
  if(next.length>MAXP||start>S.budget||new Set(next.map(p=>p.pid)).size!==next.length||next.filter(p=>PROJ[p.id].nat).length>1)return false;
+ if(dry)return true;
  next.filter(p=>p.yrs===0).forEach(p=>{bud(-PROJ[p.id].start);const D=PROJ[p.id];if(D.once)D.once();loy(pp(p.pid),5);log('Rusza projekt: '+D.n+'. Koordynuje: '+pp(p.pid).name+'.','e')});
- S.proj.filter(p=>!next.includes(p)).forEach(p=>log('Kończycie projekt: '+PROJ[p.id].n+'.',''));
+ S.proj.filter(p=>!next.some(q=>q.id===p.id)).forEach(p=>log('Kończycie projekt: '+PROJ[p.id].n+'.',''));
  S.proj=next;S.yy=yearStart();S.yr=null;S.phase='play';S.ap=maxAP();return true}
-function planTotals(){const sel=S.yr.sel;let n=0,start=0,up=0,ap=0;Object.entries(sel).forEach(([id,pid])=>{if(pid===''||pid==null)return;n++;const D=PROJ[id];if(!S.proj.some(p=>p.id===id))start+=D.start;up+=D.up*2;ap+=D.ap});return{n,start,up,ap}}
+function planTotals(){const sel=S.yr.sel;let n=0,start=0,up=0,ap=0;Object.entries(sel).forEach(([id,pid])=>{if(pid===''||pid==null)return;n++;const D=PROJ[id];if(!S.proj.some(p=>p.id===id))start+=D.start;up+=D.up;ap+=D.ap});return{n,start,up,ap}}
 
 /* ================= WYDARZENIA ================= */
 const NAME=i=>DIST[i].n;
@@ -2613,10 +2644,15 @@ const EV={
   opts:[{t:'Pomóż po cichu',h:'Lojalność tej osoby +20, Teczka +8, ryzyko skandalu',r:c=>{const p=pp(c.p);loy(p,20);tz(8);if(R()<pMod(.25+S.teczka/300,'scandal')){img(-5);return'Rodzice z SP3 piszą list otwarty o „ustawionym konkursie”. Wierzbin24.pl go publikuje.'}return'Konkurs wygrany. '+p.name+' nie zapomni.'}},
    {t:'Niech wygra najlepszy',h:'Lojalność tej osoby −10',r:c=>{const p=pp(c.p);loy(p,-10);return p.name+gx(p,' jest obrażony.',' jest obrażona.')+' W klubie mówi się, że „swoich się nie zostawia”.'}},
    {t:'Wycofaj radnego z komisji: konflikt interesów',h:'Wizerunek +2, lojalność tej osoby −4',r:c=>{const p=pp(c.p);img(2);loy(p,-4);return'Kurier chwali „rzadki w Wierzbinie przykład przyzwoitości”.'}}]},
- rpback:{w:()=>S.gov?2:0,cd:5,src:'Poufna wiadomość',title:'Ruch Prezydencki chce odzyskać Blok Obywatelski',
+ rpback:{w:()=>boInPower()?2:0,cd:5,src:'Poufna wiadomość',title:'Ruch Prezydencki chce odzyskać Blok Obywatelski',
   text:()=>'Prezydent oferuje Blokowi Obywatelskiemu dwa stanowiska, jeśli wróci do starej koalicji.',
-  opts:[{t:'Przebij ofertę: rada nadzorcza dla BO',h:'Kapitał −10, relacje z BO +15, Teczka +4',r:()=>{cap(-10);rel('BO',15);tz(4);return'BO zostaje z wami.'}},
-   {t:'Zaufaj partnerom',h:'Ryzyko utraty większości',r:()=>{if(R()<.6-S.rel.BO/200){S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);S.cityFund=0;return'BO wraca do Ruchu Prezydenckiego. Tracicie władzę.'}return'BO odrzuca ofertę.'}}]}
+  opts:[{t:'Przebij ofertę: rada nadzorcza dla BO',h:'Kapitał −10, relacje z BO +15, Teczka +4',r:()=>{if(!boInPower())return'Oferta jest już nieaktualna.';cap(-10);rel('BO',15);tz(4);return'BO zostaje z wami.'}},
+   {t:'Zaufaj partnerom',h:'Ryzyko utraty większości',r:()=>{if(!boInPower())return'Oferta jest już nieaktualna.';
+    if(R()<.6-S.rel.BO/200){
+     if(S.coal?.st==='deal')cLeave('BO','porozumienie z prezydentem');
+     else cLose('Blok Obywatelski wraca do Ruchu Prezydenckiego.');
+     return 'BO wraca do Ruchu Prezydenckiego. '+(S.gov?'Zachowujecie większość.':'Tracicie większość. Saldo funduszu zostaje zachowane.')
+    }return'BO odrzuca ofertę.'}}]}
 };
 function coup(challenger){const z=roleHolder('prz');const c=challenger||act_().filter(p=>p!==z).sort((a,b)=>(b.a+b.k)-(a.a+a.k))[0];let t='';
  if(z){z.role=null;z.loy=Math.min(z.loy,15);S.f.przBan=z.id;fhAdd(z,'odwołanie z funkcji przewodniczącego klubu');t=z.name+' traci fotel przewodniczącego klubu i do końca kadencji go nie odzyska. Lojalność spada do 15. Jeśli nie odbudujecie jej przynajmniej do 50, przed wyborami może odejść na listy konkurencji (mniejsze ryzyko, jeśli dostanie „jedynkę”). ';log(z.name+' odwołany z funkcji przewodniczącego klubu.','b')}
@@ -3010,6 +3046,10 @@ function mayorRace(){const c=S.elec.r.city,C=S.camp,M=C&&C.mayor!=null&&C.mayor!
  L.push(['RP','urzędujący prezydent (Ruch Prezydencki)',(c.RP||0)*1.45]);if(c.BO>.04)L.push(['BO','kandydatka Bloku Obywatelskiego',c.BO*.85]);if(c.PL>.04)L.push(['PL','kandydat Prawicy Lokalnej',c.PL*.95]);if(c.RM>.03)L.push(['RM','kandydat Ruchu Mieszkańców',c.RM*.8]);
  if(M&&!M.gone)L.push(['WM',M.name+' (Wspólne Miasto)',(c.WM||0)*(.8+(M.c-10)/25+M.pr*.06)]);else{const rp=L.find(x=>x[0]==='RP');rp[2]+=(c.WM||0)*.45}
  L.forEach(x=>x[2]*=rnd(.92,1.08));const t=L.reduce((a,x)=>a+x[2],0);L.forEach(x=>x[2]/=t);L.sort((a,b)=>b[2]-a[2]);
+ /* Założenie projektowe autora: w TEJ kadencji (poziom 1) nie da się pokonać urzędującego prezydenta —
+    ani w pierwszej, ani w drugiej turze. Pokonanie go ma być możliwe dopiero w KOLEJNEJ kadencji
+    (poziom 2+, jeszcze niezaimplementowany). Dlatego wynik wyścigu pozostaje narracyjny: urzędujący
+    prezydent wygrywa zawsze (w II turze formuła r2 daje mu 52–70%). */
  const res={L,round2:L[0][2]<.5?[L[0][0],L[1][0]]:null};if(res.round2){const o=L[1],rp2=L[0][0]==='RP'?L[0]:L.find(x=>x[0]==='RP');res.r2=o[0]==='RP'?null:cl(.5+(rp2[2]-o[2])*.8+.04,.52,.7)}return res}
 function candVotes(i){const C=S.camp,sh=S.elec.r.ds[i].sh.WM||0,V=Math.round(DIST[i].pop*1000*.47*sh);if(!C||S.d[i].noList||!V)return null;
  const n=listNeed(i),c=cands(i).slice(0,n),PW=[3.2,1.7,1.25,1.05,.95,.9,.85,.82],E=[];
@@ -3090,6 +3130,7 @@ function cAsk(k){const s=curSeats();return{pos:Math.min(3,1+(S.rel[k]<10?1:0)+(s
 const cCost=()=>BAL.coal.start.cap+BAL.coal.sign.cap;
 const cPool=()=>new Set(CP.flatMap(k=>CPREF[k])).size;
 const cPartners=()=>S.coal?.st==='deal'?S.coal.parts:CP;
+const boInPower=()=>S.gov&&cPartners().includes('BO');
 const cBan=()=>S.gov&&S.coal?.st==='deal'&&cPartners().includes('BO')&&S.coal.terms.BO?.pol;
 const cFree=k=>CPREF[k].filter(id=>!S.coal.parts.some(x=>S.coal.give[x].includes(id)));
 const cLimit=k=>cPool()-cIn().filter(x=>x!==k).reduce((n,x)=>n+S.coal.P[x].off.pos,0);
@@ -3135,7 +3176,7 @@ function cFail(why){const C=S.coal;img(-2);CP.forEach(k=>{if(C.P[k]&&C.P[k].res!
 function cTermsTxt(k,t){return nN(t.pos,'stanowisko','stanowiska','stanowisk')+(t.inv?', inwestycja w dzielnicy '+NAME(CDIST[k]):'')+(t.pol?', '+CPOL[k].n:'')}
 function cSign(){const C=S.coal,ks=cIn();
  if(S.cap<BAL.coal.sign.cap||ks.reduce((n,k)=>n+C.P[k].terms.pos,0)>cPool())return false;
- const m0=metr();cap(-BAL.coal.sign.cap);S.gov=true;S.f.wasGov=1;S.cityFund=30;ideoHit();
+ const m0=metr();cap(-BAL.coal.sign.cap);if(!S.f.wasGov)S.cityFund=30;S.gov=true;S.f.wasGov=1;ideoHit();
  const D={st:'deal',t:S.turn,parts:ks,terms:{},give:{},stab:{},r0:{},ult:null,mayor:0,reT:{}};const taken=new Set();
  ks.forEach(k=>{const t=C.P[k].terms;D.terms[k]=t;D.give[k]=CPREF[k].filter(id=>!taken.has(id)).slice(0,t.pos);D.give[k].forEach(id=>taken.add(id));
   D.stab[k]=cl(BAL.coal.stab0+(t.pos-C.P[k].ask.pos)*8+S.rel[k]/5,20,90);D.r0[k]=S.rel[k];
@@ -3159,7 +3200,7 @@ function cLeave(k,why){const C=S.coal;if(!C||C.st!=='deal'||!C.parts.includes(k)
 function cLose(why){const m0=metr();
  for(const x of S.prm||[])if(x.st==='open'&&x.src==='umowa'){x.st='void';x.end=S.turn}
  for(const m of msgOpen())if(m.id==='koalicja')m.st='void';
- S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);S.coal={st:'lost',t:S.turn,why};img(-2);S.lossRes={why,eff:['Stanowiska w spółkach i radzie wracają do Ruchu Prezydenckiego.','Fundusz miasta znowu zarządza prezydent.',(EASY()?'Wizerunek −2':'Wizerunek spada')+': „krótko porządzili”.']};
+ S.gov=false;S.pos={};act_().forEach(x=>x.pos=null);S.coal={st:'lost',t:S.turn,why};img(-2);S.lossRes={why,eff:['Stanowiska w spółkach i radzie wracają do Ruchu Prezydenckiego.','Funduszem miasta znów zarządza prezydent. Po odzyskaniu większości wrócicie do tego samego salda.',(EASY()?'Wizerunek −2':'Wizerunek spada')+': „krótko porządzili”.']};
  log('Utrata większości. '+why,'b');remember('Utrata większości w radzie',why,m0)}
 function coalTurn(){const C=S.coal;if(!C||C.st!=='deal'||!S.gov)return;
  if(C.ult&&S.turn>=C.ult.due){cLeave(C.ult.k,'ultimatum zostało bez odpowiedzi');if(!S.gov)return}
@@ -3194,15 +3235,66 @@ function vLoss(){const L=S.lossRes;if(!L)return'';return'<div class="modalbg"><d
 function skipTut(v){try{if(v!=null)localStorage.setItem('samorzad-skiptut',v?'1':'0');return localStorage.getItem('samorzad-skiptut')==='1'}catch(e){return false}}
 const SAVE_K='samorzad-l1',SAVE_BAK='samorzad-l1-bak';
 /* Zapis z kopią zapasową poprzedniego stanu; przy błędzie (limit pamięci, tryb prywatny) gracz dostaje komunikat zamiast cichej utraty postępu. */
-function save(){try{const old=localStorage.getItem(SAVE_K);if(old)localStorage.setItem(SAVE_BAK,old);localStorage.setItem(SAVE_K,JSON.stringify(S));return true}catch(e){try{if(typeof toast==='function')toast('Nie udało się zapisać gry — przeglądarka blokuje pamięć lokalną. Postęp może przepaść po odświeżeniu strony.')}catch(_){}return false}}
-/* Odczyt z fallbackiem na kopię zapasową, gdy główny slot jest uszkodzony. */
-function load(){for(const k of [SAVE_K,SAVE_BAK]){try{const t=localStorage.getItem(k);if(t)return JSON.parse(t)}catch(e){}}return null}
+let lastWritten=null,rejectedSave=null;
+function save(){
+ try{
+  const data=JSON.stringify(S),old=localStorage.getItem(SAVE_K);
+  if(data===old)return true;
+  if(old&&old!==rejectedSave&&(old===lastWritten||readSave(old))){
+   // Gdy na kopię brakuje miejsca, nadal próbujemy zapisać bieżącą grę.
+   try{localStorage.setItem(SAVE_BAK,old)}catch(_){}
+  }
+  localStorage.setItem(SAVE_K,data);lastWritten=data;rejectedSave=null;return true
+ }catch(e){
+  try{toast('Nie udało się zapisać gry. Sprawdź dostępne miejsce i ustawienia przeglądarki.')}catch(_){}
+  return false
+ }
+}
+function prepareSave(s){
+ if(!s||!s.people||!s.d)throw new Error('To nie jest zapis gry.');
+ if(!saveOk(s))throw new Error('To nie jest obsługiwana wersja zapisu.');
+ const phases={intro:null,brief:null,kom:null,year:'yr',play:null,camp:'camp',election:'elec',end:'end'};
+ if(!Object.hasOwn(phases,s.phase)||(phases[s.phase]&&!s[phases[s.phase]])||
+    !Number.isInteger(s.turn)||s.turn<1||s.turn>10||!Number.isFinite(s.budget)||
+    !Array.isArray(s.people)||!s.people.length||s.people.some(p=>!p||typeof p.name!=='string')||
+    !Array.isArray(s.d)||s.d.length!==DIST.length||s.d.some(x=>!Number.isFinite(x?.trust))||
+    !Array.isArray(s.polls)||!s.polls.length||!Array.isArray(s.proj)||s.proj.some(p=>!p||!Object.hasOwn(PROJ,p.id))||
+    !s.council||!s.rel||!Array.isArray(s.pending)||s.pending.some(p=>!p||!Object.hasOwn(EV,p.id)))
+   throw new Error('Zapis jest niekompletny.');
+ return migrate(s)
+}
+function readSave(text){
+ try{return text?prepareSave(JSON.parse(text)):null}catch(_){return null}
+}
+function load(){
+ for(const key of [SAVE_K,SAVE_BAK]){
+  try{const s=readSave(localStorage.getItem(key));if(s)return s}catch(_){}
+ }
+ return null
+}
 /* Eksport/import zapisu do pliku — z ekranu startowego, nie tylko z panelu testowego. */
 function exportSave(){const raw=load();if(!raw){toast('Nie ma zapisanego stanu do wyeksportowania.');return}const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S:raw})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-zapis-tura'+raw.turn+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function importSave(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),raw=o&&o.S?o.S:o;if(!saveOk(raw))throw new Error('to nie jest obsługiwany zapis gry');migrate(raw);S=raw;hxTurn();if(S.phase==='intro'||S.phase==='end')S.phase='play';save();render()}catch(e){alert('Nie udało się wczytać zapisu: '+e.message)}};r.readAsText(f.files[0])};f.click()}
+function importSave(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){alert('Nie udało się wczytać zapisu: '+e.message)}};r.readAsText(f.files[0])};f.click()}
 /* Wczytanie stanu z obiektu (plik, zgłoszenie WRZ) — ta sama walidacja i migracja co przy „Kontynuuj”.
    Uwaga: funkcja żyje w głównym skrypcie, żeby testy node'owe (load.js wyciąga tylko ten blok) też ją widziały. */
-function loadState(obj){const raw=obj&&obj.S?obj.S:obj;if(!raw||!raw.people||!raw.d)throw new Error('To nie jest zapis gry.');if(!saveOk(raw))throw new Error('To nie jest obsługiwana wersja zapisu.');try{migrate(raw)}catch(e){throw new Error('Zapis jest uszkodzony: '+e.message)}S=raw;ties.init(S);S.facs=S.facs||{};hxTurn();if(typeof drawer==='function')drawer(false);if(typeof MSG!=='undefined')MSG='';save();render()}
+function loadState(obj){
+ const candidate=prepareSave(obj&&obj.S?obj.S:obj),prev=S;
+ try{S=candidate;hxTurn();render()}
+ catch(e){S=prev;render();throw new Error('Nie można wyświetlić zapisu.')}
+ save()
+}
+function resumeSave(){
+ for(const key of [SAVE_K,SAVE_BAK]){
+  try{
+   const t=localStorage.getItem(key);if(!t)continue;
+   try{loadState(JSON.parse(t))}
+   catch(e){if(key===SAVE_K)rejectedSave=t;continue}
+   if(key===SAVE_BAK&&typeof window!=='undefined'&&!window.__TEST__)toast('Wczytano kopię zapasową gry.');
+   return
+  }catch(_){}
+ }
+ if(typeof alert==='function')alert('Nie udało się wczytać zapisu ani kopii. Zachowano obie wersje.')
+}
 
 /* ================= WIDOKI ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3915,7 +4007,7 @@ function vYear(){const Y=S.yr,s=Y.sum;
  const ok=t.n<=MAXP&&t.start<=S.budget&&new Set(chosen).size===chosen.length;
  return'<div class="story" style="max-width:980px"><div class="top"><small>Planowanie · I półr. '+(s.yr+1)+'</small><h1>Plan na lata '+(s.yr+1)+'–'+(s.yr+2)+'</h1><p style="margin:8px 0 0;color:#cfe0dd">Wybierz do '+MAXP+' projektów. Każdy wymaga koordynatora, który przez dwa lata nie pojedzie na spotkania z mieszkańcami. Projekty kosztują pieniądze lub punkty akcji co półrocze. Efektów nie zobaczysz od razu.</p></div><div class="txt" style="font-size:15px">'+
  '<div class="scroll"><table class="stack"><thead><tr><th>Projekt</th><th class="n">Start</th><th class="n">Co półrocze</th><th class="n">Łącznie przez 2 lata</th><th>Koordynator</th></tr></thead><tbody>'+Object.entries(PROJ).map(([id,D])=>{const cur=S.proj.find(p=>p.id===id);const lockNat=D.nat&&cur;const blockNat=D.nat&&!cur&&(S.proj.some(p=>PROJ[p.id].nat)||(natTaken&&!(Y.sel[id]!==''&&Y.sel[id]!=null)));
-  return'<tr><td><b>'+D.n+'</b>'+(cur?' <span class="tag">'+(cur.yrs+1)+'. edycja</span>':'')+'<div class="small">'+D.d+'</div><div class="small mut">'+D.hint+'</div></td><td class="n">'+(cur?'—':D.start?zl(D.start):'0')+'</td><td class="n">'+zlS(-D.up*2)+(D.ap?'<br>'+MINUS+D.ap+' PA':'')+'</td><td class="n">'+(cur?zlS(-D.up*2*BAL.fin.horizon):zlS(-D.start-D.up*2*BAL.fin.horizon))+'</td><td><select data-a="psel" data-id="'+id+'" aria-label="Koordynator" '+(blockNat?'disabled':'')+'>'+(lockNat?'':'<option value="">— nie realizujemy —</option>')+opts(ps,Y.sel[id]===''?null:Y.sel[id])+'</select>'+(lockNat?'<div class="small mut">członkostwa nie da się zerwać</div>':blockNat?'<div class="small mut">tylko jeden ruch ogólnokrajowy</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  return'<tr><td><b>'+D.n+'</b>'+(cur?' <span class="tag">'+(cur.yrs+1)+'. edycja</span>':'')+'<div class="small">'+D.d+'</div><div class="small mut">'+D.hint+'</div></td><td class="n">'+(cur?'—':D.start?zl(D.start):'0')+'</td><td class="n">'+zlS(-D.up)+(D.ap?'<br>'+MINUS+D.ap+' PA':'')+'</td><td class="n">'+(cur?zlS(-D.up*BAL.fin.horizon):zlS(-D.start-D.up*BAL.fin.horizon))+'</td><td><select data-a="psel" data-id="'+id+'" aria-label="Koordynator" '+(blockNat?'disabled':'')+'>'+(lockNat?'':'<option value="">— nie realizujemy —</option>')+opts(ps,Y.sel[id]===''?null:Y.sel[id])+'</select>'+(lockNat?'<div class="small mut">członkostwa nie da się zerwać</div>':blockNat?'<div class="small mut">tylko jeden ruch ogólnokrajowy</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
  '<p><b>Wybrane: '+t.n+' z '+MAXP+'.</b> Koszt startu: '+zl(t.start)+' (macie '+zl(S.budget)+'). Bilans co półrocze: '+zlS(-t.up)+'. Punkty akcji: '+(t.ap?'−'+t.ap:'bez zmian')+' co półrocze.'+(new Set(chosen).size!==chosen.length?' <span class="dn">Jedna osoba nie może koordynować dwóch projektów.</span>':'')+(t.n>MAXP?' <span class="dn">Za dużo projektów.</span>':'')+(t.start>S.budget?' <span class="dn">Nie stać was na start.</span>':'')+'</p>'+planFc()+
  '<button class="btn pri" data-a="yok"'+dz(ok?'':t.n>MAXP?'Za dużo projektów: najwyżej '+MAXP+'.':t.start>S.budget?'Nie stać was na start wybranych projektów.':'Jedna osoba nie może koordynować dwóch projektów.')+'>Zatwierdź plan i zacznij rok</button></div></div>'}
 
@@ -3995,10 +4087,7 @@ function act(a,ds,el){
   case 'go':S.kom=S.kom||{};S.phase='kom';break;
   case 'komOk':if(komErr())return;S.phase='play';KOMS.forEach(K=>komMem(K.k).forEach(p=>fhAdd(p,'członkostwo: '+K.n)));log('Inauguracja rady: skład komisji zatwierdzony. '+KOMS.filter(K=>!komHas(K.k)).map(K=>'Nie macie nikogo w: '+K.n+'.').join(' '),'e');break;
   case 'qprev':showQuote(-1);return;case 'qnext':showQuote(1);return;
-  case 'cont':{const raw=load();if(!raw){newGame();break}
-  if(!saveOk(raw)){if(typeof confirm==='function'&&!confirm('Zapis w tej przeglądarce jest niezgodny z tą wersją gry. Rozpocząć nową grę? Dotychczasowy zapis zostanie nadpisany.'))return;newGame();break}
-  try{S=raw;migrate(S);hxTurn()}catch(e){if(typeof alert==='function')alert('Nie udało się wczytać zapisu: '+e.message);newGame()}
-  break}
+  case 'cont':resumeSave();return;
  case 'export':exportSave();return;
  case 'import':importSave();return;
   case 'ysum':S.yr.step='plan';break;
@@ -4114,7 +4203,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>

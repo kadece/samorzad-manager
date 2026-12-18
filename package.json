@@ -1,6 +1,6 @@
 {
   "name": "samorzad-manager",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "Przeglądarkowa gra menedżerska o lokalnym klubie radnych. Jeden plik index.html, bez instalacji.",
   "scripts": {

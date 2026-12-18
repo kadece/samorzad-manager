@@ -2,12 +2,11 @@ const load=require('./load');
 const FILE=process.argv[2]||require('node:path').join(__dirname,'..','index.html'),N=+process.argv[3]||200,ONLY=process.argv[4];
 const h=(G,o,c)=>{const v=typeof o.h==='function'?o.h(G.S,c):o.h;return v||''};
 function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
- const ok=E.opts.map((o,i)=>i).filter(i=>{const o=E.opts[i];if(o.ok&&!o.ok())return false;if(o.ap&&(S.ap<o.ap||!people(G).some(q=>avail(G,q))))return false;const t=h(G,o,p.ctx);let m;
-  if((m=t.match(/apitał −(\d+)/i))&&S.cap<+m[1])return false;if((m=t.match(/udżet −(\d+) tys/i))&&S.budget<+m[1]*1000)return false;if((m=t.match(/undusz(?: miasta)? −(\d+) mln/i))&&S.cityFund<+m[1])return false;return true});
+ const ok=E.opts.map((o,i)=>i).filter(i=>!G.optNeed(E.opts[i],p.ctx));
  let pick=ok[0];
  if(style==='corrupt'){const c=ok.find(i=>/Teczka \+|udżet \+|synekur/.test(h(G,E.opts[i],p.ctx)));if(c!=null)pick=c}
  else if(style==='clean'){const c=ok.filter(i=>!/Teczka \+/.test(h(G,E.opts[i],p.ctx)));if(c.length)pick=c[0]}
- else if(style==='random'){pick=ok[Math.floor(Math.random()*ok.length)]}
+ else if(style==='random'){pick=ok[Math.floor(G.__rand()*ok.length)]}
  if(pick==null)G.act('evskip',{});else G.act('evopt',{i:pick});G.act('evok',{})}
 const people=G=>G.S.people.filter(p=>!p.gone);
 const avail=(G,p)=>!(p.out>G.S.turn)&&!G.S.proj.some(x=>x.pid===p.id)&&(p.enT!==G.S.turn||p.en>0);
@@ -62,7 +61,7 @@ const STRATS={
 };
 function yearPlan(G,name){const S=G.S;G.act('ysum',{});const sel=S.yr.sel;const free=people(G).filter(p=>!Object.values(sel).includes(p.id));
  const want={lapowki:['biz','rwl'],lapowki_umiar:['biz','rwl'],dogadywanie:['rwl','dyz'],kasa_kampania:['biz','fmo'],mieszana:['dyz','fun','fmo'],spotkania:['dyz'],teren:['fun','fmo'],media:['por'],atak:['sled'],interpelacje:['sled']}[name]||[];
- for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!G.confirmPlanDry()){delete sel[id]}}
+ for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!G.confirmPlanDry()){delete sel[id];free.unshift(p)}}
  if(!G.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)G.confirmPlan()}}
 function campaign(G,name){const S=G.S,C=S.camp;
  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;
@@ -105,8 +104,9 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   // 1.3.5: pierwsze kliknięcie może tylko ostrzec o ultimatum frakcji; bot zamyka półrocze mimo to
   if(G.S.phase==='play'&&G.S.turn===t0&&!G.S.pending.length)G.act('end',{});
  }
+ if(!G.S.end||G.S.phase!=='end')throw new Error('Nieukończona gra: '+name+' / '+seed+' / '+G.S.phase);
  const S=G.S;const chs=Object.values(S.ch||{});return{lost:S.coal&&S.coal.st==='lost'?1:0,ult:S.f._ult||0,chA:chs.filter(c=>c.s||c.end).length,chE:chs.filter(c=>c.end).length,sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
-module.exports={run,STRATS};
+module.exports={run,STRATS,yearPlan};
 if(require.main===module){let totalErrs=0;const names=ONLY?ONLY.split(','):Object.keys(STRATS);
  for(const n of names){let LOST=0,ULT=0,CHA=0,CHE=0,SL=0,SY=0,rb=0,rpl=0,w=0,seats=0,cnt=0,why={},tz=0,tr=0,share=0,gov=0,rpv=0,errs=0;
   for(let i=0;i<N;i++){let r;try{r=run(n,1000+i*7919)}catch(e){errs++;if(errs<3)console.log(n,'ERR',e.stack.split('\n').slice(0,3).join(' | '));continue}
