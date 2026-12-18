@@ -3222,7 +3222,7 @@ const imgOf=(p,face)=>{if(p.img)return p.img;const f=p.pk||p.npc||PIMG[p.name];r
 /* NPC bez działacza (elity, media, kluby): portret albo inicjały, gdy grafiki jeszcze nie ma. */
 function npcPt(name,f,sz){if(f)return portrait({name,npc:f},sz);const ini=name.split(' ').filter(w=>/^[A-ZŁŚŻŹ]/.test(w)).map(w=>w[0]).slice(0,2).join('');return'<span class="pt pt-'+sz+' pt-ini" role="img" aria-label="'+esc(name)+' (brak portretu)">'+esc(ini||'?')+'</span>'}
 function ptSet(im){const m=/^portrety\/([^/]+\.jpg)$/.exec(im);return m?' srcset="portrety/m2/'+m[1]+' 144w, portrety/m3/'+m[1]+' 216w, '+im+' 480w"':''}
-function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'"'+ptSet(im)+' sizes="'+({s:'72px',m:'150px',e:'180px'}[sz]||'150px')+'" alt="Portret: '+esc(p.name)+'" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
+function portrait(p,sz){const cls='pt pt-'+sz,im=imgOf(p,false);if(im)return'<span class="'+cls+'"><img src="'+esc(im)+'"'+ptSet(im)+' sizes="'+({s:'72px',m:'150px',e:'180px'}[sz]||'150px')+'" alt="Portret: '+esc(p.name)+'" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></span>';
  const h=hsh(p.name),f=fem(p),skin=['#f2c9a5','#e8b98f','#f6d7bf','#d6a57c'][h%4],hair=p.age>=56?'#b9b4ad':['#2e3a40','#6b4a2b','#a0522d','#c9a063','#3d2b1f'][h%5],shirt=['#2e3a40','#456b7a','#7a4e6b','#5b6b3a','#8a5a44'][(h>>>3)%5];
  let g='<rect width="120" height="160" fill="'+DCOL[p.d]+'"/><rect y="126" width="120" height="34" fill="'+PARTY.WM.c+'"/>';
  if(f)g+='<path d="M34 72c0-30 12-46 26-46s26 16 26 46v36H34z" fill="'+hair+'"/>';
@@ -3237,7 +3237,7 @@ const ART={pkpTunnel:'blocks',pkpCut:'press',busStn:'protest',kazanie:'blocks',o
 /* Tła wydarzeń (akwarele 16:9) w tla/<motyw>.jpg; gdy pliku brak, rysujemy zastępczą scenkę SVG. */
 const TLA=['blocks','money','factory','press','council','protest','water','flag','ball','school'];
 const EVIMG={faction:'bunt-ambitnych',bobyw:'budzet-obywatelski',phone:'radny-gra-w-telefonie',budget:'sesja-budzetowa',budget2:'ostatni-budzet',pkpTunnel:'dworzec',pkpCut:'dworzec',busStn:'dworzec'};
-function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
+function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="" loading="lazy" decoding="async">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
 /* ================= 1.5 „Pamiętamy, panie radny”: łańcuchy wydarzeń =================
    Etap 0 losuje się jak zwykłe wydarzenie. Kolejne etapy przychodzą same po BAL.ch.gap półroczach.
    Każdy wybór zapisuje klucz w S.ch[id].k (pamięć decyzji); następny etap czyta wcześniejsze klucze.
@@ -4128,7 +4128,7 @@ var SND=(function(){
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
  var pre={},cur=null,curK=null,want=null,unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
  function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
- var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='auto';a.volume=0;
+ var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='metadata';a.volume=0;
   if(L)a.addEventListener('ended',function(){if(cur!==a)return;pl++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
  function fadeTo(a,v,ms,done){var v0=a.volume,t0=Date.now();var id=setInterval(function(){var x=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,v0+(v-v0)*x))}catch(e){}if(x>=1){clearInterval(id);if(done)done()}},40)}
  function music(k){want=k;if(!unlocked||!st.muz){if(!st.muz&&cur){cur.pause()}return}
@@ -4149,7 +4149,7 @@ var SND=(function(){
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
   if(ph==='play'){if(ev&&ev!==lastEv)sfx('powiadomienie');lastEv=ev}
   lastPh=ph;lastStep=S.yr&&S.yr.step;paint()}
- function unlock(){if(AC&&AC.state==='suspended')AC.resume();if(unlocked)return;unlocked=true;music(want)}
+ function unlock(){if(!AC)ac();if(AC&&AC.state==='suspended')AC.resume();if(unlocked)return;unlocked=true;music(want)}
  function paint(){var b=document.getElementById('sndbar');if(!b){b=document.createElement('div');b.id='sndbar';b.className='sndbar';b.setAttribute('role','group');b.setAttribute('aria-label','Dźwięk');document.body.appendChild(b)}
   b.innerHTML='<button data-s="muz" aria-pressed="'+st.muz+'" title="Włącz lub wyłącz muzykę">♪ Muzyka</button><button data-s="ef" aria-pressed="'+st.ef+'" title="Włącz lub wyłącz efekty">🔔 Efekty</button><button data-s="cr" title="Autorzy muzyki i licencje">Autorzy</button>'}
  var CR=[
@@ -4171,7 +4171,7 @@ var SND=(function(){
   unlock()},true);
  ['pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,unlock,{capture:true,passive:true})});
  document.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button,[data-a],[data-s]');if(b&&!b.disabled&&b.tagName!=='SELECT')sfx('klik')},true);
- ac();
+ /* AudioContext tworzony dopiero w unlock() — po pierwszym geście użytkownika (browser autoplay policy) */
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var c=document.getElementById('sndcr');if(c)c.remove()}unlock()},true);
  if(document.readyState!=='loading')paint();else document.addEventListener('DOMContentLoaded',paint);
  return{scene:scene,sfx:sfx,credits:credits};
