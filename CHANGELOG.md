@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.9.0 „Oni też kombinują” · 18 grudnia 2026
+
+- Każde półrocze RP, BO i PL planują działania na podstawie publicznych informacji. RP patrzy na poparcie WM i wizyty radnych, BO reaguje na protesty, a PL mobilizuje swoje lokalne zaplecze. Kluby gromadzą do 5 punktów zaplecza i odzyskują po 1 punkcie na półrocze.
+- W zakładce Rada rozwiń „Co robią inne kluby?”. Na mapie wybierz „Inne kluby”. Spotkanie WM w tej samej dzielnicy zmniejsza efekt bieżącej akcji rywala o 75%. Wpływ działań terenowych spada o połowę co półrocze. Podczas kampanii liczy się dzielnica osoby przydzielonej do spotkań.
+- Kluby zgłaszają poprawki. Pamiętają współpracę i mogą zaprosić WM do rozmów o większości. Przy głosowaniu imiennym RP może zauważyć osobę, która się wstrzymała, i zaproponować jej zmianę klubu. To gracz rozstrzyga, jak odpowiedzieć.
+- „Kurier” opisuje publiczne działania terenowe. Szczegóły ofert dla radnych pozostają poufne.
+
 ## 1.8.0 „Kurier Wierzbiński” · 18 grudnia 2026
 
 - Na pulpicie można przełączać mapę między poparciem WM, spotkaniami, protestami i inwestycjami. Oficjalne wyniki wyborów odróżniamy od szacunków z sondaży. Pokazujemy źródło, datę i orientacyjne widełki dla dzielnic.
