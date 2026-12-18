@@ -5,10 +5,8 @@
  * Arkusz „Zgłoszenia”: jeden wiersz = jedno zgłoszenie. Zmieniasz kolumnę Status (lista rozwijana)
  * i wpisujesz Odpowiedź. Przy „Zrobione” i „Odrzucone” odpowiedź (uzasadnienie) jest wymagana.
  * Arkusz „Stany” (ukryty): zapis gry dołączony do zgłoszenia, do odtworzenia w panelu testowym.
- * Kolumny: Kod, Tester, stan w kawałkach. Stan pobiera tylko tester, który go wysłał (kod + identyfikator).
- *
- * Ochrona: limity zapytań w CacheService (LIMITY poniżej). Uwaga: po zmianie układu „Stany”
- * (dodana kolumna Tester) stany zapisane wcześniej nie są już pobieralne przez „Wczytaj stan”.
+ * Kolumny: Kod, Tester, stan w kawałkach. Stan pobiera się po samym kodzie — przy małej bazie
+ * graczy świadomie bez limitów zapytań i bez autoryzacji; kolumna Tester jest informacyjna.
  */
 const ARK = 'Zgłoszenia', STANY = 'Stany';
 const KOL = ['Nr', 'Kod', 'Data', 'Typ', 'Opis', 'Podpis', 'Tester', 'Kontekst', 'Status', 'Odpowiedź / uzasadnienie', 'Zmieniono'];
@@ -60,18 +58,6 @@ function nowyKod_(sh) {
   }
 }
 
-const LIMITY = { naGodzine: 10, naGodzineGet: 60, dziennie: 200 };
-/** Prosty limit zapytań w CacheService: okno czasowe liczone od pierwszego zapytania w oknie. */
-function limit_(klucz, limit, oknoSek) {
-  const cache = CacheService.getScriptCache(), k = 'lim_' + klucz, teraz = Math.floor(Date.now() / 1000);
-  let w = null;
-  try { w = JSON.parse(cache.get(k) || 'null'); } catch (err) {}
-  if (!w || teraz - w.start > oknoSek) w = { start: teraz, n: 0 };
-  w.n++;
-  cache.put(k, JSON.stringify(w), oknoSek + 60);
-  return w.n <= limit;
-}
-
 /** Gra wysyła nowe zgłoszenie (POST, treść JSON). */
 function doPost(e) {
   let d;
@@ -80,9 +66,6 @@ function doPost(e) {
   const opis = String(d.opis || '').trim();
   if (opis.length < 5) return json_({ ok: false, blad: 'pusty opis' });
   const tester = String(d.tester || '').slice(0, 40);
-  if (!tester) return json_({ ok: false, blad: 'brak identyfikatora testera' });
-  if (!limit_('post_' + tester, LIMITY.naGodzine, 3600)) return json_({ ok: false, blad: 'limit zgłoszeń na godzinę wyczerpany — spróbuj za chwilę' });
-  if (!limit_('post_all', LIMITY.dziennie, 86400)) return json_({ ok: false, blad: 'dzienny limit zgłoszeń wyczerpany' });
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -105,7 +88,6 @@ function doPost(e) {
 /** Gra pyta o zgłoszenia testera (akcja=lista) albo o stan gry ze zgłoszenia (akcja=stan). */
 function doGet(e) {
   const p = e.parameter || {}, ss = SpreadsheetApp.getActive();
-  if (!limit_('get_' + String(p.tester || p.kod || 'anon').slice(0, 40), LIMITY.naGodzineGet, 3600)) return json_({ ok: false, blad: 'limit zapytań wyczerpany — spróbuj za chwilę' });
   if (p.akcja === 'lista') {
     const sh = ss.getSheetByName(ARK), n = sh.getLastRow() - 1;
     const kody = String(p.kody || '').split(',').filter(Boolean), t = String(p.tester || '');
@@ -120,11 +102,10 @@ function doGet(e) {
     return json_({ ok: true, lista: lista });
   }
   if (p.akcja === 'stan') {
-    const st = ss.getSheetByName(STANY), n = st.getLastRow() - 1, kod = String(p.kod || '').toUpperCase(), t = String(p.tester || '').slice(0, 40);
+    const st = ss.getSheetByName(STANY), n = st.getLastRow() - 1, kod = String(p.kod || '').toUpperCase();
     if (n < 1) return json_({ ok: false, blad: 'brak zapisanych stanów' });
-    if (!t) return json_({ ok: false, blad: 'brak identyfikatora testera' });
-    const w = st.getRange(2, 1, n, st.getLastColumn()).getValues().find(r => r[0] === kod && String(r[1]) === t);
-    if (!w) return json_({ ok: false, blad: 'to zgłoszenie nie ma dołączonego stanu gry albo kod nie należy do tego testera' });
+    const w = st.getRange(2, 1, n, st.getLastColumn()).getValues().find(r => r[0] === kod);
+    if (!w) return json_({ ok: false, blad: 'to zgłoszenie nie ma dołączonego stanu gry' });
     return json_({ ok: true, stan: w.slice(2).join('') });
   }
   return json_({ ok: true, info: 'Samorząd Manager: zgłoszenia działają.' });
