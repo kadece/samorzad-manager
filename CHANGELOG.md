@@ -1,17 +1,14 @@
 # Dziennik zmian
 
-## 1.6.2 (poprawki po code review — wersja robocza, draft)
+## 1.6.2 „Rachunki się zgadzają” · 18 grudnia 2026
 
-- Zapis gry: kopia zapasowa poprzedniego stanu, komunikat przy błędzie zapisu zamiast cichej utraty postępu, eksport/import zapisu do pliku z ekranu startowego; „Kontynuuj” nie nadpisuje niezgodnego zapisu bez potwierdzenia.
-- Migracje zapisów odporne na uszkodzone struktury koalicji; wczyt z pliku i ze zgłoszeń przechodzi przez tę samą walidację co „Kontynuuj”.
-- Wydarzenie „Sparta”: koszt 12 mln z funduszu miasta jest jawny w opisie, a opcja blokuje się przy zbyt niskim funduszu — fundusz nie schodzi już poniżej zera.
-- Fundusz miasta zachowuje saldo przy utracie i odzyskaniu władzy (pierwsze wejście do koalicji daje 30 mln startowego).
-- Projekty: jedno naliczenie efektu i kosztu na półrocze (wcześniej podwójne).
-- Wyścig prezydencki (ta kadencja / poziom 1): zgodnie z założeniem projektowym nie da się pokonać urzędującego prezydenta — ani w I, ani w II turze; pokonanie go ma być możliwe dopiero w kolejnej kadencji (poziom 2+). Bez zmian mechaniki; w kodzie dodany komentarz dokumentujący założenie.
-- Zgłoszenia uwag: stan gry dołączany tylko za świadomą zgodą (checkbox domyślnie odznaczony), informacja o prywatności w formularzu, limity zapytań po stronie arkusza, stan gry pobiera tylko jego właściciel (kod + identyfikator testera).
-- Dostępność: fokus zostaje na miejscu po każdej akcji, mapa dzielnic obsługiwalna z klawiatury, poprawiony pasek sekcji na telefonie, kontrast tekstów podniesiony do WCAG AA, fonty ujednolicone (Rubik), skip-link i aria-current w nawigacji.
-- Wydajność: portrety i ilustracje ładują się leniwie (loading="lazy"), dźwięk i AudioContext startują dopiero po pierwszym geście użytkownika.
-- Testy i CI: GitHub Actions na każdy PR, jeden punkt wejścia (npm test / testy/run-all.js), poprawne kody wyjścia, nowy test-zapis.js, nowy baseline balansu w testy/wyniki-balansu-1.6.2.txt.
+- Projekty naliczają koszt, dotację i efekt raz na półrocze. Plan, prognoza i ekran finansów pokazują te same kwoty. Odrzucony plan nie zmienia koordynatorów ani stażu projektów.
+- Prezydent może przeciągnąć BO na swoją stronę tylko wtedy, gdy BO współrządzi z wami. Po odejściu klubu gra sprawdza, czy pozostało 16 głosów, i rozlicza umowę.
+- Przy pierwszym przejęciu władzy dostajecie 30 mln zł. Po powrocie do władzy zachowujecie poprzednie saldo, nawet gdy wynosi zero. Wydarzenie Sparty pokazuje koszt trybuny i wymaga 12 mln zł, gdy płaci miasto.
+- Z ekranu startowego można eksportować i importować zapisy. Gra sprawdza dane przed wczytaniem, uzupełnia brakujące informacje o starszych koalicjach i sięga po kopię zapasową, jeśli głównego zapisu nie można odczytać.
+- Przy każdym nowym zgłoszeniu sami decydujecie, czy dołączyć stan gry.
+- Poprawiliśmy kontrast, obsługę mapy z klawiatury i przyciski na telefonach. Portrety i ilustracje ładują się w miarę potrzeb. Dźwięk rusza po pierwszej interakcji.
+- Bot sprawdza projekty bez zmiany gry i korzysta z tych samych warunków wyboru co gracz. Wyniki 2100 symulacji są w `testy/wyniki-balansu-1.6.2.txt`. Zasady wyścigu prezydenckiego pozostają bez zmian.
 
 ## 1.6.1 „Umów należy dotrzymywać”
 

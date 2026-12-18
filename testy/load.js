@@ -12,6 +12,6 @@ module.exports=function(file,seed){
  const store={};const localStorage={setItem(k,v){store[k]=String(v)},getItem(k){return Object.prototype.hasOwnProperty.call(store,k)?store[k]:null},removeItem(k){delete store[k]}};
  const ctx={window:{__TEST__:true},document:{getElementById:()=>el,querySelectorAll:()=>[],addEventListener(){}},localStorage,setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},console,__rand:rand};
  ctx.window.document=ctx.document;
- vm.createContext(ctx);code=code.replace('window.__G={','window.__G={chanceFlip:()=>cl(.2+(S.rel.BO+S.rel.PL)/250+S.cap/300,.05,.85),confirmPlanDry:()=>{const sv=JSON.stringify(S);const r=confirmPlan();S=JSON.parse(sv);return r},darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,"bez",null),avgTrust,avgLoy,');vm.runInContext('Math.random=__rand;'+code,ctx);
- ctx.window.__G.__ls=localStorage;ctx.window.__G.__store=store;return ctx.window.__G;
+ vm.createContext(ctx);vm.runInContext('Math.random=__rand;'+code,ctx);
+ ctx.window.__G.__rand=rand;ctx.window.__G.__ls=localStorage;ctx.window.__G.__store=store;return ctx.window.__G;
 };
