@@ -20,6 +20,16 @@ Oba moduły siedzą w jednym bloku `index.html` między komentarzami `TESTY` i `
 
 Przy każdej zmianie skryptu: **Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: nowa → Wdróż**. Adres zostaje ten sam.
 
+## Ochrona, limity i prywatność (od wersji skryptu z kolumną „Tester” w „Stany”)
+
+- **Limity zapytań** (CacheService): 10 zgłoszeń na godzinę na testera, 200 zgłoszeń dziennie globalnie, 60 zapytań GET na godzinę na testera/kod. Po przekroczeniu gra pokazuje komunikat „spróbuj za chwilę”.
+- **Stan gry pobiera tylko jego właściciel**: `akcja=stan` wymaga zarówno kodu zgłoszenia, jak i identyfikatora testera, który stan wysłał (arkusz „Stany” ma kolumny: Kod, Tester, stan). Sam kod `WRZ-XXXX` nie wystarcza.
+- **Checkbox „Dołącz stan gry” jest domyślnie odznaczony** — stan wysyłany jest tylko za świadomą zgodą testera.
+- **W formularzu jest informacja**, co dokładnie jest wysyłane (opis, opcjonalny podpis, kontekst techniczny: przeglądarka/system, rozmiar ekranu, tura, widok, wersja) i że identyfikator testera jest losowy i anonimowy.
+- Identyfikator testera i kody zgłoszeń lecą w query stringu GET (zakładka „Moje zgłoszenia”), więc trafiają do logów Google — to celowe, żeby tester widział odpowiedzi na różnych urządzeniach.
+- **Uwaga migracyjna**: stany zapisane przed dodaniem kolumny „Tester” nie są już pobieralne przez „Wczytaj stan” (stary układ wiersza nie pasuje do nowego warunku). Jeśli któryś jest Ci potrzebny, odczytaj go ręcznie z arkusza „Stany”.
+- Po wdrożeniu nowej wersji skryptu **zaktualizuj `ZGL_URL` w grze tylko jeśli zmienił się adres** (przy edycji istniejącego wdrożenia adres zostaje ten sam).
+
 ## Praca ze zgłoszeniami
 
 - Nowe zgłoszenie trafia do arkusza ze statusem **Do zrobienia**.

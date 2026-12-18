@@ -578,16 +578,16 @@ function hiddenBox(){let el=document.getElementById('thid');const g=G(),S=g&&g.S
 function download(){const S=G().S;const b=new Blob([JSON.stringify({typ:'samorzad-stan',kiedy:new Date().toISOString(),S})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='samorzad-tura'+S.turn+'-'+S.phase+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function upload(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{loadState(JSON.parse(r.result))}catch(e){MSG='Nie udało się wczytać: '+e.message;refreshPanels()}};r.readAsText(f.files[0])};f.click()}
 async function fromReport(){const k=String(OPT.kod||'').trim().toUpperCase();if(!k)return;if(!url()){MSG='Brak adresu arkusza zgłoszeń.';refreshPanels();return}
- busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
+ busy('Pobieram stan ze zgłoszenia '+k+'…');try{const r=await fetch(url()+'?akcja=stan&kod='+encodeURIComponent(k)+'&tester='+encodeURIComponent(ls.get('samorzad-tester','')));const j=await r.json();busy(null);if(!j.ok||!j.stan)throw new Error(j.blad||'to zgłoszenie nie ma dołączonego stanu gry');loadState(JSON.parse(j.stan))}catch(e){busy(null);MSG='Nie udało się: '+e.message;refreshPanels()}}
 
 /* ================= ZGŁOŚ UWAGĘ ================= */
-const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:true,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
+const ZG={tab:'new',typ:'Błąd',opis:'',podpis:ls.get('samorzad-podpis',''),stan:false,sending:false,err:'',ok:null,list:null,loading:false,unseen:0,kod:''};
 const tester=()=>{let t=ls.get('samorzad-tester','');if(!t){t='T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set('samorzad-tester',t)}return t};
 const myCodes=()=>ls.get('samorzad-zgl-kody',[]);
 const seen=()=>ls.get('samorzad-zgl-widziane',{});
 function ctxInfo(){const g=G(),S=g&&g.S;if(!S)return{};const ev=S.pending&&S.pending[0]&&g.EV[S.pending[0].id];
  const ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'inna',os=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'?';
- return{tura:S.phase==='intro'?null:S.turn,faza:S.phase,widok:S.view,wydarzenie:S.showEv!==false&&ev?ev.title:null,przegladarka:br+' / '+os+' / '+innerWidth+'×'+innerHeight,wersja:document.lastModified}}
+ return{tura:S.phase==='intro'?null:S.turn,faza:S.phase,widok:S.view,wydarzenie:S.showEv!==false&&ev?ev.title:null,przegladarka:br+' / '+os+' / '+innerWidth+'×'+innerHeight,wersja:(typeof VER!=='undefined'?VER:document.lastModified)}}
 function ctxLine(c){const g=G();return[c.tura?'tura '+c.tura+' ('+g.qlabel(c.tura)+')':'ekran startowy',c.faza!=='play'&&c.faza!=='intro'?'faza: '+c.faza:'',c.faza==='play'?'zakładka: '+c.widok:'',c.wydarzenie?'wydarzenie: „'+c.wydarzenie+'”':'',c.przegladarka].filter(Boolean).join(' · ')}
 function itemHTML(it,sn){const cls=STATUSY[it.status]||'s1',nw=it.odp&&it.zm&&(!sn[it.kod]||sn[it.kod]<it.zm);
  return'<div class="tit'+(nw?' tnew':'')+'"><div class="ttop"><span>#'+esc(it.nr)+' · '+esc(it.kod)+' · '+esc(it.typ)+' · '+esc(new Date(it.data).toLocaleDateString('pl-PL',{day:'numeric',month:'long'}))+(nw?' · <b style="color:#a86a12">nowa odpowiedź</b>':'')+'</span><span class="tst '+cls+'">'+esc(it.status||'Do zrobienia')+'</span></div><p>'+esc(it.opis)+'</p>'+
@@ -599,7 +599,8 @@ function zglHTML(){const n=myCodes().length,c=ctxInfo();let b='',ft='';
    '<label class="tf">Czego dotyczy?</label><div class="tchips">'+TYPY.map(t=>'<button data-t="ztyp" data-x="'+esc(t)+'" class="'+(ZG.typ===t?'on':'')+'">'+esc(t==='Balans'?'Balans: za łatwo, za trudno':t)+'</button>').join('')+'</div>'+
    '<label class="tf" for="tzopis">Opis: co się stało albo co proponujesz</label><textarea id="tzopis" data-tz="opis" maxlength="4000">'+esc(ZG.opis)+'</textarea>'+
    '<label class="tf" for="tzpod">Podpis (opcjonalnie)</label><input id="tzpod" type="text" data-tz="podpis" maxlength="60" value="'+esc(ZG.podpis)+'">'+
-   '<label class="tctx"><input type="checkbox" data-tz="stan"'+(ZG.stan?' checked':'')+'><span>Dołącz stan gry: '+esc(ctxLine(c))+'. Pozwoli nam odtworzyć sytuację.</span></label>';
+   '<label class="tctx"><input type="checkbox" data-tz="stan"'+(ZG.stan?' checked':'')+'><span>Dołącz stan gry: '+esc(ctxLine(c))+'. Pozwoli nam odtworzyć sytuację.</span></label>'+
+   '<p class="small mut" style="margin:8px 0 0">Wysyłasz do autora gry (prywatny arkusz Google): opis, opcjonalny podpis oraz techniczny kontekst (przeglądarka i system, rozmiar ekranu, tura, widok, wersja gry). Gra zapamiętuje w tej przeglądarce losowy, anonimowy identyfikator testera — służy tylko do pokazania Ci odpowiedzi w „Moich zgłoszeniach”. Stan gry wysyłany jest wyłącznie po zaznaczeniu powyższej opcji. Zgłoszenia nie są publiczne.</p>';
    ft=(ZG.err?'<span class="terr">'+esc(ZG.err)+'</span>':'')+'<button class="tbt" data-t="zclose">Anuluj</button><button class="tbt p" data-t="zsend"'+(ZG.sending||!url()?' disabled':'')+'>'+(ZG.sending?'Wysyłam…':'Wyślij')+'</button>'}}
  else{const sn=seen();
   b=(ZG.loading?'<p>Wczytuję…</p>':ZG.err?'<p class="terr">'+esc(ZG.err)+'</p>':'')+
