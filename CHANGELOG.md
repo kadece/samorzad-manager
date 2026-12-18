@@ -1,5 +1,16 @@
 # Dziennik zmian
 
+## 1.10.0 „Zmiana pokoleniowa” · 18 grudnia 2026
+
+- 22 postacie mają portrety po 5, 10, 15 i 20 latach. Kamila Dziedzic zmienia też garderobę. Pierwsze dwie nowe osoby dostają własne akwarele. W prologu II kadencji można rozwinąć skład wybranych radnych WM.
+- Historia klubu zawiera sześć ilustracji wydarzeń. Zawód, wykształcenie i opisy uwzględniają losy studiów. Kamila broni magisterkę w wieku 30 lat, wolontariuszka w wieku 26 lat podejmuje pracę w pomocy społecznej, a 28-letni Nowik wybiera własną agencję zamiast studiów.
+- Po każdych dwóch półroczach członkom klubu i osobom na rynku działaczy przybywa rok. Wczytanie starszego zapisu uwzględnia minione lata bez wstecznego losowania wydarzeń.
+- Od 60. roku życia możliwe są emerytura polityczna, półrocze przerwy albo trwały spadek sił. Dana osoba może trwale stracić najwyżej jedną akcję na półrocze. Jej limit nie spadnie poniżej zera.
+- Śmierć radnego jest rzadka. W całej rozgrywce może wystąpić najwyżej dwa razy, w jednej kadencji najwyżej raz. Emerytury są niezależne od tych limitów. Kurier publikuje wspomnienie, a klub może zorganizować spotkanie pamięci.
+- Mandat i miejsca w komisjach przejmuje następca przed sprawdzeniem większości. Przy braku imiennych wyników z 2024 roku gra korzysta z działaczy z tej samej dzielnicy lub tworzy osobę rezerwową. Wyniki kolejnych wyborów zapisujemy na przyszłość.
+- Kadra → Zmiana pokoleniowa. Raz w roku można przeszkolić młodszą osobę za 1 PA i po jednej akcji obojga uczestników. Zyskuje punkt kompetencji i pierwszeństwo przy sukcesji po przewodniczącym, który ją szkolił. Co dwa lata rynek uzupełnia młoda osoba.
+- W tej wersji po wyborach nadal dostępny jest trzyczęściowy prolog II kadencji. Test 20 lat w pliku testy/pokolenia.js obejmuje wyłącznie mechanikę kadry.
+
 ## 1.9.0 „Oni też kombinują” · 18 grudnia 2026
 
 - Każde półrocze RP, BO i PL planują działania na podstawie publicznych informacji. RP patrzy na poparcie WM i wizyty radnych, BO reaguje na protesty, a PL mobilizuje swoje lokalne zaplecze. Kluby gromadzą do 5 punktów zaplecza i odzyskują po 1 punkcie na półrocze.
