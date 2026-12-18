@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.8.0 „Kurier Wierzbiński” · 18 grudnia 2026
+
+- Na pulpicie można przełączać mapę między poparciem WM, spotkaniami, protestami i inwestycjami. Oficjalne wyniki wyborów odróżniamy od szacunków z sondaży. Pokazujemy źródło, datę i orientacyjne widełki dla dzielnic.
+- Pod mapą znajdziecie historię wybranej dzielnicy z wizytami, głosowaniami i inwestycjami. W starszych zapisach kronika zaczyna się od aktualizacji.
+- Po zakończeniu półrocza wychodzi Kurier. Dziennik prowadzi do najnowszego wydania, a w Mediach i po zakończeniu gry można wrócić do archiwum. Na Wierzbinbooku głos zabierają Halina z Lipków, Marek z MPK i Ewa z rady rodziców.
+- Gazeta korzysta z publicznych wydarzeń, protokołów i badań. Prywatne wiadomości i wewnętrzne sondaże pozostają w klubie.
+
 ## 1.7.0 „Proszę państwa o spokój” · 18 grudnia 2026
 
 - W zakładce Rada co półrocze pojawia się opcjonalny projekt WM. Możecie uzgodnić poprawkę z PL, zarządzić dyscyplinę albo delegować głosowanie. Projekt kosztuje 1 PA. Wynik wpływa na kapitał i zaufanie w dzielnicy.
