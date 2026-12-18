@@ -31,8 +31,10 @@ const strip=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
  T('pMod trudny afera',Math.abs(h.pMod(.4,'scandal')-.46)<1e-9);T('pMod trudny negocjacje',Math.abs(h.pMod(.5,'nego')-.45)<1e-9);
  T('pMod pewne',h.pMod(1,'nego')===1&&h.pMod(1,'scandal')===1);T('pMod niemożliwe',h.pMod(0,'scandal')===0);T('pMod <100%',h.pMod(.95,'scandal')<1);T('pMod >0%',h.pMod(.001,'nego')>0);
  T('evMul afera tylko raz',h.evMul('journo')===1.15&&h.DIFF.hard.mod.scandal===1.15);T('evMul negatywne',h.evMul('flood')===1.15);T('evMul pozytywne',h.evMul('sparta')===.9);T('evMul łatwy',e.evMul('flood')===1);
- h.S.rel.BO=20;h.S.rel.PL=10;h.S.cap=30;const base=Math.max(.05,Math.min(.85,.2+30/250+30/300));T('przewrót trudny ×0,9',Math.abs(h.chFlip()-base*.9)<1e-9,[h.chFlip(),base]);
- e.S.rel.BO=20;e.S.rel.PL=10;e.S.cap=30;T('przewrót łatwy bez mnożnika',Math.abs(e.chFlip()-base)<1e-9);
+ // 1.6: „przewrót" to rozmowy koalicyjne — chFlip to iloczyn szans partnerów (formuła w test-1.6-koalicja.js)
+ h.S.rel.BO=20;h.S.rel.PL=10;h.S.cap=30;const cf=h.chFlip();T('przewrót trudny w (0,1]',cf>0&&cf<=1,[cf]);
+ e.S.rel.BO=20;e.S.rel.PL=10;e.S.cap=30;const ce=e.chFlip();T('przewrót łatwy w (0,1]',ce>0&&ce<=1,[ce]);
+ h.S.council.BO=0;h.S.council.PL=0;T('przewrót bez 16 głosów = 0',h.chFlip()===0,[h.chFlip()]);
  // błąd sondażowy: trudny ×1,25 dla pracowni, własne bez mnożnika (rozrzut wyników)
  const sd=(dk,id)=>{const g=fresh(dk,999);const v=[];for(let i=0;i<300;i++){const p=g.mkPoll(id);v.push(p.city.WM-p.real)}const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length)};
  const r1=sd('hard','pow')/sd('easy','pow'),r2=sd('hard','own')/sd('easy','own');T('błąd sondażu trudny ~×1,25',r1>1.15&&r1<1.35,r1);T('własny sondaż bez mnożnika',Math.abs(r2-1)<1e-9,r2);

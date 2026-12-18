@@ -1,0 +1,14 @@
+{
+  "name": "samorzad-manager",
+  "version": "1.6.1",
+  "private": true,
+  "description": "Przeglądarkowa gra menedżerska o lokalnym klubie radnych. Jeden plik index.html, bez instalacji.",
+  "scripts": {
+    "test": "node testy/run-all.js",
+    "test:balans": "node testy/bot.js index.html 150",
+    "test:regresja": "node testy/regresja-latwy-normalny.js index.html 20"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

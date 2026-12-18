@@ -13,6 +13,8 @@ for(const diff of ['easy','normal','hard']){
  s.bonds.open={ids:[1,5],topic:'test',t:3};
  s.f.dem={d:1,txt:'Park <A>',kom:'rew'};
  s.people[2].exp={type:'uwaga',due:3,from:2};
+ // element w sekcji „Ważne" (priorytet 40–69): otwarta obietnica z terminem za półrocze → p=44
+ s.prm=[{n:1,t:2,to:1,kind:'funkcja',st:'open',due:s.turn+1,tk:'p'}];
  const html=g.vPulpit(),urgent=g.attn().filter(x=>x.p>=70);
  assert(urgent.length>3);
  const bar=html.split('class="alerts"')[1].split('</div>')[0];

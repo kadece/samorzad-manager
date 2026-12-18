@@ -1,0 +1,19 @@
+name: Testy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testy node'owe
+        run: node testy/run-all.js
+      - name: Bot balansu (150 kampanii na strategię)
+        run: node testy/bot.js index.html 150
