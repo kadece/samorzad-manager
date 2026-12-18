@@ -333,6 +333,16 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .motion details,.story details{padding:10px 0;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.benches .lit{animation:rollcall .2s var(--delay) backwards}}
 @keyframes rollcall{from{opacity:.2;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.paperbox{scroll-margin-top:155px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.paperbox summary,.districtlog li{margin-bottom:8px}
+.kw{background:#fffaed;color:#273540;font:16px/1.45 Georgia,serif;padding:clamp(10px,2vw,24px);margin-top:12px;overflow-wrap:anywhere}
+.kw header{display:block;text-align:center;border-block:3px double #273540;padding:8px;background:none;color:inherit;position:static}
+.kw header b{display:block;font:bold clamp(22px,4vw,46px) Georgia,serif;letter-spacing:-.04em}
+.kw .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.kw .columns section{border-top:1px solid #85796b}
+.kw h4,.kw p{margin:6px 0}.kw .lead{font-size:1.15em;margin-bottom:16px}
+.kw aside{background:#e2ebef;padding:12px;margin-top:16px;font:15px/1.4 sans-serif;color:#253c57;position:static;width:auto}
+.districtlog{padding-left:20px;max-height:230px;overflow:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -764,7 +774,7 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.7.0',SAVE_V=13;
+const VER='1.8.0',SAVE_V=13;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  coal:{start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2}, // 1.6: rozmowy koalicyjne, umowa i stabilność
@@ -2785,7 +2795,7 @@ function tired(){log('Nikt z klubu nie ma już siły na kolejne zadanie w tym p�
 function tiredP(p){if(!p)return tired();log(p.name+(out(p)?' jest teraz niedostępn'+gx(p,'y','a')+'.':' nie ma już siły na kolejne zadanie w tym półroczu. Wyślij kogoś innego.'),'b')}
 const ACCT=[['złamał nogę na sprzątaniu skweru','złamała nogę na sprzątaniu skweru'],['trafił do szpitala z zapaleniem płuc','trafiła do szpitala z zapaleniem płuc'],['musi zająć się chorą matką','musi zająć się chorą matką'],['wypadł mu dysk przy wieszaniu banera','wypadł jej dysk przy wieszaniu banera'],['ma wypadek samochodowy na obwodnicy','ma wypadek samochodowy na obwodnicy']];
 const A={
- meet(d,pid){const p=pp(pid);if(en(p)<1)return tiredP(p);if(balks(p))return;if(!spend(1))return;useP(p);const n=meetings();S.f.meetTurn=S.turn;S.f.meetCount=n+1;
+ meet(d,pid){const p=pp(pid);if(en(p)<1)return tiredP(p);if(balks(p))return;if(!spend(1))return;useP(p);const n=meetings();S.f.meetTurn=S.turn;S.f.meetCount=n+1;localFact('visit',+d,'Spotkanie z mieszkańcami · '+p.name);
  const m=fatM(+d,'meet')/(1+Math.max(0,n-2)),g=.9*(1+p.c/8+p.pr*.6+(p.d===+d?1.5:0)+rnd(-.8,.8))*cl(1.1-S.d[+d].trust/100,.15,1)*m;trust(+d,g*tmul(p,+d,'meet'));loy(p,2);p.talk=S.turn;log(p.name+' na spotkaniu w dzielnicy '+NAME(+d)+'. '+(g>4?'Sala pełna, ludzie dopytują o program.':g>2.2?'Przyszło kilkadziesiąt osób, rozmowa była rzeczowa.':'Przyszło kilka osób i pies. Trudno powiedzieć, czy to coś dało.'),'g')},
  talk(pid){if(!spend(1))return;const p=pp(pid);loy(p,7);p.talk=S.turn;log('Rozmowa z: '+p.name+'. Lojalność +7.','g')},
  promise(pid){const p=pp(pid);if(!p||p.gone||p.promise||p.pos||!spend(1))return;const x=prmAdd(p,'rozmowa',S.gov?Math.min(10,S.turn+BAL.prm.due):null);loy(p,15);tz(2);hxGift(p,'obietnica stanowiska '+prmDue(x));log('Obiecujesz stanowisko '+prmDue(x)+': '+p.name+'. Lojalność +15, rośnie lista długów.','e')},
@@ -2822,12 +2832,12 @@ const A={
  picket(){const kp=autoP(p=>p.c);if(!kp)return tired();if(!spend(1))return;useP(kp);if(R()<.15){img(-4);rel('RP',-6);log('Pikieta pod ratuszem kończy się przepychanką ze strażą miejską. Zdjęcia nie wyglądają dobrze.','b')}else{hitRP(-.8);img(1.5);rel('RP',-6);log('Pikieta pod ratuszem. Prezydent wychodzi do protestujących i wypada blado.','g')}},
  picnic(){const np=autoP(p=>p.pr*3+p.c);if(!np)return tired();if(S.budget<25000||!spend(1))return;useP(np);bud(-costT(25000,np));trust('all',1.2);S.d.forEach((x,i)=>addSym(i,.3));loyAll(2);log('Piknik rodzinny Wspólnego Miasta: dmuchańce, grochówka i darmowe balony. Działacze się integrują.','g')},
  live(pid){if(en(pp(pid))<1)return tiredP(pp(pid));if(balks(pp(pid)))return;if(!spend(1))return;const p=pp(pid),_u=useP(p),g=liveG(p,rnd(-3,4)+(p.age<35?2:0)+p.c/10);img(g);log(g>2?'Transmisja na żywo z '+p.name+' ma tysiące wyświetleń.':g>0?'Transmisja na żywo, kilkaset wyświetleń i trochę komentarzy.':'Transmisja z '+p.name+' zebrała głównie hejt.',g>0?'g':'b')},
- townhall(d,pid){if(en(pp(pid))<1)return tiredP(pp(pid));if(balks(pp(pid)))return;if(!spend(1))return;const p=pp(pid),_u=useP(p),fm=fatM(+d,'townhall');if(S.d[+d].trust<25&&R()<.4){img(-2);trust(+d,1);log('Spotkanie otwarte w dzielnicy '+NAME(+d)+' zamienia się w awanturę o śmieci. '+p.name+' ledwo wychodzi z sali.','b')}else{trust(+d,3.5*fm*tmul(p,+d,'townhall'));loy(p,2);log('Spotkanie otwarte z mieszkańcami dzielnicy '+NAME(+d)+'. Długa lista postulatów i dobre wrażenie.','g')}},
+ townhall(d,pid){if(en(pp(pid))<1)return tiredP(pp(pid));if(balks(pp(pid)))return;if(!spend(1))return;const p=pp(pid),_u=useP(p),fm=fatM(+d,'townhall');localFact('visit',+d,'Spotkanie otwarte · '+p.name);if(S.d[+d].trust<25&&R()<.4){img(-2);trust(+d,1);log('Spotkanie otwarte w dzielnicy '+NAME(+d)+' zamienia się w awanturę o śmieci. '+p.name+' ledwo wychodzi z sali.','b')}else{trust(+d,3.5*fm*tmul(p,+d,'townhall'));loy(p,2);log('Spotkanie otwarte z mieszkańcami dzielnicy '+NAME(+d)+'. Długa lista postulatów i dobre wrażenie.','g')}},
  minister(){const mp=autoP(p=>p.c+p.pr*2);if(!mp)return tired();if(S.cap<15||S.f.minT===S.turn||!spend(2))return;useP(mp);cap(-15);S.f.minT=S.turn;const nat=S.proj.some(x=>PROJ[x.id].nat);const ch=.25+(nat?.3:0)+(S.used.govF?.25:S.used.govH?-.15:0);
   if(R()<ch){img(6);trust('all',2);cap(5);if(S.gov){S.cityFund+=20;log('Minister przyjeżdża do Wierzbina i obiecuje 20 mln zł na inwestycje. Zdjęcie z wami na pierwszych stronach.','g')}else{trust(3,3);log('Minister odwiedza Garbarnię razem z wami. Ratusz nie został zaproszony.','g')}}
   else{img(-2);log('Minister odwołał wizytę w ostatniej chwili. Plakaty już wisiały.','b')}},
  lead(d,pid){S.d[+d].lead=pid===''?null:+pid;checkJed()},
- invest(id,d){const v=INV.find(x=>x.id===id);if(!S.gov||S.cityFund<v.cost||!spend(1))return;S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=Math.max(1,v.t-(w&&w.k>=14?1:0)+(R()<(w?.15:.35)?1:0));S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});prmKeep('inwestycja',x=>v.all||x.d===+d);log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
+ invest(id,d){const v=INV.find(x=>x.id===id);if(!S.gov||S.cityFund<v.cost||!spend(1))return;S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=Math.max(1,v.t-(w&&w.k>=14?1:0)+(R()<(w?.15:.35)?1:0));localFact('build',v.all?null:+d,'Rusza inwestycja · '+v.n);S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});prmKeep('inwestycja',x=>v.all||x.d===+d);log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
  assign(pos,pid){if(cLock(pos))return;const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if((old==null?'':String(old))===String(pid))return;if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
   if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;const fr=nomFresh(p,'pos');if(fr){ties.promote(p,'pos');loy(p,P.loy*(has(p,'karier')?TC.karier:1));tz(P.tz);if(P.tier==='synekura')nepo(p);hxGift(p,'stanowisko: '+lc1(P.n))}if(p.promise)prmClose(p,'kept',pos);log(p.name+' obejmuje: '+P.n+(fr?'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:''):'. Ta osoba dostała już premię za stanowisko w tym półroczu')+'.',P.tier==='synekura'?'e':'g')}
 };
@@ -2850,7 +2860,7 @@ function endTurn(){
  });
  runProjects();payDebts();
  // inwestycje
- S.inv.forEach(v=>{v.left--;if(v.left<=0){const m=S.turn>=8?2:1;if(v.d==null)trust('all',v.e*m);else trust(v.d,v.e*m);log('Otwarcie: '+v.n+'.'+(m>1?' Przecięcie wstęgi tuż przed wyborami, kamery są na miejscu.':''),'g')}});
+ S.inv.forEach(v=>{v.left--;if(v.left<=0){localFact('open',v.d,'Otwarcie · '+v.n);const m=S.turn>=8?2:1;if(v.d==null)trust('all',v.e*m);else trust(v.d,v.e*m);log('Otwarcie: '+v.n+'.'+(m>1?' Przecięcie wstęgi tuż przed wyborami, kamery są na miejscu.':''),'g')}});
  S.inv=S.inv.filter(v=>v.left>0);
  if(S.gov)S.cityFund+=12-(S.coal&&S.coal.st==='deal'&&S.coal.parts.includes('PL')&&S.coal.terms.PL&&S.coal.terms.PL.pol?BAL.coal.fundCut:0);
  // kapitał: stały dopływ
@@ -2862,10 +2872,10 @@ function endTurn(){
  if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk===1){trust(d,.3);log('W dzielnicy '+NAME(d)+' przyszliście, ale nie ten, na kogo czekali. Ludzie wzruszają ramionami.','e')}else if(S.f.demOk){trust(d,demKom()?2:1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali'+(demKom()?', i to z kimś, kto zna sprawę z komisji':'')+'.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}S.f.dem=null}
  S.f.rpN=0;dqRun();
  // porażki
- if(seatsWM()<3)return finish(false,'rozpad');
- if(avgLoy()<15){S.f.lowLoy++;if(S.f.lowLoy>=2)return finish(false,'pucz')}else S.f.lowLoy=0;
+ if(seatsWM()<3){closeIssue();return finish(false,'rozpad')}
+ if(avgLoy()<15){S.f.lowLoy++;if(S.f.lowLoy>=2){closeIssue();return finish(false,'pucz')}}else S.f.lowLoy=0;
  finRow().end=S.budget;
- msgTurn();prmTurn();coalTurn();
+ msgTurn();prmTurn();coalTurn();closeIssue();
  if(S.turn>=10){startCampaign();return}
  S.amended=S.whipped=false;S.turn++;factions.refresh();msgGen();ties.next();finRow();S.ap=maxAP();S.banner=[];genOffer();newDem();S.hist.push(snapshot());hxTurn();genPolls();
  if(S.turn===3||S.turn===7){S.phase='year';S.yr={step:'sum',sum:yearSummary(),sel:Object.fromEntries(S.proj.map(p=>[p.id,p.pid]))}}
@@ -3328,6 +3338,8 @@ function prepareSave(s){
     !Array.isArray(s.polls)||!s.polls.length||!Array.isArray(s.proj)||s.proj.some(p=>!p||!Object.hasOwn(PROJ,p.id))||
     !s.council||!s.rel||!Array.isArray(s.pending)||s.pending.some(p=>!p||!Object.hasOwn(EV,p.id)))
    throw new Error('Zapis jest niekompletny.');
+ if(s.issues!=null&&(!Array.isArray(s.issues)||s.issues.some(x=>!Number.isInteger(x?.t)||x.t<1||x.t>10||!Array.isArray(x.stories)||!x.stories.length||x.stories.some(row=>!Array.isArray(row)||row.length!==3||row.some(v=>typeof v!=='string')))))throw new Error('Niekompletne archiwum Kuriera.');
+ if(s.chronicle!=null&&(!Array.isArray(s.chronicle)||s.chronicle.some(f=>!Number.isInteger(f?.t)||typeof f.txt!=='string'||(f.d!==null&&(!Number.isInteger(f.d)||!DIST[f.d])))))throw new Error('Niekompletna kronika.');
  if(s.term2){
   const t=s.term2;
   if(!openingOK(s)||!Number.isInteger(t.step)||t.step<0||t.step>3||
@@ -3822,14 +3834,111 @@ const fpp=v=>(v>=0?'+':'−')+(Math.abs(v)*100).toFixed(1).replace('.',',')+' pk
 function fxRows(fx){const L=fx.filter(f=>Math.abs(f[1])>=.0005).sort((a,b)=>b[1]-a[1]),mx=Math.max(.02,...L.map(f=>Math.abs(f[1])));return'<div class="fx">'+L.map(([l,v])=>'<span>'+esc(l)+'</span><span class="fxb" aria-hidden="true"><i style="'+(v>=0?'left':'right')+':50%;width:'+(Math.abs(v)/mx*50).toFixed(1)+'%;background:'+(v>=0?'var(--good)':'var(--bad)')+'"></i></span><b class="n '+(v>=0?'up':'dn')+'" style="text-align:right">'+fpp(v)+'</b>').join('')+'</div>'}
 function memList(n){const t=memTop(n);if(!t.length)return'<p class="mut">Żadna z waszych decyzji nie odbiła się w mieście szerokim echem.</p>';return'<ul class="cons">'+t.map(([m,sc])=>'<li class="'+(sc>=0?'plus':'minus')+'"><span class="small mut">'+qlabel(m.t)+'</span> <b>'+esc(m.title)+'</b>: '+esc(m.choice)+'. '+esc(memText(m).join(', '))+'. <b class="'+(sc>=0?'up':'dn')+'">'+(sc>=0?'Pomogło.':'Zaszkodziło.')+'</b></li>').join('')+'</ul>'}
 function shColor(v){const a=cl((v-.08)/.27,0,1);return'color-mix(in srgb, #0f8a7e '+Math.round(a*100)+'%, #c8bfae)'}
-function mapSVG(){const lp=lastDistPoll();return'<div class="map"><svg viewBox="0 0 600 420" role="group" aria-label="Mapa dzielnic">'+
+// Kronika zawiera tylko jawne fakty. Nie kopiujemy dziennika klubu ani kolejki zdarzeń.
+const civicNews={
+ post:[4,'Poczta planuje zamknięcie placówki w Lipkach. Po list polecony trzeba będzie jechać do centrum.'],
+ strike:[null,'Kierowcy MPK strajkują. Pasażerowie czekają na porozumienie.'],
+ hospital:[null,'Rodzice walczą o przyszłość pediatrii w powiatowym szpitalu.'],
+ biogas:[5,'Plan budowy biogazowni pod Wólką podzielił mieszkańców.'],
+ garmet:[3,'Zakłady Garmet upadły. Trzysta osób bez pracy.'],
+ garb2:[3,'Na terenie dawnej garbarni wykryto metale ciężkie.'],
+ flood:[null,'Po nawałnicy pod wodą znalazły się Wólka i Zagórze.'],
+ pkpCut:[null,'Trzy z czterech pospiesznych do Warszawy mają ominąć Wierzbin. Dojeżdżający liczą przesiadki.'],
+ busStn:[null,'Mniej kursów na dworzec. Pasażerowie obawiają się spóźnień na pociąg.'],
+ sparta:[null,'Sparta Wierzbin świętuje awans!']
+};
+function localFact(kind,d,txt){
+ (S.chronicle??=[]).push({t:S.turn,kind,d,txt})
+}
+function closeIssue(){
+ const archive=S.issues??=[];
+ if(archive.some(p=>p.t===S.turn))return;
+ const facts=(S.chronicle||[]).filter(f=>f.t===S.turn);
+ const visits=facts.filter(f=>f.kind==='visit'),places=[...new Set(visits.map(v=>NAME(v.d)))];
+ const vote=S.session?.turn===S.turn?S.session.result:null;
+ const stories=[];
+ for(const kind of ['open','protest','news','build']){
+  for(const f of facts.filter(x=>x.kind===kind)){
+   stories.push([kind==='news'?'Wydarzenia':f.d==null?'Całe miasto':NAME(f.d),f.txt,kind]);
+  }
+ }
+ if(vote)stories.push(['Z sali obrad',vote.title+'. '+(vote.present<16?'Zabrakło kworum':vote.passed?'Projekt przyjęty':'Projekt odrzucony')+'. Za '+vote.yes+', przeciw '+vote.no+', wstrzymało się '+vote.abstain+'.','vote']);
+ if(visits.length)stories.push(['Radni w terenie','Spotkania WM w tym półroczu — '+visits.length+'. Na trasie klubu znalazły się dzielnice: '+places.join(', ')+'.','visit']);
+ const poll=S.polls.filter(p=>p.t===S.turn&&['ibr','pow','kur'].includes(p.id)).at(-1);
+ if(poll)stories.push(['Barometr wyborczy',POLLSTERS[poll.id].n+' szacuje poparcie WM na '+pc(poll.city.WM)+'. '+(poll.id==='kur'?'To niereprezentatywna sonda czytelników.':'To sondaż ogólnomiejski, nie wynik wyborów.'),'poll']);
+ const partners=S.coal?.st==='deal'?S.coal.parts:[];
+ stories.push(['Układ sił','Wspólne Miasto ma '+mand(seatsWM())+' w 31-osobowej radzie. '+(S.gov?'Współtworzy większość'+(partners.length?' z klubami '+partners.join(' i '):'')+'.':'Pozostaje w opozycji.'),'council']);
+ archive.push({t:S.turn,stories});delete S.ui.issue;
+}
+const voices=[
+ ['Halina z Lipków','Kto z radnych przyjdzie na następne zebranie?','Przyjdźcie jeszcze po wyborach. Kawę zrobię.'],
+ ['Marek, kierowca MPK','W radzie liczą głosy, ja liczę minuty do końca zmiany.','A dojazd autobusem ktoś sprawdził?'],
+ ['Ewa z rady rodziców','Poproszę o protokół, najlepiej jeszcze przed wakacjami.','Na zebraniu rodziców też będzie o czym rozmawiać.']
+];
+function paperPage(issue){
+ const [lead,...rest]=issue.stories;
+ const [person,plain,local]=voices[(issue.t-1)%voices.length];
+ const comments={
+  protest:['Czy urząd w końcu odpowie na piśmie?','Dajcie znać, którędy będzie można przejechać.','Kto zbiera podpisy? Mogę wziąć listę do szkoły.'],
+  vote:['Sprawdzam, kto z naszej dzielnicy był na sali.','Proszę jeszcze o głosowanie nad rozkładem po 22.','A jak zagłosował mój radny?'],
+  open:['Przejdę się tam jutro z wnukami.','Na otwarcie zawsze jest dojazd. A potem?','Kto będzie odpowiadał za utrzymanie?'],
+  build:['Poproszę termin zakończenia na tablicy przy budowie.','Oby tylko objazdów nie wprowadzili w poniedziałek rano.','Będzie bezpieczne przejście dla dzieci na czas robót?'],
+  poll:['Do mnie jeszcze nigdy nie zadzwonili.','Niech zapytają pasażerów z pierwszego kursu.','A ile osób wzięło udział w badaniu?']
+ };
+ const message=comments[lead[2]]?.[(issue.t-1)%voices.length]??(lead[2]==='visit'?local:plain);
+ return '<article class="kw"><header><b>Kurier Wierzbiński</b><small>Wierzbin · '+qlabel(issue.t)+' · wydanie '+issue.t+'</small></header>'+
+ '<h3>'+esc(lead[0])+'</h3><p class="lead">'+esc(lead[1])+'</p>'+
+ '<div class="columns">'+rest.map(([h,p])=>'<section><h4>'+esc(h)+'</h4><p>'+esc(p)+'</p></section>').join('')+'</div>'+
+ '<aside><small>Wierzbinbook · '+esc(person)+'</small><p>'+esc(message)+'</p></aside></article>';
+}
+function newspaper(){
+ const issues=S.issues||[];
+ if(!issues.length)return '<p class="small mut">Kurier Wierzbiński · pierwsze wydanie po zakończeniu półrocza.</p>';
+ const issue=issues.find(x=>x.t===S.ui.issue)||issues.at(-1);
+ return '<details class="paperbox" data-ui="pressOpen" '+(S.ui.pressOpen?'open':'')+'><summary>Kurier Wierzbiński · archiwum ('+issues.length+')</summary>'+
+ '<label>Wydanie <select data-a="paper">'+issues.slice().reverse().map(x=>'<option value="'+esc(x.t)+'" '+(x===issue?'selected':'')+'>'+qlabel(x.t)+'</option>').join('')+'</select></label>'+paperPage(issue)+'</details>';
+}
+const layers={poll:'Poparcie WM',visit:'Spotkania',protest:'Protesty',build:'Inwestycje'};
+const layer=()=>Object.hasOwn(layers,S.ui.layer)?S.ui.layer:'poll';
+function layerMenu(){
+ return '<select aria-label="Warstwa mapy" data-a="layer">'+Object.entries(layers).map(([v,n])=>'<option value="'+v+'" '+(layer()===v?'selected':'')+'>'+n+'</option>').join('')+'</select>';
+}
+function districtData(i,lp){
+ const key=layer(),history=(S.chronicle||[]).filter(f=>f.d===i);
+ if(key==='poll'){
+  const v=lp.ds[i].WM,err=lp.id==='wyb'?0:POLLSTERS[lp.id].err*2*(lp.id==='own'?1:MOD('pollErr'));
+  return {label:err?pc(Math.max(0,v-err))+'–'+pc(Math.min(1,v+err)):pc(v),fill:shColor(v)};
+ }
+ if(key==='build'){
+  const active=S.inv.filter(v=>v.d===i).length,opened=history.filter(f=>f.kind==='open').length;
+  return {label:active+' / '+opened,fill:active?'#ba8053':opened?'#618d80':'#afa798'};
+ }
+ const n=history.filter(x=>x.kind===key).length;
+ const pending=key==='protest'&&S.pending.some((p,j)=>p.id==='protest'&&p.ctx.d===i&&(j!==0||!S.evRes));
+ return {label:pending?'Trwa':String(n),fill:pending?'#b75345':n?key==='visit'?shColor(.15+.04*n):'#b98169':'#afa798'};
+}
+function layerNote(lp){
+ if(layer()==='poll')return lp.id==='wyb'?'Oficjalny wynik wyborów 2024. Brak nowszego badania dzielnicowego.':
+ POLLSTERS[lp.id].n+' · '+plabel(lp)+'. Orientacyjne widełki uwzględniają błąd badania dzielnicowego.'+(lp.t<S.turn?' Dane z wcześniejszego półrocza.':'');
+ if(layer()==='build')return 'W budowie / otwarte w dzielnicy. Inwestycje ogólnomiejskie w toku · '+S.inv.filter(x=>x.d==null).length+'.';
+ return layer()==='visit'?'Spotkania z mieszkańcami i spotkania otwarte od początku kroniki.':'Protesty dzielnicowe od początku kroniki. „Trwa” oznacza oczekiwanie na decyzję.';
+}
+function districtHistory(i){
+ const facts=(S.chronicle||[]).filter(f=>f.d===i||f.d===null&&f.kind!=='news');
+ const active=S.inv.filter(v=>v.d===i||v.d==null);
+ return '<details data-ui="districtOpen" '+(S.ui.districtOpen?'open':'')+'><summary>Historia dzielnicy i inwestycje miejskie</summary>'+
+ active.map(v=>'<p>'+esc(v.n)+' · do otwarcia '+nN(v.left,'półrocze','półrocza','półroczy')+'</p>').join('')+
+ (facts.length?'<ol class="districtlog">'+facts.slice().reverse().map(f=>'<li><small>'+qlabel(f.t)+(f.d===null?' · całe miasto':'')+'</small> '+esc(f.txt)+'</li>').join('')+'</ol>':'<p>Brak wpisów. Kronika rejestruje działania od wersji 1.8.</p>')+'</details>';
+}
+
+function mapSVG(){const lp=lastDistPoll(),data=DIST.map((_,i)=>districtData(i,lp));return'<div class="map"><svg viewBox="0 0 600 420" role="group" aria-label="Mapa dzielnic">'+
  '<image class="dskmap" href="'+districtArt(S.selD)+'" x="408" y="-24" width="190" height="150" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"/>'+'<g class="deco" aria-hidden="true"><g class="forest"><circle cx="14" cy="30" r="9"/><circle cx="32" cy="16" r="8"/><circle cx="30" cy="40" r="7"/><circle cx="56" cy="22" r="7"/><circle cx="10" cy="58" r="6"/><circle cx="590" cy="400" r="8"/><circle cx="572" cy="410" r="6"/></g></g>'+
- DIST.map((D,i)=>'<path class="dist'+(S.selD===i?' sel':'')+'" tabindex="0" role="button" aria-label="Wybierz dzielnicę: '+D.n+'" data-a="selD" data-d="'+i+'" d="'+D.path+'" fill="'+shColor(lp.ds[i].WM)+'"><title>'+D.n+'</title></path>').join('')+
+ DIST.map((D,i)=>'<path class="dist'+(S.selD===i?' sel':'')+'" tabindex="0" role="button" aria-label="Wybierz dzielnicę: '+D.n+' · '+layers[layer()]+' '+data[i].label+'" data-a="selD" data-d="'+i+'" d="'+D.path+'" fill="'+data[i].fill+'"><title>'+D.n+'</title></path>').join('')+
  // Przytnij rzekę i tory na granicy mapy. Akwarela wystaje nad nią celowo.
  '<defs><clipPath id="map-frame"><rect width="600" height="420"/></clipPath></defs>'+
  '<g class="deco" aria-hidden="true" clip-path="url(#map-frame)"><path class="rail" d="M30,60 L150,170 L250,220 L270,300 L300,425"/><path class="rail2" d="M30,60 L150,170 L250,220 L270,300 L300,425"/><path id="rivp" class="river" d="M-10,268 L3,266 L21,264 L42,261 L63,258 L84,256 L102,256 L119,257 L136,259 L153,261 L169,262 L185,262 L201,259 L217,256 L232,252 L246,249 L260,246 L272,244 L284,241 L295,240 L305,238 L316,238 L327,239 L338,241 L349,244 L360,247 L372,250 L384,253 L399,256 L414,260 L429,264 L445,266 L460,268 L475,268 L490,268 L506,266 L521,264 L535,263 L550,261 L565,258 L580,256 L594,253 L605,251 L610,250"/><path class="oxbow" d="M452,300 C468,282 498,284 506,304"/><rect class="bridge" x="317" y="225" width="10" height="30" rx="2" transform="rotate(-8 322 240)"/><rect class="rb" x="257" y="233" width="8" height="30" rx="2" transform="rotate(-14 261 248)"/><rect class="rynek" x="296" y="222" width="10" height="10" transform="rotate(8 301 227)"/><text class="dtx" x="287" y="231" text-anchor="end">rynek</text><rect class="stn" x="236" y="208" width="14" height="8" transform="rotate(27 243 212)"/><text class="dtx" x="230" y="206" text-anchor="end">dworzec</text><text class="rtx" x="80" y="254" text-anchor="middle" transform="rotate(-4 80 254)">rzeka Liwiec</text></g>'+
- DIST.map((D,i)=>'<text x="'+D.lx+'" y="'+D.ly+'" text-anchor="middle">'+D.n+'</text><text x="'+D.lx+'" y="'+(D.ly+17)+'" text-anchor="middle" style="font-size:12px;font-weight:500">'+pc(lp.ds[i].WM)+'</text>').join('')+
- '</svg></div><p class="small mut" style="margin:4px 0 0">Poparcie WM w dzielnicach: '+(lp.id==='wyb'?'wynik wyborów 2024':POLLSTERS[lp.id].n+' ('+plabel(lp)+')')+'. Nowsze dane tylko z sondażu z podziałem na dzielnice.</p>'}
+ DIST.map((D,i)=>'<text x="'+D.lx+'" y="'+D.ly+'" text-anchor="middle">'+D.n+'</text><text x="'+D.lx+'" y="'+(D.ly+17)+'" text-anchor="middle" style="font-size:12px;font-weight:500">'+data[i].label+'</text>').join('')+
+ '</svg></div><p class="small mut" style="margin:4px 0 0">'+esc(layerNote(lp))+'</p>'}
 function hemi(seats){const order=['RM','PL','WM','BO','RP'];const rows=[[70,8],[100,10],[130,13]];const pts=[];rows.forEach(([r,n])=>{for(let i=0;i<n;i++){const a=Math.PI*(1-i/(n-1));pts.push({x:160+r*Math.cos(a),y:150-r*Math.sin(a),a})}});pts.sort((p,q)=>q.a-p.a);
  const cols=[];order.forEach(k=>{for(let i=0;i<(seats[k]||0);i++)cols.push(PARTY[k].c)});
  return'<svg viewBox="0 0 320 160" style="width:100%;max-width:360px;display:block;margin:auto" role="img" aria-label="Rada miasta">'+pts.map((p,i)=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="9" fill="'+(cols[i]||'#ccd3d2')+'"/>').join('')+'<line x1="160" y1="10" x2="160" y2="152" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".35"/><text x="160" y="157" text-anchor="middle" font-size="9" fill="var(--mut)">większość: 16</text></svg>'+
@@ -3859,11 +3968,11 @@ function preloadDistricts(ImageClass=Image){
  });
 }
 function vPulpit(){const lp=lastPoll(),D=DIST[S.selD];
- return vAttn()+'<div class="g2"><div class="card"><div class="row" style="justify-content:space-between"><h2>'+CITY+': poparcie dla Wspólnego Miasta</h2></div>'+mapSVG()+
+ return vAttn()+'<div class="g2"><div class="card"><div class="row" style="justify-content:space-between"><h2>'+CITY+'</h2>'+layerMenu()+'</div>'+mapSVG()+
  '<div class="row" style="justify-content:space-between;margin-top:8px"><div><h3>'+D.n+'</h3><div class="small mut">Potrzeba: '+D.need+'. Mieszkańców: '+D.pop+' tys., mandatów: '+D.seats+'.</div></div>'+
- '<div class="row"><select id="meetP" aria-label="Kto jedzie">'+opts(act_().filter(p=>en(p)>0).sort((a,b)=>(b.c+b.pr*3+(b.d===S.selD?8:0))-(a.c+a.pr*3+(a.d===S.selD?8:0))))+'</select><button class="btn pri" data-a="meet" '+dz(WAP(1))+'>Spotkanie z mieszkańcami · 1 PA</button></div></div>'+meetHint()+fatNote(S.selD)+'</div>'+
+ '<div class="row"><select id="meetP" aria-label="Kto jedzie">'+opts(act_().filter(p=>en(p)>0).sort((a,b)=>(b.c+b.pr*3+(b.d===S.selD?8:0))-(a.c+a.pr*3+(a.d===S.selD?8:0))))+'</select><button class="btn pri" data-a="meet" '+dz(WAP(1))+'>Spotkanie z mieszkańcami · 1 PA</button></div></div>'+meetHint()+fatNote(S.selD)+districtHistory(S.selD)+'</div>'+
  '<div style="display:flex;flex-direction:column;gap:16px"><div class="card goal"><h3>Cel poziomu 1</h3><p class="small" style="margin:4px 0 10px">Po wyborach w '+qlabel(10)+' wejdź do koalicji rządzącej (16 z 31 mandatów).</p><div class="row" style="justify-content:space-between"><div><div class="big">'+seatsWM()+'</div><div class="small">radnych WM dziś</div></div><div><div class="big">'+(samePolls().length>1?pollRange(samePolls()):pc(lp.city.WM))+'</div><div class="small">'+(samePolls().length>1?'sondaże z tego półrocza':'ostatni sondaż')+'</div></div></div>'+(samePolls().length>1?'<p class="small" style="margin:10px 0 0">'+samePolls().map(p=>esc(POLLSTERS[p.id].n)+': '+pc(p.city.WM)).join(' · ')+'. '+SAMEMSG+'</p>':'<p class="small" style="margin:10px 0 0">'+(lp.id==='wyb'?'Wynik wyborów 2024':POLLSTERS[lp.id].n+', '+plabel(lp))+'. Pracownie się różnią i mylą. Prawdziwy wynik poznasz dopiero w wieczór wyborczy.</p>')+'</div>'+dqCard()+
- '<div class="card"><h3>Dziennik</h3>'+(()=>{const row=l=>'<div class="'+(l.k==='g'?'g':l.k==='b'?'b':l.k==='e'?'e':'')+'"><span class="mut small">'+qlabel(l.t)+'</span> '+esc(fmtLog(l.txt))+(l.fx?'<span class="fxl">'+formatFeedback(l.fx,l.t+'|'+l.txt.length)+'</span>':'')+'</div>';return'<div class="log">'+S.log.slice(0,6).map(row).join('')+'</div>'+(S.log.length>6?'<details class="adet" data-ui="logmore"'+(S.ui&&S.ui.logmore?' open':'')+'><summary>Starsze wpisy ('+(Math.min(S.log.length,30)-6)+')</summary><div class="log">'+S.log.slice(6,30).map(row).join('')+'</div></details>':'')})()+'</div>'+glossary()+'</div></div>'}
+ '<div class="card"><div class="row"><h3>Dziennik</h3>'+(S.issues?.length?'<button class="btn sm" data-a="readPaper">Kurier · '+qlabel(S.issues.at(-1).t)+'</button>':'')+'</div>'+(()=>{const row=l=>'<div class="'+(l.k==='g'?'g':l.k==='b'?'b':l.k==='e'?'e':'')+'"><span class="mut small">'+qlabel(l.t)+'</span> '+esc(fmtLog(l.txt))+(l.fx?'<span class="fxl">'+formatFeedback(l.fx,l.t+'|'+l.txt.length)+'</span>':'')+'</div>';return'<div class="log">'+S.log.slice(0,6).map(row).join('')+'</div>'+(S.log.length>6?'<details class="adet" data-ui="logmore"'+(S.ui&&S.ui.logmore?' open':'')+'><summary>Starsze wpisy ('+(Math.min(S.log.length,30)-6)+')</summary><div class="log">'+S.log.slice(6,30).map(row).join('')+'</div></details>':'')})()+'</div>'+glossary()+'</div></div>'}
 function expText(p){const e=p.exp;if(!e&&p.jed!=null&&!S.f.final)return'<span class="tag">ma „jedynkę” w: '+NAME(p.jed)+(S.d[p.jed].lead===p.id?'':' (odebraną!)')+'</span>';if(!e)return p.promise?prmTxt(p):'<span class="mut small">brak</span>';
  const t=e.type==='rola'?'chce być: '+ROLES[e.role]:e.type==='uwaga'?'chce rozmowy z liderem':e.type==='stanowisko'?'chce stanowiska w spółce':'chce „jedynki” w: '+NAME(e.d);return esc(t)+(e.type!=='jedynka'?' <span class="mut small">do '+qlabel(e.due)+'</span>':'')}
 function vKadra(){const ps=kadraSorted(act_()),sk=S.ui&&S.ui.ksort,skN=sk&&PRM.find(x=>x[0]===sk);return factions.panel(true)+ties.card()+'<div class="card"><div class="row" style="justify-content:space-between"><h2>Kadra klubu</h2><span class="mut small">Lojalność klubu: '+clubLoyShort()+' · Obietnice stanowisk: '+S.promises+'</span></div><p class="small mut">'+ab('K')+' kompetencje, '+ab('Ch')+' charyzma, '+ab('D')+' dyskrecja '+(SH('trait')==='num'?'(1–20)':'(od ● do ●●●●●)')+'. Ambicję, uczciwość, odporność na stres, popularność i wpływy w klubie znajdziesz w aktach osobowych: kliknij nazwisko albo portret. Zawód daje prestiż (★), który pomaga na spotkaniach. Funkcje klubowe dają bonusy: '+(SH('trait')==='num'?'przewodniczący z K≥12 daje +1 PA':'kompetentny przewodniczący daje +1 PA')+', rzecznik wzmacnia konferencje, skarbnik zbiórki, szef sztabu kampanię. Każdy działacz ma w półroczu siły na 2 zadania: spotkanie, akcję w terenie, interpelację, konferencję albo reakcję na wydarzenie. Kto przez rok nie dostaje żadnego zadania ani funkcji, traci morale: rozkładajcie pracę równo.</p>'+
@@ -3966,7 +4075,7 @@ function voteSession(choice){
   if(ok)trust((S.turn-1)%6,amend?1:2);
   cap(ok?2:-1);
   result.response=ok?'Mieszkańcy dziękują za przyjęcie projektu. Zaufanie +'+(amend?1:2)+', kapitał +2.':'Projekt wraca do szuflady. Kapitał −1.';
-  S.session={turn:S.turn,result};
+  S.session={turn:S.turn,result};localFact('vote',(S.turn-1)%6,m.title+' · '+(ok?'przyjęto':result.present<16?'brak kworum':'odrzucono'));
   log(m.title+' · '+result.response,ok?'g':'b');
  }
  opts.amended=opts.whipped=false;
@@ -4042,7 +4151,7 @@ function vRada0(){const s=curSeats(),opp=s.WM+s.PL+s.BO,ch=chFlip();
  '<div class="card"><h3>Relacje z klubami</h3><p class="small mut">Kapitał polityczny: '+S.cap+' z 60. Co półrocze +'+(Math.round(seatsWM()*1)+(S.gov?3:0))+' (1 za radnego'+(S.gov?', +3 za współrządzenie':'')+'). Rośnie za udane uchwały, interpelacje i sukcesy w mediach, maleje za porażki.</p><table class="elt"><tbody>'+['RP','BO','PL'].map(k=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+npcPt(k==='RP'?'Prezydent miasta':'Lider '+PARTY[k].n,PARTYIMG[k],'s')+'<div><span class="legend"><span><i style="background:'+PARTY[k].c+'"></i>'+PARTY[k].n+'</span></span><div class="small mut">'+mand(s[k])+'</div></div></div></td><td class="n relc">'+formatRelationship(S.rel[k],'party',k)+'</td><td><button class="btn" data-a="club" data-k="'+k+'" '+dz(wy(WAP(1),WCAP(5)))+'>Rozmowy · 1 PA, 5 pkt kapitału</button> <button class="btn" data-a="cfavor" data-k="'+k+'" '+dz(wy(S.f.favT&&S.f.favT[k]===S.turn?'Temu klubowi pomogliście już w tym półroczu.':'',WAP(1)))+' title="Głosujecie za ich projektem uchwały. Relacje rosną bardziej niż po rozmowach i bez kosztu kapitału, ale ktoś inny będzie niezadowolony. Raz na półrocze dla każdego klubu.">Przysługa: poprzyj ich projekt · 1 PA</button><div class="small mut">'+{RP:'wyborcy uznają to za kolaborację z ratuszem',BO:'Prawica Lokalna będzie niezadowolona',PL:'Blok Obywatelski i Stare Miasto będą niezadowoleni'}[k]+'</div></td></tr>').join('')+'</tbody></table>'+
  (S.gov?'':'<h3 style="margin-top:16px">Kontrola</h3><button class="btn" data-a="inter" '+dz(wy(S.f.intT===S.turn&&S.f.intN>=3?'Limit trzech interpelacji w tym półroczu wyczerpany.':'',WAP(1)))+'>Interpelacja · 1 PA</button><span class="small mut"> '+(S.f.intT===S.turn?S.f.intN:0)+'/3 w tym półroczu</span><p class="small mut">Szansa zależy od najbardziej kompetentnej osoby w klubie. Najwyżej 3 na półrocze, a każda kolejna robi mniejsze wrażenie.</p>')+'<p class="sign">Wytworzył: Biuro Rady Miasta · Udostępnił: Klub Radnych Wspólne Miasto · Liczba odwiedzin: '+(10234+S.turn*317)+'</p></div></div></div>'}
 
-function vMedia(){return'<div class="grid"><div class="card"><h2>Media</h2><p class="small mut">Średnie relacje z mediami wzmacniają zyski wizerunkowe i łagodzą straty.</p><button class="btn pri" data-a="conf" '+dz(WAP(1))+'>Konferencja prasowa · 1 PA</button> <span class="small mut">Rzecznik: '+esc((roleHolder('rze')||{name:'brak'}).name)+'</span>'+
+function vMedia(){return newspaper()+'<div class="grid"><div class="card"><h2>Media</h2><p class="small mut">Średnie relacje z mediami wzmacniają zyski wizerunkowe i łagodzą straty.</p><button class="btn pri" data-a="conf" '+dz(WAP(1))+'>Konferencja prasowa · 1 PA</button> <span class="small mut">Rzecznik: '+esc((roleHolder('rze')||{name:'brak'}).name)+'</span>'+
  '<table class="elt" style="margin-top:12px"><tbody>'+Object.entries(MEDIA).map(([k,m])=>'<tr><td>'+(MEDIMG[k]?'<div class="row" style="flex-wrap:nowrap">'+npcPt(MEDNM[k],MEDIMG[k],'s')+'<div>':'')+'<b>'+m.n+'</b><div class="small mut">'+m.d+'</div>'+(MEDIMG[k]?'</div></div>':'')+'</td><td class="n relc">'+formatRelationship(S.media[k],'media',k)+'</td><td><div class="row"><button class="btn" data-a="interview" data-m="'+k+'" '+dz(WAP(1))+'>Wywiad</button><button class="btn" data-a="leakRP" data-m="'+k+'" '+dz(WAP(1))+' title="'+(EASY()?'Teczka +4':'Teczka urośnie')+'">Przeciek na ratusz</button></div></td></tr>').join('')+'</tbody></table></div>'+
  '<div class="card"><h2>Lokalne elity</h2><p class="small mut">Elity dają pieniądze i synekury dla waszych ludzi, ale każda przysługa ląduje w Teczce.</p><table class="elt"><tbody>'+Object.entries(ELITE).map(([k,e])=>'<tr><td><div class="row" style="flex-wrap:nowrap">'+npcPt(e.n,ELIMG[k],'s')+'<div><b>'+e.n+'</b><div class="small mut">'+e.d+'</div></div></div></td><td class="n relc">'+formatRelationship(S.elite[k],'eli',k)+'</td><td><div class="row"><button class="btn" data-a="elite" data-e="'+k+'" '+dz(WAP(1))+'>Spotkanie</button>'+(e.nm?'':'<button class="btn" data-a="raise" data-e="'+k+'" '+dz(wy(WAP(1),S.elite[k]<10?'Relacje za chłodne: zbiórka wymaga relacji co najmniej '+(EASY()?'ciepłych (10).':'poprawnych.'):''))+' title="'+(EASY()?'Wymaga relacji ≥10':'Wymaga przynajmniej poprawnych relacji')+'">Zbiórka</button>')+'</div></td></tr>').join('')+'</tbody></table>'+
  '<div class="row" style="margin-top:12px"><button class="btn" data-a="dues" '+dz(WAP(1))+'>Zbiórka wśród członków · 1 PA</button></div></div></div>'}
@@ -4168,7 +4277,7 @@ function vEnd(){const E=S.end,gone=S.people.filter(p=>p.gone),s=E.seats;
   '<p>Teraz zaczyna się prawdziwa gra. '+(S.promises?'Obietnice stanowisk do spełnienia · '+S.promises+'. ':'Macie wolną rękę przy podziale stanowisk. ')+(S.teczka>=45?'Teczka jest gruba: Iga Mazur z Wierzbin24.pl już o tym wie.':'Teczka jest na razie cienka, co w ratuszu długo się nie utrzyma.')+'</p>'+
   (gone.length?'<p>Po drodze straciliście: '+gone.map(p=>esc(p.name)+' ('+esc(p.gone)+')').join('; ')+'.</p><div class="gone-row">'+gone.map(p=>portrait(p,'s')).join('')+'</div>':'<p>Nikt z klubu po drodze nie odszedł.</p>')+
   pkwNote()+(S.mem&&S.mem.length?'<h3>Co zapamiętało miasto</h3>'+memList(5):'')+vSecret()+
-  '<p class="small mut">Gwiazdki: co najmniej 9 mandatów · średnie zaufanie ≥ 50 · cienka Teczka.</p>'+(openingOK(S)?'<p>'+sessionBtn('opening',S.term2?'Wróć do prologu II kadencji':'Rozpocznij II kadencję · prolog',true)+'</p>':'')+'<button class="btn pri" data-a="newgame">Zagraj ponownie</button></div></div>'}
+  '<p class="small mut">Gwiazdki: co najmniej 9 mandatów · średnie zaufanie ≥ 50 · cienka Teczka.</p>'+newspaper()+(openingOK(S)?'<p>'+sessionBtn('opening',S.term2?'Wróć do prologu II kadencji':'Rozpocznij II kadencję · prolog',true)+'</p>':'')+'<button class="btn pri" data-a="newgame">Zagraj ponownie</button></div></div>'}
  const first=E.why==='bez'&&s&&largest(s),past=S.f.wasGov||S.gov;
  const title=E.why==='rozpad'?'Rozpad klubu':E.why==='pucz'?'Przewrót w klubie':first?'Pyrrusowe zwycięstwo':past?'Powrót do opozycji':'Wieczna opozycja';
  const post=first?'Najwięcej mandatów w mieście, a klucze do gabinetów odbierają inni. Wygraliście wybory, lecz zabrakło partnera do rządzenia.':past?'Wczoraj ustalaliście porządek obrad. Dziś trzeba znów prosić o głos. W mieście pamiętają, co zrobiliście, gdy mieliście większość.':'Kolejna kadencja w ławach opozycji. Na otwarcia inwestycji ratusz znów zaprosi was w charakterze publiczności.';
@@ -4177,7 +4286,7 @@ function vEnd(){const E=S.end,gone=S.people.filter(p=>p.gone),s=E.seats;
  (E.why==='bez'?'<p>'+post+'</p>':'')+
  (gone.length?'<p>'+gone.map(p=>esc(p.name)+' ('+esc(p.gone)+')').join('; ')+'.</p><div class="gone-row">'+gone.map(p=>portrait(p,'s')).join('')+'</div>':'')+
  pkwNote()+(S.mem&&S.mem.length?'<h3>Co zapamiętało miasto</h3>'+memList(5):'')+
- '<p>Najszybciej odwróciły się od was dzielnice '+worst.join(' i ')+'. Plakaty z waszymi twarzami jeszcze długo wisiały na przystankach, coraz bardziej wyblakłe.</p>'+
+ newspaper()+'<p>Najszybciej odwróciły się od was dzielnice '+worst.join(' i ')+'. Plakaty z waszymi twarzami jeszcze długo wisiały na przystankach, coraz bardziej wyblakłe.</p>'+
  ''+vSecret()+'<button class="btn pri" data-a="newgame">Spróbuj jeszcze raz</button></div></div>'}
 
 function vBrief(){return'<div class="story"><img class="hero" src="ilustracje/wierzbin.jpg" width="1152" height="648" alt="Rynek Wierzbina z ratuszem i blokami w tle."><div class="top"><small>Poziom 1 · Z ław opozycji</small><h1>Samorząd Manager</h1><p style="margin:8px 0 0;color:#cfe0dd">Fikcyjne miasto Wierzbin, 175 tys. mieszkańców, 31 radnych.</p></div><div class="txt">'+
@@ -4356,6 +4465,7 @@ function act(a,ds,el){
   case 'psusp':if(projWhy(ds.id))return;suspProj(ds.id,ds.on==='1');break;
   case 'pdrop':if(projWhy(ds.id))return;dropProj(ds.id);break;
   case 'bclose':S.banner=(S.banner||[]).filter(b=>b.k!==ds.k);break;
+  case 'readPaper':if(S.phase!=='play')return;S.ui.pressOpen=true;delete S.ui.issue;S.view='media';save();render();document.querySelectorAll('.paperbox')[0]?.scrollIntoView({block:'start'});return;
   case 'selD':S.selD=+ds.d;break;
   case 'selDgo':S.selD=+ds.d;S.view='pulpit';break;
   case 'meet':A.meet(S.selD,+document.getElementById('meetP').value);break;
@@ -4369,7 +4479,8 @@ function act(a,ds,el){
   case 'ter':{const d=S.selD,pid=terPid(),k=ds.k;if(!S.terOffer.includes(k)||S.terDone[k])return;const ap0=S.ap;const T=TEREN.find(t=>t[0]===k);if(T[4]==='dp')A[k](d,pid);else if(T[4]==='d')A[k](d);else if(k==='live')A[k](pid);else A[k]();if(S.ap<ap0){S.terDone[k]=1;S.terCd[k]=S.turn+1+TER_CD[k]}break}case 'bill2':A.bill2();break;case 'debate':A.debate();break;case 'reveal':A.reveal();break;
   case 'invest':A.invest(document.getElementById('invT').value,document.getElementById('invD').value);break;
   case 'inbox':S.showEv=true;break;
-  case 'evopt':{const p=S.pending[0];if(!p||S.evRes)return;const o=EV[p.id].opts[+ds.i];if(!o||optNeed(o,p.ctx))return;const f0=fsnap(),w0=realWM();if(o.ap){S.ap-=o.ap;S.f.relAfter=1;const cp=p.ctx&&p.ctx.p!=null&&pp(p.ctx.p),best=()=>autoP(x=>x.c+x.k);for(let i=0;i<o.ap;i++){if(!(cp&&useP(cp)))useP(best())}}const m0=metr();S.evRes=o.r(p.ctx)||'Decyzja zapadła.';remember(EV[p.id].title,val(o.t,p.ctx),m0);if(S.yy)S.yy.events.push(EV[p.id].title);log(EV[p.id].title+': '+val(o.t,p.ctx)+'.','e');S.evFx=fdiff(f0);if(S.log[0])S.log[0].fx=S.evFx;hxDec(EV[p.id].title,val(o.t,p.ctx),w0);break}
+  case 'evopt':{const p=S.pending[0];if(!p||S.evRes)return;const o=EV[p.id].opts[+ds.i];if(!o||optNeed(o,p.ctx))return;const f0=fsnap(),w0=realWM();if(o.ap){S.ap-=o.ap;S.f.relAfter=1;const cp=p.ctx&&p.ctx.p!=null&&pp(p.ctx.p),best=()=>autoP(x=>x.c+x.k);for(let i=0;i<o.ap;i++){if(!(cp&&useP(cp)))useP(best())}}const m0=metr();S.evRes=o.r(p.ctx)||'Decyzja zapadła.';if(Object.hasOwn(civicNews,p.id))localFact('news',...civicNews[p.id]);
+ if(p.id==='protest')localFact('protest',p.ctx.d,'Mieszkańcy wyszli na ulicę. Powód — '+PROT[p.ctx.d]+'. '+(+ds.i===1?'WM zachowało dystans.':S.gov?'WM wstrzymało decyzję ratusza.':'WM dołączyło do protestu.'));remember(EV[p.id].title,val(o.t,p.ctx),m0);if(S.yy)S.yy.events.push(EV[p.id].title);log(EV[p.id].title+': '+val(o.t,p.ctx)+'.','e');S.evFx=fdiff(f0);if(S.log[0])S.log[0].fx=S.evFx;hxDec(EV[p.id].title,val(o.t,p.ctx),w0);break}
   case 'evskip':{const p=S.pending[0];if(!p||S.evRes||!EV[p.id].opts.every(o=>optNeed(o,p.ctx)))return;S.evFx=null;img(-2);S.evRes='Nie zareagowaliście. Ludzie to zauważyli.';log(EV[p.id].title+': brak reakcji.','b');break}
   case 'evok':S.pending.shift();S.evRes=null;S.evFx=null;S.advOn=null;if(S.f.relAfter){S.f.relAfter=0;relEv()}if(S.phase==='play'&&seatsWM()<3){finish(false,'rozpad');return}break;
   case 'end':if(S.evQ&&S.evQ.length){S.evQ.forEach(q=>S.pending.push(q.e));S.evQ=[];S.showEv=true;log('Zanim zamkniecie półrocze, czekają jeszcze sprawy do załatwienia.','e');save();render();return}{const u=factions.unanswered();if(u&&S.f.endWarn!==S.turn){S.f.endWarn=S.turn;S.view='pulpit';const t='Frakcja „'+u.name+'” czeka na odpowiedź w sprawie funkcji „'+u.role+'”. Bez decyzji grozi krytyka w prasie albo rozłam. Kliknij jeszcze raz, żeby mimo to zamknąć półrocze.';log(t,'e');toast(t);save();render();return}}S.showEv=true;endTurn();return;
@@ -4402,6 +4513,11 @@ function act(a,ds,el){
  TH('after',a);save();render();
 }
 function change(a,ds,el){
+ if(a==='layer'||a==='paper'){
+  if(a==='layer'&&Object.hasOwn(layers,el.value))S.ui.layer=el.value;
+  if(a==='paper'&&S.issues?.some(x=>x.t===+el.value)){S.ui.issue=+el.value;S.ui.pressOpen=true}
+  save();render();return
+ }
  if(a==='role')A.role(+ds.p,el.value);
  if(a==='ksort'){S.ui=S.ui||{};S.ui.ksort=el.value;save();render();return}
  else if(a==='lead')A.lead(ds.d,el.value);
@@ -4444,7 +4560,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
