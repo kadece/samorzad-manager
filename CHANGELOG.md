@@ -4,6 +4,7 @@
 
 - Rozmowa z liderem od razu usuwa prośbę z pulpitu i Kadry. Premia za spełnienie oczekiwania nadal trafia do rozliczenia półrocza. Samo spotkanie z mieszkańcami już jej nie przyznaje.
 - Po pełnej odpowiedzi na wezwanie mieszkańców znikają karta, baner i przypomnienie. Jeśli pojechała osoba spoza wymaganej komisji, można jeszcze poprawić wynik drugą wizytą.
+- Prośby o funkcję lub stanowisko znikają po nominacji i wracają po jej cofnięciu w tym samym półroczu. Obietnica stanowiska pozostaje w rejestrze zobowiązań.
 - Stopka pokazuje właściwy podtytuł wersji.
 
 ## 1.10.0 „Zmiana pokoleniowa” · 18 grudnia 2026

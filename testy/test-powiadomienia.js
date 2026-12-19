@@ -50,3 +50,29 @@ for(const talked of [true,false]){
  g.save();g.act('cont',{});
  assert.equal(request(g),!talked);
 }
+for(const diff of ['easy','normal','hard'])for(const due of [1,2]){
+ for(const action of ['rola','stanowisko','obietnica']){
+  const g=game(),s=g.S,p=s.people[2],role=action==='rola',pos=g.POSITIONS[0].id;
+  s.diff=diff;
+  p.exp={type:role?'rola':'stanowisko',role:'ska',due};
+  const visible=()=>g.attn().some(x=>x.title.startsWith(p.name+': chce'));
+  const check=()=>g.vKadra().includes(role?'chce być: skarbnik':'chce stanowiska w spółce');
+  assert(visible()&&check());
+  if(role){
+   g.change('role',{p:2},{value:'rze'});assert(visible());
+   g.change('role',{p:2},{value:'ska'});
+  }else if(action==='obietnica'){
+   g.act('promise',{p:2});
+   assert(g.vKadra().includes('obietnica stanowiska'));
+   assert(g.attn().some(x=>x.kick==='Niespełnione obietnice'));
+  }else{
+   s.gov=true;g.A.assign(pos,2);
+  }
+  assert(!visible()&&!check(),action+' nadal widoczne');
+  g.save();g.act('cont',{});assert(!visible()&&!check());
+  if(role)g.change('role',{p:2},{value:''});
+  if(action==='stanowisko')g.A.assign(pos,'');
+  if(action!=='obietnica')assert(visible()&&check(),'odwołanie musi przywrócić oczekiwanie');
+ }
+}
+console.log('OK · funkcje, stanowiska, obietnice i cofnięcie decyzji');
