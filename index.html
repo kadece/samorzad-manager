@@ -774,7 +774,7 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.10.1',SAVE_V=14;
+const VER='1.10.2',SAVE_V=14;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  coal:{start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2}, // 1.6: rozmowy koalicyjne, umowa i stabilność
@@ -2857,10 +2857,54 @@ const EV={
 function coup(challenger){const z=roleHolder('prz');const c=challenger||act_().filter(p=>p!==z).sort((a,b)=>(b.a+b.k)-(a.a+a.k))[0];let t='';
  if(z){z.role=null;z.loy=Math.min(z.loy,15);S.f.przBan=z.id;fhAdd(z,'odwołanie z funkcji przewodniczącego klubu');t=z.name+' traci fotel przewodniczącego klubu i do końca kadencji go nie odzyska. Lojalność spada do 15. Jeśli nie odbudujecie jej przynajmniej do 50, przed wyborami może odejść na listy konkurencji (mniejsze ryzyko, jeśli dostanie „jedynkę”). ';log(z.name+' odwołany z funkcji przewodniczącego klubu.','b')}
  if(c){if(c.role)c.role=null;c.role='prz';loy(c,15);t+='Nowym przewodniczącym zostaje '+c.name+'.'}return t}
-const DEMT=[[['lokatorzy kamienicy przy Rynku 7 boją się, że strop się zawali','inf'],['kupcy z rynku skarżą się na pustostany','bud'],['dom kultury chce co miesiąc zamykać rynek na festyny','kul']],[['brakuje miejsc parkingowych, sąsiedzi kłócą się o każde','inf'],['rada osiedla chce rozmawiać o zieleni między blokami','inf'],['w przychodni na osiedlu na lekarza czeka się miesiąc','zdr']],[['rodzice skarżą się na dziurawą drogę do szkoły','inf'],['szkoła pęka w szwach, dzieci uczą się na zmiany','zdr'],['klub piłkarski z Zagórza traci boisko','kul']],[['zwolnieni z zakładów pytają, co dalej','zdr'],['pustoszeje stara hala targowa','bud'],['nad garbarnią znowu czuć chemię','inf']],[['mieszkańcy boją się zabudowy łąk','inf'],['emeryci skarżą się na podatek od nieruchomości','bud'],['parafia zbiera na remont kościoła i liczy na miasto','kul']],[['szambiarki jeżdżą częściej niż autobus','inf'],['autobus nr 12 kursuje trzy razy dziennie','bud'],['punkt pocztowy w Wólce ma zniknąć','zdr']]];
+const DEMT=[
+ [
+  ['lokatorzy kamienicy przy Rynku 7 boją się, że strop się zawali', 'inf'],
+  ['kupcy z rynku skarżą się na pustostany', 'bud'],
+  ['dom kultury chce co miesiąc zamykać rynek na festyny', 'kul'],
+  ['seniorzy proszą o dyżury pielęgniarki w dawnej aptece', 'zdr']
+ ],
+ [
+  ['brakuje miejsc parkingowych, sąsiedzi kłócą się o każde', 'inf'],
+  ['rada osiedla chce rozmawiać o zieleni między blokami', 'inf'],
+  ['w przychodni na osiedlu na lekarza czeka się miesiąc', 'zdr'],
+  ['po podwyżce czynszu osiedlowej bibliotece grozi zamknięcie', 'kul']
+ ],
+ [
+  ['rodzice skarżą się na dziurawą drogę do szkoły', 'inf'],
+  ['szkoła pęka w szwach, dzieci uczą się na zmiany', 'zdr'],
+  ['klub piłkarski z Zagórza traci boisko', 'kul'],
+  ['rodzice pytają, co się stało z pieniędzmi na stołówkę', 'bud']
+ ],
+ [
+  ['zwolnieni z zakładów pytają, co dalej', 'zdr'],
+  ['pustoszeje stara hala targowa', 'bud'],
+  ['nad garbarnią znowu czuć chemię', 'inf'],
+  ['dawna orkiestra zakładowa straciła salę prób', 'kul']
+ ],
+ [
+  ['mieszkańcy boją się zabudowy łąk', 'inf'],
+  ['emeryci skarżą się na podatek od nieruchomości', 'bud'],
+  ['parafia zbiera na remont kościoła i liczy na miasto', 'kul'],
+  ['rodziny seniorów proszą o weekendowe dyżury opiekunów', 'zdr']
+ ],
+ [
+  ['szambiarki jeżdżą częściej niż autobus', 'inf'],
+  ['autobus nr 12 kursuje trzy razy dziennie', 'bud'],
+  ['punkt pocztowy w Wólce ma zniknąć', 'zdr'],
+  ['strażacy z OSP pytają, dlaczego gmina skreśliła dotację na nowy wóz', 'bud']
+ ]
+];
 const demKom=()=>S.f.dem&&S.f.dem.kom?KOMS.find(K=>K.k===S.f.dem.kom):null;
 const demAsk=()=>{const K=demKom();if(!K)return'';const m=komMem(K.k);return' Chcą rozmawiać z radnym z komisji: '+K.n.replace('Komisja ','')+'. '+(m.length?'Wyślijcie kogoś z niej: '+m.map(p=>p.name).join(' albo ')+'.':'Nie macie nikogo w tej komisji, więc każda wizyta zrobi tylko połowiczne wrażenie.')};
-function newDem(){const d=ri(0,5),x=pick(DEMT[d]);S.f.dem={d,t:S.turn,txt:x[0],kom:x[1]};S.f.demOk=0;S.banner=S.banner||[];S.banner.push({k:'dem',txt:'',v:'teren'})}
+// Losujemy najpierw dzielnicę, żeby liczba wolnych tematów nie decydowała o jej szansach.
+function newDem(){
+ const history=Array.isArray(S.f.demHistory)?S.f.demHistory.filter(Boolean).slice(-9):[],last=history.at(-1);
+ const districts=DEMT.map((topics,d)=>({d,topics:topics.filter(([txt,k])=>
+  d!==last?.d&&k!==last?.kom&&!history.some(h=>h.d===d&&h.txt===txt)
+ )})).filter(x=>x.topics.length);
+ const {d,topics}=pick(districts),x=pick(topics);
+ S.f.dem={d,t:S.turn,txt:x[0],kom:x[1]};S.f.demOk=0;S.banner=S.banner||[];S.banner.push({k:'dem',txt:'',v:'teren'})}
 const demBanner=()=>visitOpen()?'<b>Czekają na was w dzielnicy '+NAME(S.f.dem.d)+':</b> '+S.f.dem.txt+'.'+esc(demAsk())+' Liczy się tylko rozmowa o ich sprawie: '+DEM_NAMES_()+'. Piknik czy sadzenie kwiatów tego nie załatwi. Jeśli w tym półroczu nikt z klubu tak nie odpowie, ludzie to zapamiętają. Radni zajęci komisjami i innymi obowiązkami mogą nie mieć już siły, żeby pojechać.':'';
 function synLost(k){const pid=S.syn[k],p=pid!=null&&pp(pid);if(!p)return'';const m0=metr();delete S.syn[k];p.syn=null;loy(p,-30);tz(-4);
  let t=' '+ELITE[SYNS[k].e].n+' nie zapomina: '+p.name+' traci '+SYNS[k].sh+'. Lojalność tej osoby −30, a w klubie mówią, że „przez waszą dumę”.';
@@ -2884,8 +2928,10 @@ function genEvents(){
  if(S.proj.some(p=>!p.susp&&p.stall>=BAL.fin.crisisAfter)&&!(S.cool.fincrisis>S.turn))addEv('fincrisis');
  if(S.turn>=2&&S.turn<=9&&R()<pMod(.15,'negEv'))addEv('acc');if(S.turn===4)addEv('budget');if(S.turn===8)addEv('budget2');
  const n=(S.turn>=9?3:2)+(R()<.35?1:0),p0=S.pending.length;
+ // Gdy infrastruktura już jest na porządku dnia, kolejne losowe sprawy tej komisji mają mniejszą wagę.
  for(let k=0;k<n;k++){
-  const c=Object.entries(EV).filter(([id,e])=>!e.forced&&!((e.u||UNIQ.includes(id))&&S.used[id])&&!(S.cool[id]>S.turn)&&!S.pending.some(p=>p.id===id)).map(([id,e])=>[id,e.w()*evMul(id)]).filter(x=>x[1]>0);
+  const busyInf=S.f.dem?.kom==='inf'||S.pending.some(p=>EV[p.id]?._kom==='inf');
+  const c=Object.entries(EV).filter(([id,e])=>!e.forced&&!((e.u||UNIQ.includes(id))&&S.used[id])&&!(S.cool[id]>S.turn)&&!S.pending.some(p=>p.id===id)).map(([id,e])=>[id,e.w()*evMul(id)*(busyInf&&e._kom==='inf'?0.35:1)]).filter(x=>x[1]>0);
   const tot=c.reduce((s,x)=>s+x[1],0);if(!tot)break;let r=R()*tot;
   for(const [id,w] of c){r-=w;if(r<=0){addEv(id);break}}
  }
@@ -3071,7 +3117,12 @@ function endTurn(){
  S.image*=.85;S.teczka=Math.max(0,S.teczka-2.5);{const B={RP:-20,BO:10,PL:-5};for(const k in B)S.rel[k]=Math.round(S.rel[k]+(B[k]-S.rel[k])*.08)}
  S.d.forEach((x,i)=>{x.fat=(x.fat||0)*.3;x.trust+=(32-x.trust)*.08;x.rp=Math.max(5,x.rp+(START.RP[i]-3-x.rp)*.12*MOD('rival')+rnd(-.6,.6));x.pl=Math.max(4,x.pl+rnd(-.5,.5));x.bo=Math.max(2,x.bo+rnd(-.4,.4));
   x.low=x.trust<18?x.low+1:0;if(x.trust>45)addSym(i,.2);if(x.low>=2&&!x.rm){x.rm=13;log('W dzielnicy '+NAME(i)+' powstaje komitet Ruch Mieszkańców. Odbierze głosy wszystkim.','b')}});
- if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk===1){trust(d,.3);log('W dzielnicy '+NAME(d)+' przyszliście, ale nie ten, na kogo czekali. Ludzie wzruszają ramionami.','e')}else if(S.f.demOk){trust(d,demKom()?2:1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali'+(demKom()?', i to z kimś, kto zna sprawę z komisji':'')+'.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}S.f.dem=null}
+ if(S.f.dem){const d=S.f.dem.d;if(S.f.demOk===1){trust(d,.3);log('W dzielnicy '+NAME(d)+' przyszliście, ale nie ten, na kogo czekali. Ludzie wzruszają ramionami.','e')}else if(S.f.demOk){trust(d,demKom()?2:1.5);log('Mieszkańcy dzielnicy '+NAME(d)+' docenili, że przyszliście, kiedy was wołali'+(demKom()?', i to z kimś, kto zna sprawę z komisji':'')+'.','g')}else{trust(d,-3);log('W dzielnicy '+NAME(d)+' czekali na was na próżno. Mówi się, że „radni przychodzą tylko przed wyborami”.','b')}
+  // Zapisujemy także wezwania rozpoczęte w poprzedniej wersji.
+  if(!Array.isArray(S.f.demHistory))S.f.demHistory=[];
+  S.f.demHistory.push(S.f.dem);
+  S.f.demHistory=S.f.demHistory.slice(-9);
+  S.f.dem=null}
  S.f.rpN=0;dqRun();advanceYear();
  // porażki
  if(seatsWM()<3){closeIssue();return finish(false,'rozpad')}
@@ -4933,7 +4984,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={vTeren,bannerHTML,portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={newDem,vTeren,bannerHTML,portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>

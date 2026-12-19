@@ -1,5 +1,11 @@
 # Dziennik zmian
 
+## 1.10.2 „Zmiana pokoleniowa” · 19 grudnia 2026
+
+- Mieszkańcy mają 24 tematy spotkań, po cztery w każdej dzielnicy. W Garbarni orkiestra straciła salę prób, na Słonecznym bibliotece grozi zamknięcie, a w Wólce strażacy szukają pieniędzy na wóz.
+- Kolejne wezwanie dotyczy innej dzielnicy i innej komisji. Gra pamięta dziewięć poprzednich tematów, więc przez całą pierwszą kadencję każdy pojawia się najwyżej raz. W starszych zapisach historia zaczyna się od bieżącego wezwania.
+- Jeśli w półroczu jest już spotkanie lub decyzja dotycząca infrastruktury, kolejne losowe wydarzenia tej komisji mają 35% zwykłej wagi. Zaplanowane wydarzenia i następstwa wcześniejszych decyzji pozostają bez zmian.
+
 ## 1.10.1 „Zmiana pokoleniowa” · 19 grudnia 2026
 
 - Rozmowa z liderem od razu usuwa prośbę z pulpitu i Kadry. Premia za spełnienie oczekiwania nadal trafia do rozliczenia półrocza. Samo spotkanie z mieszkańcami już jej nie przyznaje.
