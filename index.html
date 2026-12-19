@@ -774,7 +774,7 @@ const TH=(k,...a)=>{try{return typeof window!=='undefined'&&window.TESTY&&window
 const qlabel=t=>((t-1)%2?'II':'I')+' półr. '+(2025+Math.floor((t-1)/2));
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.10.0',SAVE_V=14;
+const VER='1.10.1',SAVE_V=14;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  coal:{start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2}, // 1.6: rozmowy koalicyjne, umowa i stabilność
@@ -788,12 +788,12 @@ const BAL={
  fin:{lowCash:30000,stallLoy:-3,stallImg:-1,suspLoy:-6,dropImg:-2,dropLoy:-10,loanIn:30000,loanBack:36000,loanDue:2,loanLoy:-2,loanMax:2,loanLastTurn:8,unpaidLoy:-3,crisisAfter:2,crisisCd:3,donorMin:30000,donorMax:50000,donorTz:4,donorEli:-3,skarbLoy:-5,campNeed:[60000,90000],horizon:4,histN:4}
 };
 /* Migracja zapisu: zapisy v3 (sprzed 1.1) dostają brakujące pola i działają dalej */
-function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);migrate17(s);lifeInit(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
+function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);migrate17(s);lifeInit(s);restoreTalks(s);ties.init(s);if(s.v<SAVE_V)s.v=SAVE_V;return s}
 const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v===7||s.v===8||s.v===9||s.v===10||s.v===11||s.v===12||s.v===13||s.v===SAVE_V));
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
-const VER_NAME='Cena większości';
+const VER_NAME='Zmiana pokoleniowa';
 const DIFF={
  easy:{n:'Radny Gminy',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
@@ -2092,23 +2092,24 @@ const projWhy=id=>S.phase!=='play'?'Tylko w trakcie półrocza.':PROJ[id].nat?'C
 
 /* ================= SPRAWY WYMAGAJĄCE UWAGI ================= */
 /* Mieszkańcy czekający na spotkanie: kogo polecić */
+const visitOpen=()=>S.f.dem&&S.f.demOk!==2;
 function demRecs(){const D=S.f.dem;if(!D)return[];const K=demKom(),inK=p=>K&&p.radny&&komOf(p).some(x=>x.k===K.k)?1:0;
  return act_().filter(p=>en(p)>0).map(p=>[p,inK(p)*100+p.c+p.pr*3+(p.d===D.d?8:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 const demInK=p=>{const K=demKom();return!!(K&&p.radny&&komOf(p).some(x=>x.k===K.k))};
 function demPick(){const r=demRecs();return r.find(p=>p.id===S.demP)||r[0]||null}
 const qn=n=>/^[„"]/.test(n)||/„/.test(n)?n:'„'+n+'”';
 const fnm=p=>p.name.replace(/^dr /,'');
-function demCard(mode){const D=S.f.dem;if(!D)return'';const K=demKom(),r=demRecs(),p=demPick(),inK=r.filter(demInK),done=S.f.demOk===2,half=S.f.demOk===1;
+function demCard(mode){const D=S.f.dem;if(!visitOpen())return'';const K=demKom(),r=demRecs(),p=demPick(),inK=r.filter(demInK),half=S.f.demOk===1;
  const kmem=K?komMem(K.k):[];let warn='';
  if(!r.length)warn='Nikt z klubu nie ma już siły na spotkanie w tym półroczu.';
  else if(K&&!kmem.length)warn='Nie macie nikogo w tej komisji, więc każda wizyta zrobi tylko połowiczne wrażenie.';
  else if(K&&!inK.length)warn='Nikt z komisji nie ma już siły ('+kmem.map(fnm).join(', ')+'). Wizyta kogoś innego liczy się połowicznie.';
  const why=wy(WAP(1),r.length?'':'Nikt z klubu nie ma już siły na spotkanie w tym półroczu.');
  const sel=r.length>1?'<label class="small">Kto jedzie: <select data-a="demP" aria-label="Kto jedzie na spotkanie">'+r.map(x=>'<option value="'+x.id+'"'+(p&&x.id===p.id?' selected':'')+'>'+esc(x.name)+(demInK(x)?' · z komisji':'')+(x.d===D.d?' · stąd':'')+' '+'●'.repeat(en(x))+'</option>').join('')+'</select></label>':'';
- const btns=done?'':'<button class="btn pri sm" data-a="demGo"'+dz(why)+'>'+(p?'Wyślij: '+esc(fnm(p)):'Organizuj spotkanie')+' · 1 PA</button>'+(mode==='teren'?'':'<button class="btn sm" data-a="demView">Inne możliwości</button>');
- return acard({lvl:done?'ok':half?'mid':'hi',kick:done?'Załatwione':half?'Mieszkańcy czekali na kogoś innego':'Mieszkańcy czekają na spotkanie',title:NAME(D.d)+': '+D.txt,
+ const btns='<button class="btn pri sm" data-a="demGo"'+dz(why)+'>'+(p?'Wyślij: '+esc(fnm(p)):'Organizuj spotkanie')+' · 1 PA</button>'+(mode==='teren'?'':'<button class="btn sm" data-a="demView">Inne możliwości</button>');
+ return acard({lvl:half?'mid':'hi',kick:half?'Mieszkańcy czekali na kogoś innego':'Mieszkańcy czekają na spotkanie',title:NAME(D.d)+': '+D.txt,
   meta:[['Termin','koniec półrocza ('+qlabel(S.turn)+')'],K?['Komisja',K.n.replace('Komisja ','')]:null,['Polecani',(inK.length?inK:r).slice(0,2).map(fnm).join(', ')||'brak wolnych osób'],['Ryzyko','spadek zaufania w dzielnicy: „radni przychodzą tylko przed wyborami”'],['Koszt','1 PA']],
-  warn:done?'':warn,body:done?'':sel,btns,
+  warn,body:sel,btns,
   det:'Liczy się tylko rozmowa o ich sprawie: '+DEM_NAMES_()+'. Piknik czy sadzenie kwiatów tego nie załatwi.'+(K?' Najlepiej, żeby przyjechał radny z komisji: '+K.n.replace('Komisja ','')+'.':'')+' Radni zajęci komisjami i innymi obowiązkami mogą nie mieć już siły, żeby pojechać.'+(half?' Byliście już, ale nie z radnym z komisji: druga wizyta, tym razem z kimś z komisji, poprawi wrażenie.':'')})}
 /* wspólny wygląd karty sprawy */
 function acard(o){const meta=(o.meta||[]).filter(Boolean);return'<div class="acard l-'+(o.lvl||'mid')+'"><div class="ahead"><small>'+esc(o.kick)+'</small><b>'+esc(o.title)+'</b>'+(o.short?'<span class="small">'+esc(o.short)+'</span>':'')+'</div>'+(meta.length?'<dl class="ameta">'+meta.map(m=>'<div><dt>'+m[0]+'</dt><dd>'+esc(m[1])+'</dd></div>').join('')+'</dl>':'')+(o.warn?'<p class="small dn" style="margin:0">'+esc(o.warn)+'</p>':'')+(o.body||'')+(o.btns?'<div class="acts">'+o.btns+'</div>':'')+(o.det?'<details class="adet"><summary>Szczegóły</summary><p class="small">'+esc(o.det)+'</p></details>':'')+'</div>'}
@@ -2118,7 +2119,7 @@ function attn(){const it=[],L=BAL.ui;const add=(p,o)=>it.push(Object.assign({p},
  const dispute=S.bonds.open;
  if(dispute)add(94,{kick:'Spór do końca półrocza',title:dispute.ids.map(id=>pp(id).name).join(' i '),html:ties.card()});
  if(S.pending.length)add(100,{inbox:true,lvl:'hi',kick:'Decyzje w skrzynce',title:nN(S.pending.length,'sprawa czeka','sprawy czekają','spraw czeka')+' na waszą decyzję',html:null});
- if(S.f.dem)add(S.f.demOk===2?8:S.f.demOk===1?62:92,{kick:'Spotkanie z mieszkańcami',title:NAME(S.f.dem.d)+' · '+S.f.dem.txt,html:demCard('pulpit'),ui:'visit_'+S.turn});
+ if(visitOpen())add(S.f.demOk===1?62:92,{kick:'Spotkanie z mieszkańcami',title:NAME(S.f.dem.d)+' · '+S.f.dem.txt,html:demCard('pulpit'),ui:'visit_'+S.turn});
  {const L_=liq();if(L_!=='dobra'){const ps=projLive();add(L_==='krytyczna'?88:52,{lvl:L_==='krytyczna'?'hi':'mid',kick:'Zagrożenie płynności',title:L_==='krytyczna'?'Pieniędzy nie starczy na projekty w tym półroczu':'Kasa klubu na styk',meta:[['Kasa klubu',zl(S.budget)],['Potrzeba na koniec półrocza',zl(projCost(ps)+debtAt(S.turn))],['Ryzyko',L_==='krytyczna'?'projekty staną, koordynatorzy się zdenerwują':'jedno nieplanowane wydatki i projekty staną']],btns:'<button class="btn sm" data-a="view" data-v="finanse">Finanse</button><button class="btn sm" data-a="view" data-v="media">Szukaj darczyńców</button>'})}}
  S.proj.filter(p=>p.stall>0).forEach(p=>add(66,{lvl:'mid',kick:'Projekt stoi',title:''+qn(PROJ[p.id].n)+' bez pieniędzy od '+(p.stall>1?p.stall+' półroczy':'półrocza'),meta:[['Ryzyko','utrata wiarygodności, rozczarowany koordynator']],btns:'<button class="btn sm" data-a="view" data-v="finanse">Finanse</button>'}));
  if(S.gov){const m=cSeatsOf(cPartners())-16;if(m<=1)add(76,{lvl:'hi',kick:'Kryzys koalicyjny',title:m<=0?'Większość wisi na jednym głosie':'Większość ma tylko jeden głos zapasu',meta:[['Mandaty większości',String(m+16)+' z 31'],['Ryzyko',m===0?'odejście jednego radnego oznacza powrót do opozycji':'odejście dwóch radnych oznacza powrót do opozycji']],btns:'<button class="btn sm" data-a="view" data-v="kadra">Kadra</button>'});
@@ -2166,7 +2167,7 @@ function vAttn(){
  return '<div class="attn"><div class="alerts" role="group" aria-label="Sprawy wymagające uwagi">'+buttons.join('')+'</div>'+panels.join('')+'</div>';
 }
 /* kompaktowy pasek powiadomienia na pozostałych zakładkach */
-function bannerHTML(b){if(b.k==='dem'){const D=S.f.dem;if(!D)return'';return'<div class="banner" role="status"><p><b>Mieszkańcy czekają na spotkanie:</b> '+NAME(D.d)+', '+esc(D.txt)+'. Termin: koniec półrocza.</p><button class="btn sm" data-a="demView">Zobacz</button><button class="btn sm" data-a="bclose" data-k="dem" aria-label="Zamknij powiadomienie">×</button></div>'}
+function bannerHTML(b){if(b.k==='dem'){const D=S.f.dem;if(!visitOpen())return'';return'<div class="banner" role="status"><p><b>Mieszkańcy czekają na spotkanie:</b> '+NAME(D.d)+', '+esc(D.txt)+'. Termin: koniec półrocza.</p><button class="btn sm" data-a="demView">Zobacz</button><button class="btn sm" data-a="bclose" data-k="dem" aria-label="Zamknij powiadomienie">×</button></div>'}
  return'<div class="banner" role="status"><p>'+b.txt+'</p><button class="btn sm" data-a="view" data-v="'+b.v+'">Zobacz</button><button class="btn sm" data-a="bclose" data-k="'+b.k+'" aria-label="Zamknij powiadomienie">×</button></div>'}
 
 /* ================= ZAKŁADKA FINANSE ================= */
@@ -2854,7 +2855,7 @@ const DEMT=[[['lokatorzy kamienicy przy Rynku 7 boją się, że strop się zawal
 const demKom=()=>S.f.dem&&S.f.dem.kom?KOMS.find(K=>K.k===S.f.dem.kom):null;
 const demAsk=()=>{const K=demKom();if(!K)return'';const m=komMem(K.k);return' Chcą rozmawiać z radnym z komisji: '+K.n.replace('Komisja ','')+'. '+(m.length?'Wyślijcie kogoś z niej: '+m.map(p=>p.name).join(' albo ')+'.':'Nie macie nikogo w tej komisji, więc każda wizyta zrobi tylko połowiczne wrażenie.')};
 function newDem(){const d=ri(0,5),x=pick(DEMT[d]);S.f.dem={d,t:S.turn,txt:x[0],kom:x[1]};S.f.demOk=0;S.banner=S.banner||[];S.banner.push({k:'dem',txt:'',v:'teren'})}
-const demBanner=()=>S.f.dem?'<b>Czekają na was w dzielnicy '+NAME(S.f.dem.d)+':</b> '+S.f.dem.txt+'.'+esc(demAsk())+' Liczy się tylko rozmowa o ich sprawie: '+DEM_NAMES_()+'. Piknik czy sadzenie kwiatów tego nie załatwi. Jeśli w tym półroczu nikt z klubu tak nie odpowie, ludzie to zapamiętają. Radni zajęci komisjami i innymi obowiązkami mogą nie mieć już siły, żeby pojechać.':'';
+const demBanner=()=>visitOpen()?'<b>Czekają na was w dzielnicy '+NAME(S.f.dem.d)+':</b> '+S.f.dem.txt+'.'+esc(demAsk())+' Liczy się tylko rozmowa o ich sprawie: '+DEM_NAMES_()+'. Piknik czy sadzenie kwiatów tego nie załatwi. Jeśli w tym półroczu nikt z klubu tak nie odpowie, ludzie to zapamiętają. Radni zajęci komisjami i innymi obowiązkami mogą nie mieć już siły, żeby pojechać.':'';
 function synLost(k){const pid=S.syn[k],p=pid!=null&&pp(pid);if(!p)return'';const m0=metr();delete S.syn[k];p.syn=null;loy(p,-30);tz(-4);
  let t=' '+ELITE[SYNS[k].e].n+' nie zapomina: '+p.name+' traci '+SYNS[k].sh+'. Lojalność tej osoby −30, a w klubie mówią, że „przez waszą dumę”.';
  if(p.loy<30&&R()<.4*leaveM(p)){lose(p,gx(p,'odszedł','odeszła')+' z klubu, '+gx(p,'obrażony','obrażona')+' po utracie posady',p.radny?'RP':null);t+=' To była kropla, która przelała czarę: '+p.name+gx(p,' odchodzi',' odchodzi')+' z klubu.'}
@@ -2902,7 +2903,7 @@ const TER_CD={clean:0,townhall:0,live:0,petition:1,happ:2,picket:2,picnic:2,mini
 function genOffer(){const boT=S.turn%2===0,av=TEREN.map(t=>t[0]).filter(k=>k!=='bomar'&&!(S.terCd[k]>S.turn));for(let i=av.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[av[i],av[j]]=[av[j],av[i]]}S.terOffer=boT?['bomar'].concat(av.slice(0,5)):av.slice(0,6);S.terDone={}}
 // Wezwanie mieszkańców odhaczają tylko akcje, w których naprawdę rozmawia się o ich sprawie
 const DEM_ACTS=['meet','townhall','happ','petition','bill'],DEM_NAMES_=()=>S.gov?'spotkanie z mieszkańcami, spotkanie otwarte, happening albo petycja':'spotkanie z mieszkańcami, spotkanie otwarte, happening, petycja albo projekt uchwały';
-function demHit(d,k){if(!S.f.dem||S.f.dem.d!==d)return;if(!DEM_ACTS.includes(k)){if((S.f.demOk||0)<2)log('W dzielnicy '+NAME(d)+' było miło, ale mieszkańcy czekali na rozmowę o swojej sprawie ('+S.f.dem.txt+'). To się nie liczy jako odpowiedź na ich wezwanie.','e');return}const K=demKom(),lp=S.f.lastP!=null&&pp(S.f.lastP),ok=!K||(lp&&komHas(K.k)&&komOf(lp).some(x=>x.k===K.k));S.f.demOk=Math.max(S.f.demOk||0,ok?2:1);if(!ok&&K)log('W dzielnicy '+NAME(d)+' pytali o radnego z komisji: '+K.n.replace('Komisja ','')+'. Wizyta się liczy, ale tylko połowicznie.','e')}
+function demHit(d,k){if(!visitOpen()||S.f.dem.d!==d)return;if(!DEM_ACTS.includes(k)){if((S.f.demOk||0)<2)log('W dzielnicy '+NAME(d)+' było miło, ale mieszkańcy czekali na rozmowę o swojej sprawie ('+S.f.dem.txt+'). To się nie liczy jako odpowiedź na ich wezwanie.','e');return}const K=demKom(),lp=S.f.lastP!=null&&pp(S.f.lastP),ok=!K||(lp&&komHas(K.k)&&komOf(lp).some(x=>x.k===K.k));S.f.demOk=Math.max(S.f.demOk||0,ok?2:1);if(!ok&&K)log('W dzielnicy '+NAME(d)+' pytali o radnego z komisji: '+K.n.replace('Komisja ','')+'. Wizyta się liczy, ale tylko połowicznie.','e')}
 const meetings=()=>S.f.meetTurn===S.turn?S.f.meetCount:0;
 const meetHint=()=>meetings()>=3?'<p class="small mut">Po trzech spotkaniach w tym półroczu coraz trudniej przyciągnąć nowych mieszkańców. Spróbujcie innej akcji.</p>':'';
 function fatM(d,k){demHit(d,k);const x=S.d[d],f=x.fat||0,m=1/(1+f*.7);x.fat=f+1;addSym(d,.8*m);if(f>=.9)log('Mieszkańcy dzielnicy '+NAME(d)+' widzieli was tu niedawno. Efekt był niewielki: spróbujcie w innej dzielnicy.','b');return m}
@@ -2974,10 +2975,23 @@ const autoP=f=>freeP().sort((a,b)=>f(b)-f(a))[0]||null;
 function tired(){log('Nikt z klubu nie ma już siły na kolejne zadanie w tym półroczu.','b')}
 function tiredP(p){if(!p)return tired();log(p.name+(out(p)?' jest teraz niedostępn'+gx(p,'y','a')+'.':' nie ma już siły na kolejne zadanie w tym półroczu. Wyślij kogoś innego.'),'b')}
 const ACCT=[['złamał nogę na sprzątaniu skweru','złamała nogę na sprzątaniu skweru'],['trafił do szpitala z zapaleniem płuc','trafiła do szpitala z zapaleniem płuc'],['musi zająć się chorą matką','musi zająć się chorą matką'],['wypadł mu dysk przy wieszaniu banera','wypadł jej dysk przy wieszaniu banera'],['ma wypadek samochodowy na obwodnicy','ma wypadek samochodowy na obwodnicy']];
+// Prośba znika od razu. Premia pozostaje w rozliczeniu półrocza.
+function confirmTalk(p){
+ if(p.exp?.type!=='uwaga')return;
+ p.exp=null;
+ p.talkBonus=true;
+}
+function restoreTalks(s){
+ // W 1.10.0 spotkanie dzielnicowe też ustawiało talk, więc sprawdzamy dziennik.
+ if(s.phase!=='play'||!Array.isArray(s.log))return;
+ for(const p of s.people||[]){
+  if(p.exp?.type==='uwaga'&&p.talk===s.turn&&s.log.some(x=>x.t===s.turn&&x.txt==='Rozmowa z: '+p.name+'. Lojalność +7.'))confirmTalk(p);
+ }
+}
 const A={
  meet(d,pid){const p=pp(pid);if(en(p)<1)return tiredP(p);if(balks(p))return;if(!spend(1))return;useP(p);const n=meetings();S.f.meetTurn=S.turn;S.f.meetCount=n+1;localFact('visit',+d,'Spotkanie z mieszkańcami · '+p.name);
- const m=fatM(+d,'meet')/(1+Math.max(0,n-2)),g=.9*(1+p.c/8+p.pr*.6+(p.d===+d?1.5:0)+rnd(-.8,.8))*cl(1.1-S.d[+d].trust/100,.15,1)*m;trust(+d,g*tmul(p,+d,'meet'));loy(p,2);p.talk=S.turn;log(p.name+' na spotkaniu w dzielnicy '+NAME(+d)+'. '+(g>4?'Sala pełna, ludzie dopytują o program.':g>2.2?'Przyszło kilkadziesiąt osób, rozmowa była rzeczowa.':'Przyszło kilka osób i pies. Trudno powiedzieć, czy to coś dało.'),'g')},
- talk(pid){if(!spend(1))return;const p=pp(pid);loy(p,7);p.talk=S.turn;log('Rozmowa z: '+p.name+'. Lojalność +7.','g')},
+ const m=fatM(+d,'meet')/(1+Math.max(0,n-2)),g=.9*(1+p.c/8+p.pr*.6+(p.d===+d?1.5:0)+rnd(-.8,.8))*cl(1.1-S.d[+d].trust/100,.15,1)*m;trust(+d,g*tmul(p,+d,'meet'));loy(p,2);log(p.name+' na spotkaniu w dzielnicy '+NAME(+d)+'. '+(g>4?'Sala pełna, ludzie dopytują o program.':g>2.2?'Przyszło kilkadziesiąt osób, rozmowa była rzeczowa.':'Przyszło kilka osób i pies. Trudno powiedzieć, czy to coś dało.'),'g')},
+ talk(pid){const p=pp(pid);if(!p||p.gone||!spend(1))return;loy(p,7);p.talk=S.turn;confirmTalk(p);log('Rozmowa z: '+p.name+'. Lojalność +7.','g')},
  promise(pid){const p=pp(pid);if(!p||p.gone||p.promise||p.pos||!spend(1))return;const x=prmAdd(p,'rozmowa',S.gov?Math.min(10,S.turn+BAL.prm.due):null);loy(p,15);tz(2);hxGift(p,'obietnica stanowiska '+prmDue(x));log('Obiecujesz stanowisko '+prmDue(x)+': '+p.name+'. Lojalność +15, rośnie lista długów.','e')},
  syn(k,pid){const p=pp(pid);if(!SYNS[k]||!synFree(k)||!p||p.gone||p.syn||!spend(1))return;const m0=metr();loy(p,25);tz(6);dqAdd({src:'syn|'+k,at:S.turn+2,fx:{tz:4},msg:'Wierzbin24.pl pyta, jak '+p.name+' '+gx(p,'dostał','dostała')+' '+SYNS[k].sh+'. Ktoś w redakcji dobrze pamięta datę nominacji.',lbl:'Nominacja: '+p.name+' ('+SYNS[k].sh+')',k:'b',vis:0});hxGift(p,lc1(SYNS[k].n));eli(SYNS[k].e,-10);p.syn=k;ties.promote(p,"pos");S.syn[k]=p.id;nepo(p);log(p.name+' dostaje: '+lc1(SYNS[k].n)+'. Lojalność +25, Teczka rośnie.','e');remember('Synekura: '+lc1(SYNS[k].n),p.name,m0)},
  role(pid,r){if(r==='prz'&&S.f.przBan===+pid)return;const p=pp(pid);if(!p||(p.role||'')===(r||''))return;act_().forEach(q=>{if(q.role===r)q.role=null});if(p.role)p.role=null;if(r){p.role=r;prmKeep('funkcja',x=>x.to===p.id&&x.role===r);if(nomFresh(p,r)){ties.promote(p,r);loy(p,8*(has(p,'karier')?TC.karier:1))}fhAdd(p,'funkcja w klubie: '+ROLES[r])}log(p.name+(r?' obejmuje funkcję: '+ROLES[r]:' bez funkcji')+'.','')},
@@ -3032,7 +3046,9 @@ function endTurn(){
   {const inUse=p.used===S.turn||p.role||p.pos||busy(p.id)||out(p)||komN(p)>0;p.idle=inUse?0:(p.idle||0)+1;idleHit(p);}
   traitTurn(p);const kM=has(p,'karier')?TC.karier:1;if(p.role)loy(p,2*kM);if(p.pos)loy(p,4*kM);if(p.a>=15&&!p.role&&!p.pos&&!p.promise)loy(p,-4*(has(p,'chamb')?TC.chamb:1));loy(p,rnd(-2,1.6));
   const e=p.exp;
-  if(e&&e.type!=='jedynka'){const met=e.type==='rola'?p.role===e.role:e.type==='uwaga'?p.talk>=e.from:(p.pos||p.promise);
+  if(p.talkBonus||e&&e.type!=='jedynka'){
+   const met=p.talkBonus||(e.type==='rola'?p.role===e.role:e.type!=='uwaga'&&(p.pos||p.promise));
+   delete p.talkBonus;
    if(met){loy(p,10);p.exp=null;log(p.name+': oczekiwanie spełnione. Lojalność +10.','g')}
    else if(S.turn>=e.due){loy(p,-15*MOD('unmet')*(has(p,'chamb')&&(e.type==='rola'||e.type==='stanowisko')?TC.chamb:1));p.exp=null;p.missedAt=S.turn;S.f.unmet++;log(p.name+': niespełnione oczekiwanie. Lojalność −15.','b')}}
   if(!p.exp&&p.a>=11&&R()<.3){const t=pick(['rola','uwaga','stanowisko',S.turn>=4?'jedynka':'uwaga']);
@@ -4578,7 +4594,7 @@ function vTeren(){const ps=terPs(),pid=terPid(),d=S.selD;
  (city.length?'<div class="gridf">'+city.map(card).join('')+'</div>':'<p class="mut small">W tym półroczu nie ma akcji ogólnomiejskich.</p>')+
  (off.length?'<div class="card"><h3>Niedostępne w tym półroczu</h3><table class="offlist"><tbody>'+off.map(([k,n])=>'<tr><td>'+n+'</td><td class="small mut">'+(S.terCd[k]>S.turn?'ludzie potrzebują przerwy, znów możliwe od '+qlabel(S.terCd[k]):OFFTXT[k]||'w tym półroczu się nie da')+'</td></tr>').join('')+'</tbody></table></div>':'')}
 const OFFTXT={clean:'nie ma chętnych do sprzątania, urząd nie wydaje worków',townhall:'dom kultury nie ma wolnej sali',happ:'brakuje pomysłu, który by chwycił',petition:'nie ma sprawy, pod którą ludzie chcieliby się podpisać',picket:'nie ma chętnych ani przeciwko czemu pikietować',picnic:'kalendarz nie sprzyja piknikom',live:'nic się nie dzieje, nie ma czego transmitować',minister:'żaden minister nie chce teraz przyjechać',nbpic:'sąsiedzi mają w tym czasie inne plany',flowers:'to nie jest pora na sadzenie',bomar:'nabór do budżetu obywatelskiego jest raz w roku, w II półroczu'};
-function distActs(i){const dk=S.f.dem&&S.f.dem.d===i&&demKom(),zk=p=>dk&&komOf(p).some(x=>x.k===dk.k)?1:0;const ps=act_().filter(p=>en(p)>0).sort((a,b)=>(zk(b)*30+(b.d===i?10:0)+b.c+b.pr*3)-(zk(a)*30+(a.d===i?10:0)+a.c+a.pr*3));if(!ps.length)return'<span class="small mut">wszyscy działacze są zmęczeni</span>';
+function distActs(i){const dk=visitOpen()&&S.f.dem.d===i&&demKom(),zk=p=>dk&&komOf(p).some(x=>x.k===dk.k)?1:0;const ps=act_().filter(p=>en(p)>0).sort((a,b)=>(zk(b)*30+(b.d===i?10:0)+b.c+b.pr*3)-(zk(a)*30+(a.d===i?10:0)+a.c+a.pr*3));if(!ps.length)return'<span class="small mut">wszyscy działacze są zmęczeni</span>';
  return meetHint()+'<div class="row"><select id="dP_'+i+'" aria-label="Kto pójdzie">'+ps.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.d===i?' (stąd)':'')+(zk(p)?' · z komisji':'')+' '+'●'.repeat(en(p))+'</option>').join('')+'</select><button class="btn" data-a="meetD" data-d="'+i+'" '+dz(WAP(1))+'>Spotkanie · 1 PA</button>'+(S.gov?'':'<button class="btn" data-a="billD" data-d="'+i+'" '+dz(WAP(2))+'>Projekt uchwały · 2 PA</button>')+'</div>'+((S.d[i].fat||0)>=.9?'<div class="small dn">byliście tu w tym półroczu, kolejna wizyta da mniej</div>':'')}
 
 function vKampania(){const on=S.turn>=9,ps=act_();return'<div class="card'+(on?'':' locked')+'"><h2>Kampania wyborcza</h2><p class="small mut">'+(on?'Wybory w '+qlabel(10)+'. Każda dzielnica potrzebuje lidera listy. „Jedynka” daje bonus za charyzmę, prestiż zawodu i pochodzenie z dzielnicy. Kto chciał „jedynki” i jej nie dostanie, obrazi się. Po ostatnim półroczu rusza właściwa kampania: budżet, listy, sztab, debata i ostatni tydzień decyzji pod presją czasu.':'Kampania otwiera się w '+qlabel(9)+'. Już teraz możesz planować listy.')+'</p>'+
@@ -4804,7 +4820,7 @@ function act(a,ds,el){
   }
   case 'view':if(S.ui){delete S.ui.prof;delete S.ui.alerts;}S.view=ds.v;S.banner=(S.banner||[]).filter(b=>b.v!==ds.v);break;
   case 'demView':{const D=S.f.dem;if(!D)return;const p=demPick();S.view='teren';S.selD=D.d;if(p){S.terP=p.id;S.demP=p.id}S.banner=(S.banner||[]).filter(b=>b.k!=='dem');break}
-  case 'demGo':{const D=S.f.dem,p=demPick();if(!D||!p||S.ap<1)return;S.selD=D.d;A.meet(D.d,p.id);S.demP=null;break}
+  case 'demGo':{const D=S.f.dem,p=demPick();if(!visitOpen()||!p||S.ap<1)return;S.selD=D.d;A.meet(D.d,p.id);S.demP=null;break}
   case 'selDdem':if(S.f.dem)S.selD=S.f.dem.d;break;
   case 'loan':loan();break;
   case 'psusp':if(projWhy(ds.id))return;suspProj(ds.id,ds.on==='1');break;
@@ -4911,7 +4927,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={vTeren,bannerHTML,portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>

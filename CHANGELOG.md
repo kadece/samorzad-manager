@@ -1,5 +1,11 @@
 # Dziennik zmian
 
+## 1.10.1 „Zmiana pokoleniowa” · 19 grudnia 2026
+
+- Rozmowa z liderem od razu usuwa prośbę z pulpitu i Kadry. Premia za spełnienie oczekiwania nadal trafia do rozliczenia półrocza. Samo spotkanie z mieszkańcami już jej nie przyznaje.
+- Po pełnej odpowiedzi na wezwanie mieszkańców znikają karta, baner i przypomnienie. Jeśli pojechała osoba spoza wymaganej komisji, można jeszcze poprawić wynik drugą wizytą.
+- Stopka pokazuje właściwy podtytuł wersji.
+
 ## 1.10.0 „Zmiana pokoleniowa” · 18 grudnia 2026
 
 - 22 postacie mają portrety po 5, 10, 15 i 20 latach. Kamila Dziedzic zmienia też garderobę. Pierwsze dwie nowe osoby dostają własne akwarele. W prologu II kadencji można rozwinąć skład wybranych radnych WM.
