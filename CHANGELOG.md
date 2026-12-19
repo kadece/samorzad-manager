@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.10.2 „Zmiana pokoleniowa” · 19 grudnia 2026
+
+- Od drugiego półrocza przy wezwaniach mieszkańców radnemu może wypaść dyżur, sprawa rodzinna lub wcześniejsze zobowiązanie. Jeśli komisja ma kogo wysłać i poprzednie wezwanie było bez kolizji, szansa wynosi 25%. Dotyczy jednej osoby i tylko spotkań w tej dzielnicy. Gra zapisuje powód i proponuje zastępstwo. Drugi radny z komisji może obsłużyć spotkanie w pełni.
+- Tabela komisji pokazuje możliwość zastępstwa i energię po uwzględnieniu cech oraz trwałego spadku sił.
+- Mieszkańcy mają 24 tematy spotkań, po cztery w każdej dzielnicy. W Garbarni orkiestra straciła salę prób, na Słonecznym bibliotece grozi zamknięcie, a w Wólce strażacy szukają pieniędzy na wóz.
+- Kolejne wezwanie dotyczy innej dzielnicy i innej komisji. Gra pamięta dziewięć poprzednich tematów, więc przez całą pierwszą kadencję każdy pojawia się najwyżej raz. W starszych zapisach historia zaczyna się od bieżącego wezwania.
+- Jeśli w półroczu jest już spotkanie lub decyzja dotycząca infrastruktury, kolejne losowe wydarzenia tej komisji mają 35% zwykłej wagi. Zaplanowane wydarzenia i następstwa wcześniejszych decyzji pozostają bez zmian.
+
 ## 1.10.1 „Zmiana pokoleniowa” · 19 grudnia 2026
 
 - Rozmowa z liderem od razu usuwa prośbę z pulpitu i Kadry. Premia za spełnienie oczekiwania nadal trafia do rozliczenia półrocza. Samo spotkanie z mieszkańcami już jej nie przyznaje.
