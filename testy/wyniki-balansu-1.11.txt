@@ -1,0 +1,30 @@
+# Samorząd Manager 1.11.0 · 21 grudnia 2026 · Node 22.24.0
+# node testy/bot.js index.html 150
+# 15 strategii po 150 kampanii na poziomie Radny Gminy. Ziarna 1000 + 7919 * i, i od 0 do 149.
+# Strategia „przewrot” jest nowa: próbuje przejąć większość od 20% szans na zgodę od razu i odpowiada na ultimata.
+# Kolumna „utrata większości” liczy gry, w których większość rozpadła się przed wyborami.
+nic            wygr  12% mand   7.4 udział  24.8 zauf 38.7 RP 34.8 tecz 2 przewrót 0% słupy 18.7 symp 10.5 relBO/PL 11/-10 {"bez":132,"koalicja":18} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+spotkania      wygr  29% mand   9.0 udział  28.3 zauf 45.8 RP 34.7 tecz 1 przewrót 0% słupy 1.1 symp 27.4 relBO/PL 11/-20 {"bez":107,"koalicja":41,"cena":2} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+happeningi     wygr  11% mand   7.6 udział  25.3 zauf 40.9 RP 34.8 tecz 3 przewrót 0% słupy 16.7 symp 12.3 relBO/PL 11/-12 {"bez":133,"koalicja":16,"rozpad":1} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+teren          wygr  73% mand  10.7 udział  31.6 zauf 51.9 RP 33.6 tecz 2 przewrót 0% słupy 0.4 symp 27.8 relBO/PL 15/-23 {"koalicja":71,"cena":38,"bez":41} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+dogadywanie    wygr  25% mand   7.6 udział  25.4 zauf 40.2 RP 34.9 tecz 2 przewrót 0% słupy 9.1 symp 20.1 relBO/PL 35/25 {"bez":112,"koalicja":37,"rozpad":1} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+lapowki        wygr   5% mand   7.5 udział  24.9 zauf 32.4 RP 35.0 tecz 100 przewrót 0% słupy 17.5 symp 9.7 relBO/PL 6/2 {"bez":142,"koalicja":8} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+lapowki_umiar  wygr  19% mand   8.1 udział  26.4 zauf 39.1 RP 35.0 tecz 78 przewrót 0% słupy 11.1 symp 17.3 relBO/PL 4/-0 {"bez":122,"koalicja":28} historie 2.8/2.8 utrata większości 0% ultimata 0.00 
+media          wygr  19% mand   7.7 udział  25.2 zauf 36.5 RP 34.7 tecz 1 przewrót 0% słupy 19.1 symp 10.0 relBO/PL 12/-12 {"bez":120,"koalicja":29,"rozpad":1} historie 2.8/2.8 utrata większości 0% ultimata 0.00 
+atak           wygr   9% mand   6.9 udział  23.2 zauf 34.3 RP 21.7 tecz 97 przewrót 0% słupy 20.0 symp 10.0 relBO/PL 11/-24 {"bez":136,"koalicja":13,"rozpad":1} historie 2.7/2.7 utrata większości 0% ultimata 0.00 
+interpelacje   wygr  25% mand   8.7 udział  26.8 zauf 37.1 RP 29.0 tecz 1 przewrót 0% słupy 18.9 symp 10.3 relBO/PL 10/-18 {"bez":112,"koalicja":37,"rozpad":1} historie 3.0/3.0 utrata większości 0% ultimata 0.00 
+kasa_kampania  wygr  22% mand   8.5 udział  27.1 zauf 34.9 RP 34.7 tecz 5 przewrót 0% słupy 19.4 symp 10.4 relBO/PL 17/-22 {"bez":117,"koalicja":32,"cena":1} historie 2.8/2.8 utrata większości 0% ultimata 0.00 
+dobry          wygr  63% mand   9.0 udział  28.4 zauf 45.0 RP 32.0 tecz 1 przewrót 0% słupy 5.8 symp 22.9 relBO/PL 31/33 {"koalicja":84,"cena":10,"bez":55,"rozpad":1} historie 3.0/3.0 utrata większości 0% ultimata 0.00 
+wladza         wygr  29% mand   8.1 udział  26.4 zauf 41.8 RP 34.8 tecz 1 przewrót 0% słupy 8.8 symp 19.9 relBO/PL 33/20 {"bez":106,"koalicja":44} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+przewrot       wygr  50% mand   8.8 udział  28.1 zauf 51.6 RP 35.2 tecz 0 przewrót 100% słupy 7.7 symp 21.0 relBO/PL 17/3 {"cena":13,"bez":73,"koalicja":62,"rozpad":2} historie 2.7/2.7 utrata większości 71% ultimata 0.17 
+mieszana       wygr  55% mand  10.1 udział  30.8 zauf 49.5 RP 34.1 tecz 8 przewrót 0% słupy 0.0 symp 28.0 relBO/PL 14/-6 {"cena":24,"koalicja":58,"bez":68} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+
+# Wpływ decyzji w wydarzeniach (BOT_EV zmienia sposób wybierania odpowiedzi). Strategie „teren” i „dobry” domyślnie
+# wybierają pierwszą uczciwą odpowiedź, a „mieszana” losuje.
+# BOT_EV=random
+teren          wygr  52% mand   9.8 udział  30.2 zauf 48.7 RP 34.3 tecz 8 przewrót 0% słupy 0.5 symp 27.8 relBO/PL 15/-23 {"koalicja":60,"bez":72,"cena":18} historie 3.0/3.0 utrata większości 0% ultimata 0.00 
+dobry          wygr  47% mand   8.6 udział  27.1 zauf 41.9 RP 32.7 tecz 7 przewrót 19% słupy 7.5 symp 21.7 relBO/PL 31/31 {"koalicja":67,"bez":79,"cena":4} historie 2.9/2.9 utrata większości 3% ultimata 0.00 
+# BOT_EV=clean
+mieszana       wygr  74% mand  10.7 udział  32.0 zauf 51.8 RP 33.1 tecz 1 przewrót 0% słupy 0.0 symp 27.9 relBO/PL 14/-6 {"koalicja":63,"cena":48,"bez":39} historie 2.9/2.9 utrata większości 0% ultimata 0.00 
+
+# Są to wyniki strategii botów. Nie opisują prawdopodobieństwa wygranej gracza.

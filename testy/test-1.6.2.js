@@ -45,7 +45,8 @@ for(const balance of [0,7,48]){
  const ev=g.EV.rpback;assert(ev.w()>0);ev.opts[1].r();
  assert.equal(s.gov,false);assert(s.lossRes);assert.equal(s.coal.st,'lost');
  assert(s.prm.length&&s.prm.every(x=>x.st==='void'));
- s.lossRes=null;s.rel.BO=60;s.rel.PL=60;s.cap=60;g.save();g.newGame();g.act('cont',{});
+ // 1.11: kluby wracają do rozmów dopiero po dwóch półroczach.
+ s.turn+=g.BAL.coal.cool;s.lossRes=null;s.rel.BO=60;s.rel.PL=60;s.cap=60;g.save();g.newGame();g.act('cont',{});
  g.A.flip();assert(g.S.gov);assert.equal(g.S.cityFund,balance)
 }
 for(const includeBO of [false,true]){
