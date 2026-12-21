@@ -9,7 +9,7 @@ function evPolicy(G,style){const S=G.S,p=S.pending[0],E=G.EV[p.id];
  else if(style==='random'){pick=ok[Math.floor(G.__rand()*ok.length)]}
  if(pick==null)G.act('evskip',{});else G.act('evopt',{i:pick});G.act('evok',{})}
 const people=G=>G.S.people.filter(p=>!p.gone);
-const avail=(G,p)=>!(p.out>G.S.turn)&&!G.S.proj.some(x=>x.pid===p.id)&&(p.enT!==G.S.turn||p.en>0);
+const avail=(G,p)=>!(p.out>G.S.turn)&&!G.busy(p.id)&&G.en(p)>0&&(p.enT!==G.S.turn||p.en>0);
 const best=(G,f)=>people(G).filter(p=>avail(G,p)).sort((a,b)=>f(b)-f(a))[0];
 function setLeads(G){const S=G.S;const used=new Set();
  people(G).forEach(p=>{if(p.exp&&p.exp.type==='jedynka'&&S.d[p.exp.d].lead==null&&!used.has(p.id)){S.d[p.exp.d].lead=p.id;used.add(p.id)}});
@@ -21,7 +21,7 @@ function generic(G){const S=G.S;// basic upkeep: talk to lowest-loyalty person i
  const low=people(G).sort((a,b)=>a.loy-b.loy)[0];if(low&&low.loy<30&&S.ap>0)G.A.talk(low.id)}
 const STRATS={
  nic:{ev:'clean',turn(G){}},
- spotkania:{ev:'clean',turn(G){const S=G.S;while(S.ap>0){const ap=S.ap;const d=freshD(G);const p=best(G,p=>G.visitClash(d)===p?-1:p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
+ spotkania:{ev:'clean',turn(G){const S=G.S;while(S.ap>0){const ap=S.ap;const d=freshD(G);const p=best(G,p=>G.visitClash(d)===p?-1:p.c+p.pr*5+(p.d===d?12:0));if(!p)break;G.A.meet(d,p.id);if(S.ap===ap)break}}},
  happeningi:{ev:'clean',turn(G){const S=G.S;ter(G,'happ');}},
  teren:{ev:'clean',turn(G){const S=G.S;for(const k of ['minister','happ','petition','townhall','clean','picnic','picket','live'])ter(G,k)}},
  dogadywanie:{ev:'clean',turn(G){const S=G.S;let g=0;while(S.ap>0&&g++<20){const ap=S.ap;
@@ -67,6 +67,8 @@ const STRATS={
 function yearPlan(G,name){const S=G.S;G.act('ysum',{});const sel=S.yr.sel;const free=people(G).filter(p=>!Object.values(sel).includes(p.id));
  const want={lapowki:['biz','rwl'],lapowki_umiar:['biz','rwl'],dogadywanie:['rwl','dyz'],kasa_kampania:['biz','fmo'],mieszana:['dyz','fun','fmo'],spotkania:['dyz'],teren:['fun','fmo'],media:['por'],atak:['sled'],interpelacje:['sled']}[name]||[];
  for(const id of want){if(Object.keys(sel).length>=3)break;if(sel[id]!=null)continue;const p=free.shift();if(!p)break;sel[id]=p.id;if(!G.confirmPlanDry()){delete sel[id];free.unshift(p)}}
+ // BOT_FREE=1: klub obsadza też wszystkie akcje darmowe.
+ if(process.env.BOT_FREE)for(const [id,D] of Object.entries(G.PROJ)){if(!D.free||sel[id]!=null)continue;const p=free.shift();if(p)sel[id]=p.id}
  if(!G.confirmPlan()){S.yr&&(S.yr.sel=Object.fromEntries(S.proj.map(p=>[p.id,p.pid])));if(S.yr)G.confirmPlan()}}
 function campaign(G,name){const S=G.S,C=S.camp;
  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;

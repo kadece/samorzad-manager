@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.14.0 „Kto ma czas w czwartek” · 21 grudnia 2026
+
+- Plan roczny ma dwie części: projekty grupowe z koordynatorem (najwyżej trzy) i akcje darmowe bez limitu.
+- Akcje darmowe nie kosztują pieniędzy ani punktów akcji. Osoba prowadząca ma za to co półrocze o jeden punkt sił mniej, ale nadal może jeździć na spotkania.
+- Nowe akcje darmowe: TikToki z ratusza, podcast „Wolne wnioski”, wpisy na grupach sąsiedzkich i podsumowania sesji rady.
+- Dyżury radnych są teraz akcją darmową. Nie zabierają już punktu akcji ani miejsca wśród trzech projektów. Dyżury w starych zapisach działają od razu według nowych zasad.
+
 ## 1.13.0 „Umowa rzecz święta” · 21 grudnia 2026
 
 - Umowa zawarta po wyborach 2029 działa przez całą II kadencję. Każdy partner, także Ruch Prezydencki, ma własną stabilność. Na start zależy ona od przebiegu prologu i relacji.
