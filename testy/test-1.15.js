@@ -87,4 +87,15 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']])for(cons
  assert(g.EV.r_absolutorium.text().includes('partnerskiego'));
  g.act('evopt',{i:1});assert(S.coal.stab.RP<50);
 }
+// 4. Spór o wstęgę pojawia się dopiero po otwarciu miejskiej inwestycji.
+{
+ const g=term2(1),S=g.S;S.chronicle=(S.chronicle||[]).filter(f=>f.kind!=='open');
+ assert.equal(g.EV.r_wstega.w(),0);
+ S.inv.push({n:'Plac zabaw',d:1,left:1,e:2});
+ for(let i=0;i<8&&!S.chronicle.some(f=>f.kind==='open');i++){
+  Object.assign(S,{phase:'play',pending:[],evQ:[],evRes:null});S.f.endWarn=S.turn;g.endTurn();
+ }
+ assert(S.chronicle.some(f=>f.kind==='open'),'inwestycja otwarta');
+ S.gov=true;assert(g.EV.r_wstega.w()>0,'spór o wstęgę może się wylosować');
+}
 console.log('OK test-1.15: tematy kwartałów, opcje, opisy i wpływ na umowę');
