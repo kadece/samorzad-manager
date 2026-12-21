@@ -55,7 +55,7 @@ for(const k of ['BO','PL','RP',null]){
   assert.equal(g.S.term2.history.length,i+1);
   click(g,'next');
  }
- assert.match(g.vOpening(),/koniec prologu/);
+ assert.match(g.vOpening(),/Rozpocznij I kwartał 2030/);
  if(k==='RP')assert.equal(g.S.term2.history[2].commitment,'złamane');
  click(g,'next');click(g,'vote','za');
  assert.equal(g.S.term2.history.length,3);
