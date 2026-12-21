@@ -54,6 +54,11 @@ const STRATS={
    if(S.gov){const W=G.S.people.filter(p=>!p.gone).sort((a,b)=>b.k-a.k)[0];if(S.pos.wice==null)G.A.assign('wice',W.id);
     const INV=[['hala',40],['park',13],['szk',10],['rower',8],['chod',3],['plac',1]];let h=0;while(S.ap>0&&h++<10){const v=INV.find(x=>x[1]<=S.cityFund);if(!v)break;G.A.invest(v[0],freshD(G))}}
    while(S.ap>0&&g++<30){const ap=S.ap;const d=freshD(G);const p=best(G,p=>G.visitClash(d)===p?-1:p.c+p.pr*5+(p.d===d?12:0));G.A.meet(d,p.id);if(S.ap===ap)break}}},
+ // 1.11: próbuje przejąć większość, gdy tylko rozmowy mają sens, potem pilnuje umowy i inwestuje.
+ przewrot:{ev:'clean',turn(G){const S=G.S;
+   if(!S.gov&&S.turn<=8&&S.cap>=20&&S.ap>=2&&G.chanceFlip()>=.2)G.A.flip();
+   if(S.gov&&S.coal&&S.coal.ult){const k=S.coal.ult.k;G.act('cult',{k,c:S.ap>=1&&S.cap>=5?'reneg':'give'})}
+   STRATS.wladza.turn(G)}},
  mieszana:{ev:'random',turn(G){const S=G.S;for(const k of ['happ','petition','townhall','clean','picnic'])ter(G,k);
    if(!S.gov&&S.cap>=25&&S.ap>=2&&G.chanceFlip()>=.6)G.A.flip();
    if(S.turn>=9){let g=0;while(S.ap>0&&S.budget>=40000&&g++<10)G.A.camp(freshD(G))}
@@ -90,7 +95,7 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
   if(S.phase==='year'){yearPlan(G,name);continue}
   if(S.phase==='camp'){campaign(G,name);continue}
   if(S.phase==='election'){election(G);continue}
-  while(S.pending.length&&S.phase==='play'){evPolicy(G,st.ev)}
+  while(S.pending.length&&S.phase==='play'){evPolicy(G,process.env.BOT_EV||st.ev)}
   if(S.phase!=='play')continue;
   if(S.turn>=9)setLeads(G);
   // 1.3.5: BOT_FAC=1 – bot odpowiada na ultimatum frakcji (rozmowa, a bez zasobów powołanie). Domyślnie wyłączone, wyniki bez zmian.

@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.11.0 „Nic dwa razy” · 21 grudnia 2026
+
+- Powtarzanie tej samej akcji w terenie daje coraz mniej w całym mieście, także w kolejnych półroczach. Gra pokazuje, kiedy mieszkańcy mają dość danej formuły. Transmisje i pikiety słabną od pierwszej powtórki.
+- Rządzenie zużywa. Od przejęcia większości co półrocze tracicie trochę zaufania w całym mieście, z czasem coraz więcej. Otwarte inwestycje i spełnione obietnice pozwalają je odrobić.
+- Po nieudanych rozmowach o większości albo po jej utracie kluby wracają do stołu dopiero po dwóch półroczach.
+- Po wyborach bardziej liczą się relacje z klubami. Każdy mandat poniżej dziewięciu mocniej obniża szanse na umowę. Wiążąca oferta przy 11 mandatach i zaufaniu od 45 działa jak dotąd. Przy słabszym wyniku klub składa ją tylko wtedy, gdy macie z nim poprawne relacje.
+- Nowy bot próbuje przejąć większość w trakcie kadencji. Wyniki wszystkich strategii są w `testy/wyniki-balansu-1.11.txt`.
+
 ## 1.10.3 „Mandaty i stanowiska” · 21 grudnia 2026
 
 - Sympatycy i osoby uzupełniające listę po zdobyciu mandatu dostają własny profil. W rezerwie czekają 32 postacie z portretami. Wyniki, galeria i głosowania w prologu II kadencji korzystają z tego samego składu. Stare zapisy zachowują wyniki zbiorcze.
