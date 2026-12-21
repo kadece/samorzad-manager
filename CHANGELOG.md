@@ -1,5 +1,11 @@
 # Dziennik zmian
 
+## 1.10.3 „Mandaty i stanowiska” · 21 grudnia 2026
+
+- Sympatycy i osoby uzupełniające listę po zdobyciu mandatu dostają własny profil. W rezerwie czekają 32 postacie z portretami. Wyniki, galeria i głosowania w prologu II kadencji korzystają z tego samego składu. Stare zapisy zachowują wyniki zbiorcze.
+- Po wyborach kluby dzielą między siebie dwa stanowiska wiceprezydenta, przewodnictwo Rady i funkcje w komisjach. Każdą funkcję można obiecać tylko raz. Rady nadzorcze spółek nie wchodzą do umowy wyborczej.
+- Na pierwszej sesji można zaproponować największemu klubowi opozycji przewodnictwo Komisji Rewizyjnej. Zmiana wchodzi w życie po przyjęciu uchwały.
+
 ## 1.10.2 „Zmiana pokoleniowa” · 19 grudnia 2026
 
 - Od drugiego półrocza przy wezwaniach mieszkańców radnemu może wypaść dyżur, sprawa rodzinna lub wcześniejsze zobowiązanie. Jeśli komisja ma kogo wysłać i poprzednie wezwanie było bez kolizji, szansa wynosi 25%. Dotyczy jednej osoby i tylko spotkań w tej dzielnicy. Gra zapisuje powód i proponuje zastępstwo. Drugi radny z komisji może obsłużyć spotkanie w pełni.
