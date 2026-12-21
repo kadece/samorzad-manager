@@ -1,5 +1,16 @@
 # Dziennik zmian
 
+## 1.12.0 „Ciąg dalszy nastąpił” · 21 grudnia 2026
+
+- Po prologu można rozpocząć I kwartał 2030 i rozegrać II kadencję do końca 2034 roku. Zapis po wygranej ze starszej wersji też otwiera II kadencję.
+- Przechodzą: ludzie z wiekiem, cechami i relacjami, zaufanie w dzielnicach, Teczka, media, elity, obietnice, trwające inwestycje, kasa klubu i fundusz miasta. Kapitał polityczny i wizerunek spadają o połowę. Stanowiska, komisje i plan roczny ustalacie od nowa.
+- II kadencja ma 20 kwartałów. W każdym dostajecie osobne punkty akcji i 1–2 losowe sprawy. Zaufanie, lojalność i inwestycje nadal rozliczają się co półrocze.
+- Głosowania z prologu rozliczają umowę z partnerem. Obietnice stanowisk dla własnych ludzi dostają termin: koniec I półrocza 2031.
+- Stanowiska oddane partnerom po wyborach są zablokowane w zakładce Władza. Licznik wakatów pomija stanowiska, których nie możecie obsadzić, także w I kadencji.
+- Panel testowy ma przycisk „II kadencja · I kwartał 2030” i skok do dowolnego półrocza do końca 2034 roku.
+- Jeszcze nie ma: kampanii i wyborów 2034, nowych wydarzeń dla rządzących ani ultimatów partnerów po wyborach. Kadencja kończy się podsumowaniem.
+- Zasady I kadencji bez zmian. Zapis w wersji 15.
+
 ## 1.11.0 „Nic dwa razy” · 21 grudnia 2026
 
 - Powtarzanie tej samej akcji w terenie daje coraz mniej w całym mieście, także w kolejnych półroczach. Gra pokazuje, kiedy mieszkańcy mają dość danej formuły. Transmisje i pikiety słabną od pierwszej powtórki.
