@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.13.0 „Umowa rzecz święta” · 21 grudnia 2026
+
+- Umowa zawarta po wyborach 2029 działa przez całą II kadencję. Każdy partner, także Ruch Prezydencki, ma własną stabilność. Na start zależy ona od przebiegu prologu i relacji.
+- Umowa co półrocze trochę się zużywa. Podtrzymują ją dobre relacje, renegocjacje i dotrzymane obietnice, a zaniedbany partner stawia ultimatum albo wychodzi z koalicji.
+- Bez 16 głosów tracicie większość i stanowiska. Nową większość z BO i PL możecie budować po dwóch półroczach.
+- Stan umowy widać w zakładce Rada. Zapisy z wersji 1.12 dostają ten mechanizm przy wczytaniu.
+
 ## 1.12.0 „Ciąg dalszy nastąpił” · 21 grudnia 2026
 
 - Po prologu można rozpocząć I kwartał 2030 i rozegrać II kadencję do końca 2034 roku. Zapis po wygranej ze starszej wersji też otwiera II kadencję.
