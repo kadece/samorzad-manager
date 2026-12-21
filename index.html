@@ -798,12 +798,13 @@ const periodName=()=>S.q?'kwartał':'półrocze';
 const campOn=()=>S.turn<=TERM_LEN&&S.turn>=9;
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.14.0',SAVE_V=15;
+const VER='1.15.0',SAVE_V=15;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  field:{free:4,step:.12,kind:2,kstep:.4,show:.7,keep:.6}, // 1.11: akcje w terenie działają słabiej ponad zapas: free/step dla wszystkich razem, kind/kstep dla akcji jednego rodzaju; show: transmisje i pikiety od pierwszej powtórki; keep = pamięć poprzednich półroczy
  deal:{base:.05,rel:250,low:.15,bidRel:15}, // 1.11: rozmowy po wyborach: punkt wyjścia, waga relacji, kara za każdy mandat poniżej 9, najniższe relacje przy wiążącej ofercie bez społecznego mandatu
  gov:{wear:.5,max:2}, // 1.11: zużycie władzą: spadek zaufania na półrocze rośnie o wear, najwyżej do max
+ rule:{w:2.5,key:5}, // 1.15: waga spraw rządzących w kwartale o ich temacie; key: absolutorium i budżet
  free:{dyz:.25,tik:.2,pod:.02,wpi:.4}, // 1.14: zaufanie z akcji darmowych na półrocze (pod: razy kompetencje)
  coal:{cool:2,start:{ap:2,cap:10},sign:{cap:10},rounds:3,ctrMin:.2,stab0:55,ultAt:35,leaveAt:12,invDue:2,drift:1,kept:8,broken:15,reneg:12,give:18,mayorRel:-10,fundCut:2,post:{drift:-3,unity:.5}}, // 1.6: rozmowy koalicyjne, umowa i stabilność
  ch:{gap:1,last:10,w:.5,max:2}, // 1.5: odstęp między etapami łańcucha (półrocza), ostatnie półrocze etapu, mnożnik szansy startu, najwięcej historii naraz
@@ -826,7 +827,7 @@ const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v=
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
-const VER_NAME='Kto ma czas w czwartek';
+const VER_NAME='Wstęga jest, nożyczek brak';
 const DIFF={
  easy:{n:'Radny Gminy',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
@@ -3069,6 +3070,125 @@ EV.fincrisis={forced:1,src:'Skarbnik klubu',title:'W kasie klubu pustki',
   {t:'Zawieście projekt do lepszych czasów',h:(_,c)=>'Projekt nic nie kosztuje i nic nie daje; '+(pp(c.pid)?pp(c.pid).name:'koordynator')+' rozczarowany',ok:c=>true,r:c=>{suspProj(c.pr,1);return'Projekt trafia do szuflady z napisem „wstrzymane”. Można go wznowić w zakładce Finanse.'}},
   {t:'Zrezygnujcie z projektu',h:(_,c)=>PROJ[c.pr].nat?'członkostwa nie da się zerwać':'Koniec kosztów, wizerunek −2, koordynator mocno rozczarowany',ok:()=>{const p=S.pending[0];return!(p&&p.ctx&&PROJ[p.ctx.pr].nat)},r:c=>{dropProj(c.pr);return'Komunikat prasowy mówi o „racjonalizacji działań”. Wierzbin24.pl tłumaczy to na polski: zabrakło pieniędzy.'}},
   {t:'Pożyczka od członków',h:'Kasa klubu +'+(BAL.fin.loanIn/1000)+' tys. zł teraz, oddacie '+(BAL.fin.loanBack/1000)+' tys. zł za rok; w klubie pomruki',ok:()=>loanOk(),r:c=>{loan();const x=S.proj.find(p=>p.id===c.pr);if(x)x.stall=0;return'Na zebraniu krąży koperta. Każdy coś wrzuca, ale każdy też zapamiętuje, ile.'}}]};
+/* ================= 1.15: SPRAWY RZĄDZĄCYCH (od II kadencji) =================
+   Każdy kwartał ma temat: I plan i nabory, II rozliczenie, III teren, IV budżet. Wydarzenia losują się tylko u władzy.
+   Prezydent jest z Ruchu Prezydenckiego, a WM ma większość w radzie: o pieniądzach decyduje rada, a wykonuje ratusz. */
+const quarter=()=>S.q?(S.turn-1)%2*2+S.q:0;
+const ruling=(q,w=BAL.rule.w)=>S.gov&&quarter()&&(!q||quarter()===q)?w:0;
+const calm=(k,v)=>{const C=S.coal;if(C?.st==='deal'&&C.parts.includes(k))C.stab[k]=cl(C.stab[k]+v,0,100)};
+const partner=()=>{const ks=S.power?cPartners():[];return ks.length?ks[vh('partner',S.turn,S.q)%ks.length]:null};
+const fund=v=>{S.cityFund=Math.max(0,S.cityFund+v)};
+Object.assign(EV,{
+ r_nabor:{w:()=>ruling(1),cd:6,art:'council',src:'Biuletyn Informacji Publicznej',title:'Konkurs z jednym kandydatem',
+  text:()=>'Miasto szuka kierownika hali sportowej. Wymagania: wyższe wykształcenie, prawo jazdy i „znajomość obiektu od strony kotłowni”. Zgłosiła się jedna osoba. Wcześniej pracowała w kotłowni.',
+  opts:[{t:'Powtórzcie konkurs z normalnymi wymaganiami',h:'1 PA, wizerunek +3, lojalność −1',ap:1,r:()=>{img(3);loyAll(-1);return'Przychodzi jedenaście zgłoszeń. Wygrywa kobieta, która umie też naprawić kotłownię.'}},
+   {t:'Zatwierdźcie kandydata, hala musi działać',h:'Kapitał +3, Teczka +4',r:()=>{cap(3);tz(4);return'Nowy kierownik otwiera halę o szóstej rano. Iga Mazur prosi o protokół z konkursu.'}},
+   {t:'Wskażcie własnego człowieka',h:'Lojalność +3, Teczka +7, wizerunek −2',r:()=>{loyAll(3);tz(7);img(-2);return'W klubie nastroje świetne. Na grupie sąsiedzkiej ktoś pyta, czy we Wspólnym Mieście wszyscy grają w siatkówkę.'}}]},
+ r_przedszkole:{w:()=>ruling(1),cd:6,art:'school',src:'Grupa: Osiedle Słoneczne – sąsiedzi',title:'Osiemdziesięcioro dzieci bez przedszkola',
+  text:()=>'Wyniki naboru wiszą na drzwiach. Osiemdziesięcioro dzieci nie ma miejsca. Rodzice robią zdjęcia listy i oznaczają was po nazwisku.',
+  opts:[{t:'Dobudujcie dwa oddziały',h:'Fundusz miasta −8 mln, Osiedle Słoneczne +6',r:()=>{fund(-8);trust(1,6);return'Kontenery stają w sierpniu. Dzieciom się podobają, bo mają okrągłe okna.'}},
+   {t:'Dopłaćcie do miejsc w prywatnych',h:'Fundusz miasta −3 mln, Osiedle Słoneczne +3',r:()=>{fund(-3);trust(1,3);return'Większość rodziców bierze dopłatę. Reszta dalej dzwoni do babć.'}},
+   {t:'Wytłumaczcie to demografią',h:'Osiedle Słoneczne −4, wizerunek −1',r:()=>{trust(1,-4);img(-1);return'Prezentacja ma czternaście slajdów. Rodzice mieli dwoje dzieci na kolanach i zero cierpliwości.'}}]},
+ r_strategia:{u:1,w:()=>ruling(1),art:'council',src:'Sesja rady miasta',title:'Strategia rozwoju na 214 stron',
+  text:()=>'Firma z Warszawy oddała strategię Wierzbina do 2040 roku. Na stronie 87 Wierzbin leży nad morzem. Rada ma ją przyjąć w czwartek.',
+  opts:[{t:'Odeślijcie do poprawy i zapytajcie mieszkańców',h:'1 PA, zaufanie +1 wszędzie, wizerunek +1',ap:1,r:()=>{trust('all',1);img(1);return'Mieszkańcy chcą chodników, lekarza i autobusu po dwudziestej drugiej. Mieści się na jednej stronie.'}},
+   {t:'Przyjmijcie, dotacje nie poczekają',h:'Fundusz miasta +6 mln, wizerunek −3',r:()=>{fund(6);img(-3);return'Dotacja przychodzi. Razem z nią memy o porcie jachtowym nad Liwcem.'}},
+   {t:'Odłóżcie do szuflady',h:'Kapitał −2',r:()=>{cap(-2);return'W szufladzie leży już strategia do 2020 roku. Też z morzem.'}}]},
+ r_raport:{w:()=>ruling(2),cd:4,art:'council',src:'Sesja rady miasta',title:'Debata nad raportem o stanie miasta',
+  text:()=>'Do debaty zapisało się pięćdziesięcioro mieszkańców. Pierwszy ma pytanie o latarnię, a ostatni odpowiedź na wszystko. Prowadzi ją wasza większość.',
+  opts:[{t:'Niech mówią wszyscy, choćby do północy',h:'1 PA, zaufanie +1 wszędzie, wizerunek +2',ap:1,r:()=>{trust('all',1);img(2);return'O 23:40 przemawia pan od latarni. Dostaje brawa, a tydzień później także latarnię.'}},
+   {t:'Trzy minuty na osobę i koniec',h:'Kapitał +3, wizerunek −2',r:()=>{cap(3);img(-2);return'Sesja kończy się przed obiadem. Najdłużej mówił regulamin.'}},
+   {t:'Odpowiedzcie wszystkim na piśmie',h:'Kapitał −4, zaufanie w najsłabszej dzielnicy +4',r:()=>{cap(-4);trust(weakest(),4);return'Pięćdziesiąt listów, każdy z konkretną datą. Jeden mieszkaniec oprawia swój w ramkę.'}}]},
+ r_absolutorium:{w:()=>ruling(2,BAL.rule.key),cd:2,art:'council',src:'Sesja rady miasta',title:'Absolutorium dla prezydenta',
+  text:()=>cPartners().includes('RP')?'Rada ocenia wykonanie budżetu. Prezydent jest z partnerskiego klubu, więc koalicjant liczy na wasze ręce w górze. Połowa sali nagrywa telefonem.':'Rada ocenia, jak prezydent wykonał budżet. Większość macie wy, a wykonywał on. Skarbniczka mówi, że liczby się zgadzają. Prezydent po raz pierwszy od roku pyta, co u was słychać.',
+  opts:[{t:'Głosujcie za',h:'Relacje z RP +12, wizerunek −2',r:()=>{rel('RP',12);img(-2);calm('RP',6);return'Prezydent ściska dłonie. Wasi wyborcy pytają, za co właściwie.'}},
+   {t:'Głosujcie przeciw',h:'Relacje z RP −15, wizerunek +3, kapitał +2',r:()=>{rel('RP',-15);img(3);cap(2);calm('RP',-15);return'Absolutorium przepada. Prezydent nazywa to teatrem i zaprasza na kolejny akt.'}},
+   {t:'Wstrzymajcie się',h:'Relacje z RP −3, kapitał −2',r:()=>{rel('RP',-3);cap(-2);return'Protokół notuje „wstrzymanie”. Kurier pisze, że Wspólne Miasto ma zdanie, ale jeszcze go szuka.'}}]},
+ r_rio:{w:()=>ruling(2),cd:6,art:'press',src:'Regionalna Izba Obrachunkowa',title:'Izba ma uwagi',
+  text:()=>'Kontrolerzy znaleźli w miejskich rachunkach fakturę za „usługę doradczą w zakresie doradztwa”. Pytają, kto doradzał i komu.',
+  opts:[{t:'Oddajcie pieniądze i opublikujcie umowę',h:'Fundusz miasta −3 mln, wizerunek +2, Teczka −4',r:()=>{fund(-3);img(2);tz(-4);return'Umowa ma pół strony i trzy podpisy. Izba dziękuje, Iga Mazur też.'}},
+   {t:'Odpowiedzcie pismem na dwadzieścia stron',h:'1 PA, 50%: Teczka +8, inaczej bez skutków',ap:1,r:()=>{if(R()<.5){tz(8);return'Na siedemnastej stronie ktoś wpisał prawdę.'}return'Izba przyjmuje wyjaśnienia. Prawdopodobnie nikt nie doczytał.'}},
+   {t:'Wskażcie na ratusz prezydenta',h:'Relacje z RP −8, wizerunek +1',r:()=>{rel('RP',-8);img(1);calm('RP',-6);return'Ratusz wskazuje na radę. Przez tydzień wszyscy coś wskazują.'}}]},
+ r_wiadukt:{u:1,w:()=>ruling(3),art:'factory',src:'TV Wierzbin',title:'Wiadukt zamknięty do odwołania',
+  text:()=>'Inspektor postukał młotkiem w wiadukt przy Garbarni i kawałek wiaduktu mu odpowiedział. Objazd prowadzi przez trzy ronda i cierpliwość kierowców.',
+  opts:[{t:'Remont na trzy zmiany',h:'Fundusz miasta −9 mln, Garbarnia +6, wizerunek +1',r:()=>{fund(-9);trust(3,6);img(1);return'Wiadukt wraca przed terminem. Nikt nie wie, jak na to zareagować.'}},
+   {t:'Darmowe autobusy na czas objazdu',h:'Fundusz miasta −3 mln, Garbarnia +2',r:()=>{fund(-3);trust(3,2);return'Autobus stoi w tym samym korku, ale za darmo.'}},
+   {t:'Czekajcie na dotację rządową',h:'Garbarnia −5',r:()=>{trust(3,-5);return'Dotacja jest „na etapie rozpatrywania”. Wiadukt także.'}}]},
+ r_dozynki:{w:()=>ruling(3),cd:6,art:'flag',src:'Zaproszenie',title:'Dożynki w Wólce i jeden mikrofon',
+  text:()=>'Prezydent i wasz klub dostali to samo miejsce w programie, między wieńcem a orkiestrą. Mikrofon jest jeden, a grochówka stygnie.',
+  opts:[{t:'Przyjedźcie bez przemówienia i pomóżcie nalewać',h:'1 PA, Wólka +4',ap:1,r:()=>{trust(5,4);return'Najdłuższa kolejka wieczoru stoi do waszej chochli.'}},
+   {t:'Upomnijcie się o mikrofon',h:'Wizerunek +2, relacje z RP −5, Wólka −1',r:()=>{img(2);rel('RP',-5);trust(5,-1);return'Mówicie o dopłatach do kanalizacji. Orkiestra wchodzi w połowie zdania.'}},
+   {t:'Ufundujcie wozy dla OSP i zostańcie w domu',h:'Fundusz miasta −4 mln, Wólka +5',r:()=>{fund(-4);trust(5,5);return'Strażacy objeżdżają wieś na sygnale. Trzykrotnie.'}}]},
+ r_upal:{w:()=>ruling(3),cd:6,art:'water',src:'Wierzbin24.pl',title:'Trzydzieści osiem stopni i zakaz kąpieli',
+  text:()=>'W Liwcu zakwitły sinice, a na rynku nie ma cienia, bo drzewa rosną tylko na wizualizacji. Mieszkańcy pytają, gdzie mają się schłodzić.',
+  opts:[{t:'Otwórzcie basen za darmo',h:'Fundusz miasta −2 mln, Osiedle Słoneczne i Zagórze +3',r:()=>{fund(-2);trust(1,3);trust(2,3);return'Basen pęka w szwach. Ratownik prosi o urlop w listopadzie.'}},
+   {t:'Kurtyny wodne w każdej dzielnicy',h:'1 PA, fundusz miasta −1 mln, zaufanie +1 wszędzie',ap:1,r:()=>{fund(-1);trust('all',1);return'Najwięcej radości mają dzieci, psy i jeden radny w garniturze.'}},
+   {t:'Wydajcie komunikat o piciu wody',h:'Zaufanie −1 wszędzie',r:()=>{trust('all',-1);return'Komunikat wisi na nasłonecznionej tablicy przy ratuszu.'}}]},
+ r_poprawka:{w:()=>partner()?ruling(4,BAL.rule.key):0,cd:4,art:'council',src:'Posiedzenie koalicji',title:'Budżet z dopiskiem na marginesie',
+  ctx:()=>{const k=partner();return k?{k}:null},
+  text:c=>PARTY[c.k].n+' oddaje projekt budżetu z dopiskiem ołówkiem: „oraz sześć milionów na nasze sprawy”. Gumki na sali brak.',
+  opts:[{t:'Dopiszcie długopisem',h:'Fundusz miasta −6 mln, relacje z partnerem +8, umowa stabilniejsza',r:c=>{fund(-6);rel(c.k,8);calm(c.k,8);return'Partner głosuje bez poprawek. Pierwszy raz czyta też załączniki.'}},
+   {t:'Dajcie połowę i pokażcie, na co idzie',h:'1 PA, fundusz miasta −3 mln, relacje z partnerem +3, wizerunek +1',ap:1,r:c=>{fund(-3);rel(c.k,3);calm(c.k,3);img(1);return'Powstaje tabela, w której wszystko się zgadza. Partner prosi, żeby jej nie drukować.'}},
+   {t:'Wymażcie',h:'Relacje z partnerem −8, umowa mniej stabilna, kapitał +2',r:c=>{rel(c.k,-8);calm(c.k,-8);cap(2);return'Partner zapamiętuje nacisk ołówka i nacisk gumki.'}}]},
+ r_smieci:{w:()=>ruling(4),cd:6,art:'blocks',src:'Kurier Wierzbiński',title:'Śmieci zdrożały, nikt nie wie po co',
+  text:()=>'Firma odbierająca odpady podnosi stawki o jedną trzecią. Rada musi uchwalić nową opłatę do końca roku. Mieszkańcy segregują już nawet argumenty.',
+  opts:[{t:'Podnieście opłatę',h:'Fundusz miasta +8 mln, zaufanie −2 wszędzie',r:()=>{fund(8);trust('all',-2);return'Uchwała przechodzi o 21:15. O 21:16 zna ją całe miasto.'}},
+   {t:'Dopłaćcie z miejskiej kasy',h:'Fundusz miasta −6 mln, zaufanie +1 wszędzie',r:()=>{fund(-6);trust('all',1);return'Opłata zostaje bez zmian. Skarbniczka patrzy na was długo i bez słowa.'}},
+   {t:'Rozłóżcie podwyżkę na dwa lata',h:'1 PA, fundusz miasta +3 mln, zaufanie −1 wszędzie',ap:1,r:()=>{fund(3);trust('all',-1);return'Ludzie narzekają o połowę ciszej. W Wierzbinie to dobry wynik.'}}]},
+ r_zima:{w:()=>ruling(4),cd:6,art:'blocks',src:'Grupa: Wierzbin – co się dzieje',title:'Zima przyszła w grudniu, bez uprzedzenia',
+  text:()=>'Spadło dwanaście centymetrów śniegu. Wykonawca odśnieżania czeka na zlecenie, zlecenie czeka na podpis, a podpis stoi w zaspie na Zagórzu.',
+  opts:[{t:'Zapłaćcie za dodatkowe pługi',h:'Fundusz miasta −4 mln, zaufanie +1 wszędzie, Zagórze +2',r:()=>{fund(-4);trust('all',1);trust(2,2);return'Do południa drogi są czarne. Na grupie ktoś pisze „dziękuję” i nikt nie wie, co odpisać.'}},
+   {t:'Chwyćcie za łopaty',h:'1 PA, zaufanie w najsłabszej dzielnicy +4, wizerunek +1',ap:1,r:()=>{trust(weakest(),4);img(1);return'Radni odśnieżają przystanek. Zdjęcia robią się same, chodnik już nie.'}},
+   {t:'Zrzućcie to na wykonawcę',h:'Zaufanie −1 wszędzie, wizerunek −1',r:()=>{trust('all',-1);img(-1);return'Wykonawca publikuje swoją skrzynkę mailową. Wasze zlecenie przyszło w środę.'}}]},
+ r_wstega:{w:()=>partner()&&(S.chronicle||[]).some(f=>f.kind==='open'&&f.t>=S.turn-2)?ruling(0):0,cd:6,art:'flag',src:'Protokół dyplomatyczny',title:'Wstęga jest, nożyczek brak',
+  ctx:()=>{const k=partner();return k?{k}:null},
+  text:c=>'Inwestycja gotowa, orkiestra też. Prezydent, wy i '+PARTY[c.k].n+' chcecie przeciąć tę samą wstęgę. Wstęga ma dwa metry, a chętnych jest dziewięcioro.',
+  opts:[{t:'Niech przetną mieszkańcy',h:'Zaufanie +1 wszędzie, wizerunek +1',r:()=>{trust('all',1);img(1);return'Przecina siedmiolatka. Pyta, czy może zabrać kawałek. Może.'}},
+   {t:'Przetnijcie wspólnie z partnerem',h:'Relacje z partnerem +5, umowa stabilniejsza',r:c=>{rel(c.k,5);calm(c.k,5);return'Każdy dostaje po dwadzieścia centymetrów wstęgi i własne zdjęcie.'}},
+   {t:'Tnijcie sami',h:'Wizerunek +3, relacje z partnerem −6',r:c=>{img(3);rel(c.k,-6);calm(c.k,-5);return'W Kurierze jesteście na pierwszej stronie. Partner jest na niej łokciem.'}}]}
+});
+// Opisy skutków dla poziomu normalnego i trudnego.
+Object.assign(ED,{
+ 'r_nabor|Powtórzcie konkurs z normalnymi wymaganiami':['Prasa to doceni. W klubie ktoś liczył na inny wynik.','Ktoś z klubu pyta, czy „normalne” to na pewno dobre słowo.'],
+ 'r_nabor|Zatwierdźcie kandydata, hala musi działać':['Szybko i skutecznie, wasza pozycja rośnie. Teczka też.','Hala działa. Protokół z konkursu ma jedną stronę.'],
+ 'r_nabor|Wskażcie własnego człowieka':['Klub będzie zadowolony, prasa mniej. Teczka wyraźnie zgrubieje.','W klubie klepią się po plecach. Portal prosi o listę członków.'],
+ 'r_przedszkole|Dobudujcie dwa oddziały':['Duży wydatek miasta i duża wdzięczność Osiedla Słonecznego.','Rodzice przestają robić zdjęcia listy. Zaczynają robić zdjęcia budowy.'],
+ 'r_przedszkole|Dopłaćcie do miejsc w prywatnych':['Umiarkowany wydatek, umiarkowana wdzięczność rodziców.','Rodzice liczą dopłatę w telefonie. Część kiwa głową.'],
+ 'r_przedszkole|Wytłumaczcie to demografią':['Osiedle Słoneczne się zdenerwuje, a prasa to opisze.','Wykres jest poprawny. Nikt na niego nie patrzy.'],
+ 'r_strategia|Odeślijcie do poprawy i zapytajcie mieszkańców':['Trochę zaufania w całym mieście i trochę dobrej prasy.','Firma z Warszawy pyta, jak daleko dokładnie jest morze.'],
+ 'r_strategia|Przyjmijcie, dotacje nie poczekają':['Miasto dostanie pieniądze, a wy trochę kpin.','Dotacja ma termin, a strona 87 ma już własny profil.'],
+ 'r_strategia|Odłóżcie do szuflady':['Niewielka strata pozycji w radzie.','Szuflada zamyka się z trudem.'],
+ 'r_raport|Niech mówią wszyscy, choćby do północy':['Mieszkańcy poczują się wysłuchani, a prasa to zauważy.','Pan od latarni rozkłada notatki. Ma ich dużo.'],
+ 'r_raport|Trzy minuty na osobę i koniec':['Wzmocnicie pozycję w radzie, ale prasa was skrytykuje.','Stoper wzbudza więcej emocji niż raport.'],
+ 'r_raport|Odpowiedzcie wszystkim na piśmie':['Kosztuje trochę pozycji w radzie, pomoże tam, gdzie jest wam najtrudniej.','Biuro klubu prosi o drugi toner.'],
+ 'r_absolutorium|Głosujcie za':['Relacje z prezydentem wyraźnie się poprawią, prasa będzie kręcić nosem.','Prezydent uśmiecha się szeroko. Wasi wyborcy nie.'],
+ 'r_absolutorium|Głosujcie przeciw':['Dobra prasa i mocniejsza pozycja, ale prezydent długo tego nie zapomni.','Na sali robi się bardzo cicho. W gabinecie prezydenta mniej.'],
+ 'r_absolutorium|Wstrzymajcie się':['Lekki chłód z ratusza i trochę słabsza pozycja w radzie.','Obie strony uważają, że to był głos przeciwko nim.'],
+ 'r_rio|Oddajcie pieniądze i opublikujcie umowę':['Mały wydatek, dobra prasa, cieńsza Teczka.','Kontroler po raz pierwszy zdejmuje marynarkę.'],
+ 'r_rio|Odpowiedzcie pismem na dwadzieścia stron':['Albo sprawa ucichnie, albo Teczka wyraźnie zgrubieje.','Prawnik klubu pyta, czy strona siedemnasta musi zostać.'],
+ 'r_rio|Wskażcie na ratusz prezydenta':['Trochę dobrej prasy, wyraźnie gorsze relacje z prezydentem.','Ratusz już przygotował własny palec.'],
+ 'r_wiadukt|Remont na trzy zmiany':['Duży wydatek miasta, Garbarnia będzie wdzięczna.','Kierowcy z Garbarni nie wierzą, ale przychodzą popatrzeć.'],
+ 'r_wiadukt|Darmowe autobusy na czas objazdu':['Niewielki wydatek, niewielka wdzięczność Garbarni.','Autobus jest darmowy. Korek był darmowy wcześniej.'],
+ 'r_wiadukt|Czekajcie na dotację rządową':['Garbarnia mocno się zdenerwuje.','Wiadukt czeka. Garbarnia już nie.'],
+ 'r_dozynki|Przyjedźcie bez przemówienia i pomóżcie nalewać':['Wólka to doceni.','Gospodyni podaje wam chochlę i nie pyta o program.'],
+ 'r_dozynki|Upomnijcie się o mikrofon':['Trochę rozgłosu, chłód z ratusza i lekkie zniecierpliwienie Wólki.','Dyrygent patrzy na zegarek.'],
+ 'r_dozynki|Ufundujcie wozy dla OSP i zostańcie w domu':['Wydatek miasta, za to Wólka będzie bardzo zadowolona.','Strażacy testują syrenę. Długo.'],
+ 'r_upal|Otwórzcie basen za darmo':['Mały wydatek, wdzięczność Osiedla Słonecznego i Zagórza.','Kolejka na basen sięga przystanku.'],
+ 'r_upal|Kurtyny wodne w każdej dzielnicy':['Mały wydatek i trochę zaufania w całym mieście.','Psy są za. Jednogłośnie.'],
+ 'r_upal|Wydajcie komunikat o piciu wody':['Całe miasto lekko się zirytuje.','Komunikat jest słuszny i ciepły.'],
+ 'r_poprawka|Dopiszcie długopisem':['Spory wydatek miasta, ale partner się uspokoi, a umowa się wzmocni.','Partner chowa ołówek. Na razie.'],
+ 'r_poprawka|Dajcie połowę i pokażcie, na co idzie':['Mniejszy wydatek, partner w miarę zadowolony, trochę dobrej prasy.','Tabela ma trzy kolumny. Partner patrzy głównie na ostatnią.'],
+ 'r_poprawka|Wymażcie':['Wzmocnicie pozycję w radzie, ale partner się obrazi, a umowa osłabnie.','Na kartce został ślad. Przy stole też.'],
+ 'r_smieci|Podnieście opłatę':['Kasa miasta się zapełni, ale całe miasto się zdenerwuje.','Skarbniczka oddycha. Reszta miasta głęboko wzdycha.'],
+ 'r_smieci|Dopłaćcie z miejskiej kasy':['Spory wydatek miasta i trochę wdzięczności mieszkańców.','Śmieci bez zmian. Kasa miasta trochę lżejsza.'],
+ 'r_smieci|Rozłóżcie podwyżkę na dwa lata':['Trochę pieniędzy i trochę niezadowolenia.','Nikt nie jest zachwycony, ale nikt nie krzyczy.'],
+ 'r_zima|Zapłaćcie za dodatkowe pługi':['Wydatek miasta, a zaufanie wzrośnie wszędzie, najbardziej na Zagórzu.','Pierwszy pług wjeżdża na Zagórze i zostaje sfotografowany.'],
+ 'r_zima|Chwyćcie za łopaty':['Pomoże tam, gdzie jest wam najtrudniej, i da dobre zdjęcia.','Ktoś z klubu trzyma łopatę odwrotnie. Też jest na zdjęciu.'],
+ 'r_zima|Zrzućcie to na wykonawcę':['Całe miasto trochę się zirytuje, prasa także.','Wykonawca przegląda pocztę.'],
+ 'r_wstega|Niech przetną mieszkańcy':['Trochę zaufania w całym mieście i dobra prasa.','Prezydent chowa własne nożyczki do kieszeni.'],
+ 'r_wstega|Przetnijcie wspólnie z partnerem':['Lepsze relacje z partnerem i mocniejsza umowa.','Fotograf prosi, żeby wszyscy się zmieścili. Nie mieszczą się.'],
+ 'r_wstega|Tnijcie sami':['Dużo dobrej prasy, a partner się obrazi.','Partner klaszcze. Powoli.']
+});
 /* ================= KOMISJE RADY ================= */
 const KOMS=[
  {k:'bud',n:'Komisja Budżetu i Finansów',d:'budżet miasta, dotacje, fundusze unijne, audyty',ev:['budget','budget2','audit','grants','eu','investor','infl'],plus:['grants','eu','investor']},
@@ -4007,7 +4127,7 @@ const ART={pkpTunnel:'blocks',pkpCut:'press',busStn:'protest',kazanie:'blocks',o
 /* Tła wydarzeń (akwarele 16:9) w tla/<motyw>.jpg; gdy pliku brak, rysujemy zastępczą scenkę SVG. */
 const TLA=['blocks','money','factory','press','council','protest','water','flag','ball','school'];
 const EVIMG={faction:'bunt-ambitnych',bobyw:'budzet-obywatelski',phone:'radny-gra-w-telefonie',budget:'sesja-budzetowa',budget2:'ostatni-budzet',pkpTunnel:'dworzec',pkpCut:'dworzec',busStn:'dworzec'};
-function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="" loading="lazy" decoding="async">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
+function evArt(id){const e=EV[id];if(e.img)return'<img src="'+esc(e.img)+'" alt="" loading="lazy" decoding="async">';if(EVIMG[id])return'<img src="ilustracje/'+EVIMG[id]+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';const m=EV[id]?.art||ART[id]||'blocks';if(TLA.includes(m))return'<img src="tla/'+m+'.jpg" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=evSvg(\''+esc(id)+'\')">';return evSvg(id)}
 /* ================= 1.5 „Pamiętamy, panie radny”: łańcuchy wydarzeń =================
    Etap 0 losuje się jak zwykłe wydarzenie. Kolejne etapy przychodzą same po BAL.ch.gap półroczach.
    Każdy wybór zapisuje klucz w S.ch[id].k (pamięć decyzji); następny etap czyta wcześniejsze klucze.
@@ -4401,7 +4521,7 @@ Object.assign(CH,{
 });
 
 chBuild();
-function evSvg(id){const m=ART[id]||'blocks',h=hsh(id),pal=['#f6b8a0','#bfe6d4','#f7d774'],W=(x,y,w,n,r)=>{let o='';for(let j=0;j<r;j++)for(let i=0;i<n;i++)o+='<rect x="'+(x+i*(w/n)+4)+'" y="'+(y+j*22)+'" width="'+(w/n-8)+'" height="11" rx="2"/>';return o};
+function evSvg(id){const m=EV[id]?.art||ART[id]||'blocks',h=hsh(id),pal=['#f6b8a0','#bfe6d4','#f7d774'],W=(x,y,w,n,r)=>{let o='';for(let j=0;j<r;j++)for(let i=0;i<n;i++)o+='<rect x="'+(x+i*(w/n)+4)+'" y="'+(y+j*22)+'" width="'+(w/n-8)+'" height="11" rx="2"/>';return o};
  let g='<rect width="320" height="180" fill="'+(m==='press'||m==='council'?'#efe6d8':'#cfe9f3')+'"/>';
  g+='<rect x="18" y="64" width="88" height="116" fill="'+pal[h%3]+'"/><rect x="116" y="86" width="78" height="94" fill="'+pal[(h+1)%3]+'"/><rect x="204" y="54" width="98" height="126" fill="'+pal[(h+2)%3]+'"/><rect x="18" y="64" width="88" height="10" fill="#fff6ec" opacity=".6"/>';
  g+='<g fill="#2e3a40" opacity=".8">'+W(18,84,88,4,4)+W(116,104,78,3,3)+W(204,74,98,4,4)+'</g>';
@@ -5368,7 +5488,7 @@ if(typeof document!=='undefined'&&!window.__TEST__){
  newGame();S.phase='intro';render();
  preloadDistricts();
 }
-if(typeof window!=='undefined')window.__G={freeTask,busy,baseEnergy,postDeal,openTerm,TT,nowLabel,termEnd,cPartners,fieldM,fieldNote,kindNote,showM,govWear,cWait,visitClash,demPick,komTable,distActs,newDem,vTeren,bannerHTML,portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
+if(typeof window!=='undefined')window.__G={quarter,ruling,freeTask,busy,baseEnergy,postDeal,openTerm,TT,nowLabel,termEnd,cPartners,fieldM,fieldNote,kindNote,showM,govWear,cWait,visitClash,demPick,komTable,distActs,newDem,vTeren,bannerHTML,portrait,electedGallery,lifeIllustration,advanceYear,mentoring,lifeRates,publicBrief,planRivals,rivalTurn,rivalBonus,rivalField,districtData,newspaper,closeIssue,vSession,vOpening,countVotes,ballotList,openingOK,finalBid,acceptBid,forecast,planTotals,runProjects,optNeed,loadState,recCost,lose,radni,cStart,cOffer,cTake,cOff,cToggle,cChance,cAsk,cLock,cLeave,cLose,cGive,cReneg,cMayor,coalTurn,vCoal,vCoalDoc,vLoss,migrate17,vWladza,vRada0,CH,chS,chK,chEnd,chList,chDepth,chPow,migrate16,prmPub,buildCampEvents,nomFresh,prmTurn,prmAdd,prmOpen,prmNew,prmKeep,msgGen,msgTurn,msgAnswer,msgOpen,MSGT,vGabinet,BAL,vElection,coalitionPlan,cBotStaff,cBotLists,preloadDistricts,vBrief,factions,ties,loy,POSITIONS,TRAITS,TC,TRX,PTRAITS,has,traitsInit,tmul,mediaM,negM,leaveM,costT,bizM,liveG,balks,traitTurn,idleHit,pollDelta,emax,en,chFlip,chance,traitChips,traitsBlock,migrate14,candVotes,PROF,PRM,PRO,PRBL,prBand5,profInit,profOf,profKey,fmtPrm,kadraSorted,vProf,stazTxt,fhAdd,chAdd,migrate13,gt,mkPerson,DIFF,DSEL:()=>DSEL,formatLoyalty,formatRelationship,formatProbability,formatScandalRisk,formatTrait,formatDecisionEffects,formatCampaignEffects,formatFeedback,getAdvisorOpinion,advPick,fmtLog,loyBand,loyName,loyTrend,relBand,prBand,tzBand,pMod,evMul,MOD,dqAdd,dqRun,fsnap,fdiff,migrate,saveOk,secretFacts,samePolls,chFlip,ED,CED,ecost,mkPoll,genEvents,genPolls,hxTurn,vEvent,vSecret,vDiff,vSondaze,vKadra,vRada0,vMedia,vPulpit,vEnd,vCamp,attn,pollComment,fxParse,get SAVE_V(){return SAVE_V},VER,get S(){return S},set S(v){S=v;if(v){ties.init(v);v.facs=v.facs||{}}},maxAP,save,load,finish,log,startCampaign,startElection,addEv,qlabel,DIST,PARTY,seatsWM,skipTut,chanceFlip:()=>chFlip(),confirmPlanDry:()=>confirmPlan(true),darkMax,campErr,cTeamOf,cands,cRenum,finishLose:()=>finish(false,'bez',null),avgTrust,avgLoy,confirmPlan,PROJ,vYear,yearSummary,newGame,A,endTurn,act,change,EV,compute,render,negotiate,chance,metr,remember,factors,memTop,startCampaign,CEV,campApply};
 }
 </script>
 <script>
