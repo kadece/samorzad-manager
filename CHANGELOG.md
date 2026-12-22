@@ -1,5 +1,15 @@
 # Dziennik zmian
 
+## 1.20.0 „Klucze do ratusza” · 22 grudnia 2026
+
+- III kadencja (2034–2039). Po wygranej w wyborach na prezydenta gracie dalej, także bez większości w radzie. Działa też ze starszych zapisów zakończonych wygraną w ratuszu.
+- Prezydent miasta jest teraz osobą z waszego klubu. Oddaje mandat radnego i z czasem staje się coraz bardziej samodzielny. Zaniedbany wydaje pieniądze bez pytania, a w końcu może odejść.
+- Wybieracie trzy obietnice z sześciu. Dotrzymane pomagają w wyborach 2039, niedotrzymane szkodzą.
+- Bez 16 głosów budżet trzeba uzgodnić z innymi klubami. W każdej chwili możecie też szukać nowej większości.
+- Dziewięć nowych wydarzeń w ratuszu. Milkną te, które zakładały cudzego prezydenta.
+- III kadencja kończy się wyborami 2039 z reelekcją prezydenta i możliwością powrotu do kampanii.
+- I i II kadencja bez zmian w zasadach.
+
 ## 1.19.0 „Dwoje na jedno biurko” · 22 grudnia 2026
 
 - W 2032 roku w Ruchu Prezydenckim zaczyna się walka o następcę prezydenta. Możecie pomóc słabszej stronie albo przeciągnąć przegraną osobę do siebie.
