@@ -74,7 +74,7 @@ function campaign(G,name){const S=G.S,C=S.camp;
  C.off=Math.min(150000,Math.floor(S.budget/30000)*30000);C.unoff=name==='lapowki'?[100000,60000,30000,0].find(v=>v<=G.darkMax()):0;
  G.act('cnext',{});
  const ps=people(G);const fin=G.cBotStaff?G.cBotStaff():ps.slice().sort((a,b)=>b.k-a.k).find(p=>!S.d.some(x=>x.lead===p.id));if(!G.cBotStaff&&fin){C.list[fin.id]='';C.roles.fin=fin.id}
- C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin&&p.id!==C.roles.pel).sort((a,b)=>b.c-a.c)[0].id;C.mayor=name==='dogadywanie'?'none':C.roles.deb;
+ C.roles.pel=ps.filter(p=>p!==fin).sort((a,b)=>b.k-a.k)[0].id;C.roles.deb=ps.filter(p=>p!==fin&&p.id!==C.roles.pel).sort((a,b)=>b.c-a.c)[0].id;C.mayor=name==='dogadywanie'?'none':C.roles.deb;if(G.hallWM&&G.hallWM())C.mayor=S.pres.id;
  const rest=ps.filter(p=>p!==fin&&p.id!==C.roles.pel&&p.id!==C.roles.deb).sort((a,b)=>b.c-a.c);['spo','med','pla','ulo'].forEach(t=>C.roles[t]=[]);let k=0;for(const t of ['spo','med','pla','ulo'])for(let j=0;j<3;j++){const p=rest[k%rest.length];if(rest.length&&G.cTeamOf(p)<1&&!C.roles[t].includes(p.id)){C.roles[t].push(p.id)}k++}
  G.act('cnext',{});if(S.camp.step!=='lists')throw new Error('roles stuck '+G.campErr('roles'));
  if(G.cBotLists)G.cBotLists();
