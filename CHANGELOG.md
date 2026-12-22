@@ -6,6 +6,7 @@
 - Partnerzy mają własne zdanie o budżecie. Wahających się można przekonać kapitałem politycznym.
 - Miasto ma dług, raty i odsetki. Zakładka Władza pokazuje, skąd biorą się pieniądze.
 - Brak budżetu oznacza prowizorium, a powtarzające się braki w kasie program naprawczy. Żadne z nich nie kończy gry.
+- Osoby na funkcjach w komisjach, które klub zachował w rozmowach koalicyjnych, od razu zasiadają w tych komisjach. Możecie je zamienić na ekranie składu komisji.
 - I kadencja bez zmian.
 
 ## 1.15.0 „Wstęga jest, nożyczek brak” · 21 grudnia 2026
