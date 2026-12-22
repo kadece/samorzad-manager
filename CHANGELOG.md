@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.17.0 „Najtańsza oferta wygrywa” · 22 grudnia 2026
+
+- W II kadencji większe inwestycje wymagają przetargu. Wybieracie najtańszą ofertę, firmę Grądzkiego, solidną spółdzielnię albo unieważnienie.
+- W I kwartale rusza nabór o dotacje. Jeden wniosek w roku, wkład własny z kasy miasta i wynik na koniec półrocza.
+- Tania budowa może się opóźnić i zażądać dopłaty.
+- I kadencja bez zmian.
+
 ## 1.16.0 „Skarbniczka prosi o ciszę” · 22 grudnia 2026
 
 - W II kadencji co roku w IV kwartale uchwalacie budżet miasta: podatki, kredyt i priorytet.
