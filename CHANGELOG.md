@@ -1,5 +1,14 @@
 # Dziennik zmian
 
+## 1.22.0 „Dwadzieścia lat” · 22 grudnia 2026
+
+- IV kadencja (2039–2044) i finał gry. Po wygranej w ratuszu w 2039 roku gracie dalej, także z zapisów zakończonych w 1.20 i 1.21.
+- Ta sama osoba może być prezydentem najwyżej dwa razy. W ostatniej kadencji klub wskazuje następcę, a wy możecie go przygotować do pracy w ratuszu.
+- Nowe obietnice na ostatnią kadencję: bulwary, żłobki, ciepło bez dymu i mieszkania na wynajem.
+- Siedem wydarzeń o tym, co zostaje po dwudziestu latach: gablota w muzeum, dziewczyna z huśtawki, stolik byłego prezydenta i inne.
+- Po wyborach 2044 finał ocenia całe dwadzieścia lat: miasto, zaufanie, pieniądze i papiery, dane słowo oraz ludzi.
+- I, II i III kadencja bez zmian w zasadach.
+
 ## 1.21.0 „Dziura w ziemi” · 22 grudnia 2026
 
 - Prezydent ma gabinet: skarbnika, sekretarza oraz prezesów MPK i Wodociągów. Na każde miejsce możecie wziąć fachowca, osobę z klubu albo kandydata innego klubu. Wakaty prezydent po roku obsadza sam.
