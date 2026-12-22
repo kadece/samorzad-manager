@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.19.0 „Dwoje na jedno biurko” · 22 grudnia 2026
+
+- W 2032 roku w Ruchu Prezydenckim zaczyna się walka o następcę prezydenta. Możecie pomóc słabszej stronie albo przeciągnąć przegraną osobę do siebie.
+- W 2033 roku wskazujecie kandydata Wspólnego Miasta. Wcześniejsza nominacja pomaga w wyborach, ale pominięty ambitny działacz może odejść.
+- Gruba Teczka ściąga po kolei kontrolę Izby Obrachunkowej, prokuraturę, a w skrajnym przypadku referendum, które może zakończyć grę.
+- Zakładka Rada pokazuje, co wiadomo o wyścigu do ratusza.
+- I kadencja bez zmian.
+
 ## 1.18.0 „Druga tura” · 22 grudnia 2026
 
 - II kadencja kończy się kampanią i wyborami 2034.
