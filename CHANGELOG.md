@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.21.0 „Dziura w ziemi” · 22 grudnia 2026
+
+- Prezydent ma gabinet: skarbnika, sekretarza oraz prezesów MPK i Wodociągów. Na każde miejsce możecie wziąć fachowca, osobę z klubu albo kandydata innego klubu. Wakaty prezydent po roku obsadza sam.
+- Raz na III kadencję możecie zacząć dużą inwestycję: most, dom kultury albo basen. Raty schodzą co półrocze. Otwarcie przed wyborami pomaga prezydentowi, a dziura w ziemi szkodzi.
+- Trzy nowe wydarzenia: znalezisko na budowie, dopłata dla wykonawcy i życiorys na pół strony.
+- Zapisy z 1.20 działają. I i II kadencja bez zmian.
+
 ## 1.20.0 „Klucze do ratusza” · 22 grudnia 2026
 
 - III kadencja (2034–2039). Po wygranej w wyborach na prezydenta gracie dalej, także bez większości w radzie. Działa też ze starszych zapisów zakończonych wygraną w ratuszu.
