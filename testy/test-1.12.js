@@ -146,10 +146,11 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']]){
    const alone=S.people.filter(p=>!gone.has(p.id)&&/po jeździe po alkoholu/.test(p.gone||'')).length;
    assert(seats()<=31&&seats()+alone>=31,'mandaty '+seats());
    for(const id of gone)assert(S.people.find(p=>p.id===id).gone);
-   g.loadState(copy(S));return false;
+   // Od 1.18 kadencja kończy się kampanią 2034.
+   g.loadState(copy(S));return g.S.phase==='camp';
   });
   const S=g.S;
-  if(S.end.why!=='kadencja')continue;
+  if(S.phase!=='camp')continue;
   done++;assert.equal(quarters,20);assert.equal(S.turn,20);assert.equal(S.life.year,10);
   g.render();g.loadState(copy(S));assert(!g.openingOK(g.S));
  }
