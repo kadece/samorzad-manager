@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.15.0 „Wstęga jest, nożyczek brak” · 21 grudnia 2026
+
+- Trzynaście nowych wydarzeń dla rządzących w II kadencji, w tym absolutorium, przedszkola, uwagi Izby Obrachunkowej i budżet z dopiskiem partnera.
+- Każdy kwartał ma swój temat: I plan i nabory, II rozliczenie, III teren, IV budżet.
+- Głosowanie nad absolutorium, spór o wstęgę i poprawki do budżetu wpływają też na stabilność umowy z partnerem.
+- I kadencja i gra w opozycji bez zmian.
+
 ## 1.14.0 „Kto ma czas w czwartek” · 21 grudnia 2026
 
 - Plan roczny ma dwie części: projekty grupowe z koordynatorem (najwyżej trzy) i akcje darmowe bez limitu.
