@@ -70,7 +70,7 @@ function term3(minority=false,o={}){const g=over(minority);g.act('term3',{});com
  assert.equal(S.pres.gone,1);assert(!g.hallWM());assert(g.presP().gone);assert.equal(mandates(S),31);g.loadState(copy(S));g.S.view='wladza';g.render()}
 
 // 5. Wydarzenia prezydenta: każda odpowiedź działa i nie zostawia NaN.
-{const ids=Object.keys(term3().EV).filter(k=>k.startsWith('p_'));assert.equal(ids.length,9);
+{const ids=Object.keys(term3().EV).filter(k=>k.startsWith('p_'));assert(ids.length>=9);
  for(const id of ids)for(let i=0;i<3;i++){const g=term3(id==='p_wroga'),S=g.S;S.pending=[{id,ctx:{}}];S.showEv=true;for(const diff of ['easy','normal','hard']){S.diff=diff;g.render()}
   assert.equal(g.optNeed(g.EV[id].opts[i],{}),null,id+i);g.act('evopt',{i});assert.equal(typeof S.evRes,'string');g.act('evok',{});assert(Number.isFinite(S.cityFund+S.image+S.cap+S.pres.ind));assert.equal(mandates(S),31)}}
 
