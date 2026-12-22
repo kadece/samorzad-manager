@@ -115,7 +115,7 @@ function run(name,seed){const G=load(FILE,seed);const st=STRATS[name];G.newGame(
  }
  if(!G.S.end||G.S.phase!=='end')throw new Error('Nieukończona gra: '+name+' / '+seed+' / '+G.S.phase);
  const S=G.S;const chs=Object.values(S.ch||{});return{lost:S.coal&&S.coal.st==='lost'?1:0,ult:S.f._ult||0,chA:chs.filter(c=>c.s||c.end).length,chE:chs.filter(c=>c.end).length,sl:S.f._sl,sy:S.f._sy,all:S.end&&S.end.seats,ex:S.end&&S.end.extra,win:S.end&&S.end.win,why:S.end&&S.end.why,seats:S.end&&S.end.seats?S.end.seats.WM:null,gov:S.f.everGov||0,rel:S.rel,tz:S.teczka,tr:G.avgTrust(),rp:S.d.reduce((s,x)=>s+x.rp,0)/6,img:S.image,loy:G.avgLoy(),share:S.elec?S.elec.r.city.WM:null,state:process.env.KEEP?JSON.stringify(Object.assign({},S,{diff:null})):null}}
-module.exports={run,STRATS,yearPlan};
+module.exports={run,STRATS,yearPlan,campaign,election};
 if(require.main===module){let totalErrs=0;const names=ONLY?ONLY.split(','):Object.keys(STRATS);
  // Każda strategia ma własny proces. Po 150 kampaniach zwalniamy
  // wszystkie konteksty VM, zanim zacznie się następna seria.

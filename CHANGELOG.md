@@ -1,5 +1,14 @@
 # Dziennik zmian
 
+## 1.18.0 „Druga tura” · 22 grudnia 2026
+
+- II kadencja kończy się kampanią i wyborami 2034.
+- Fotel prezydenta miasta jest wolny i wasz kandydat może go zdobyć. Liczą się charyzma, prestiż, stanowisko i zaufanie mieszkańców.
+- Przed II turą prosicie inne kluby o poparcie albo obiecujecie im fotel wiceprezydenta.
+- Pięć zakończeń zależnych od ratusza i większości w radzie. Bez ratusza można wrócić do kampanii 2034.
+- Zapisy zatrzymane na końcu II kadencji ruszają prosto do kampanii.
+- I kadencja bez zmian.
+
 ## 1.17.0 „Najtańsza oferta wygrywa” · 22 grudnia 2026
 
 - W II kadencji większe inwestycje wymagają przetargu. Wybieracie najtańszą ofertę, firmę Grądzkiego, solidną spółdzielnię albo unieważnienie.
