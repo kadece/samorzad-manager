@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.16.0 „Skarbniczka prosi o ciszę” · 22 grudnia 2026
+
+- W II kadencji co roku w IV kwartale uchwalacie budżet miasta: podatki, kredyt i priorytet.
+- Partnerzy mają własne zdanie o budżecie. Wahających się można przekonać kapitałem politycznym.
+- Miasto ma dług, raty i odsetki. Zakładka Władza pokazuje, skąd biorą się pieniądze.
+- Brak budżetu oznacza prowizorium, a powtarzające się braki w kasie program naprawczy. Żadne z nich nie kończy gry.
+- I kadencja bez zmian.
+
 ## 1.15.0 „Wstęga jest, nożyczek brak” · 21 grudnia 2026
 
 - Trzynaście nowych wydarzeń dla rządzących w II kadencji, w tym absolutorium, przedszkola, uwagi Izby Obrachunkowej i budżet z dopiskiem partnera.
