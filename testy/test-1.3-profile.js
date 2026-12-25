@@ -57,7 +57,7 @@ for(const dk of ['easy','normal','hard']){const g=fresh(dk);g.S.people.concat(g.
 // 7. historia funkcji i kandydowania z rzeczywistych zdarzeń
 {const g=fresh('easy');const S=g.S;S.ap=20;S.cap=60;const p=S.people[2];g.A.role(p.id,'rze');T('historia: funkcja w klubie',p.fh.some(h=>h.x==='funkcja w klubie: rzecznik'&&h.t===S.turn));
  g.A.promise(S.people[3].id);T('historia: obietnica',S.people[3].fh.some(h=>/obietnica/.test(h.x)));
- const r=S.pool[0];g.A.recruit(r.id);T('historia: przystąpienie',r.fh.some(h=>/przystąpienie/.test(h.x))&&r.joinT===S.turn);
+ const r=S.pool.find(p=>g.mkAvail?g.mkAvail(p):true);g.A.recruit(r.id);T('historia: przystąpienie',r.fh.some(h=>/przystąpienie/.test(h.x))&&r.joinT===S.turn);
  const n0=p.fh.length;g.A.role(p.id,'rze');g.fhAdd(p,'funkcja w klubie: rzecznik');T('historia: bez duplikatów w półroczu',p.fh.length===n0+0||p.fh.filter(h=>h.x==='funkcja w klubie: rzecznik'&&h.t===S.turn).length===1);
  g.S.ui.prof=p.id;T('akta pokazują funkcję z gry',strip(g.vProf()).includes('funkcja w klubie: rzecznik'));T('akta pokazują funkcję sprzed gry',strip(g.vProf()).includes('2018'))}
 {const g=fresh('easy');g.S.kom={};g.S.phase='kom';g.change('komT',{k:'rew',p:String(g.S.people[0].id)},{checked:true});g.act('komOk',{});T('historia: komisja na start',g.S.people[0].fh.some(h=>/Rewizyjna/.test(h.x)))}

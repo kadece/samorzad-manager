@@ -63,7 +63,7 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']]){
 
 // 2. Zaniedbany partner: zużycie, ultimatum, odejście i utrata większości.
 {
- const g=term2(1,['RP','PL','BO']),S=g.S,C=S.coal,k=C.parts[0],was=C.stab[k];
+ const g=term2(2,['RP','PL','BO']),S=g.S,C=S.coal,k=C.parts[0],was=C.stab[k]; // ziarno, przy którym odejście partnera odbiera większość
  g.coalTurn();assert.equal(C.stab[k],was+g.BAL.coal.post.drift);
  C.stab[k]=30;g.coalTurn();assert.equal(C.ult.k,k);assert.equal(C.ult.due,S.turn+1);
  S.turn++;g.coalTurn();

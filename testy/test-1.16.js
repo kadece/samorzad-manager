@@ -55,7 +55,7 @@ function roll(g){const S=g.S,t=S.turn;for(let i=0;i<4&&S.turn===t;i++){S.pending
 // 1. Projekt otwiera się sam w IV kwartale. W I kadencji i w opozycji go nie ma.
 {
  const one=fresh(11);one.S.gov=true;assert(!one.S.mf);assert.equal(one.vCity(),'');assert(!one.cityOpen());
- const g=term2(1),S=g.S;assert.deepEqual(copy(S.mf),copy(g.newCity()));
+ const g=term2(2),S=g.S;assert.deepEqual(copy(S.mf),copy(g.newCity())); // ziarno, przy którym klub utrzymuje większość do IV kwartału 2030
  playTo(g,s=>s.turn===12&&s.q===2);
  assert(g.cityOpen());assert.equal(g.cityYear(),2031);
  assert(g.vCity().includes('Projekt budżetu na 2031 rok'));
