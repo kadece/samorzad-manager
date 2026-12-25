@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.23.0 „Kto by z wami chciał” · 25 grudnia 2026
+
+- Rynek działaczy nie jest już otwarty dla wszystkich od pierwszego dnia. Na start zgłaszają się trzy osoby, pozostałe przyglądają się klubowi i mówią, czego im brakuje.
+- Najczęściej liczą się sympatycy w dzielnicy danej osoby. Oficer nie chce klubu z grubą Teczką, przedsiębiorca IT czeka na portal albo Klub przedsiębiorców, a dyrektorka szkoły nie zniesie żadnej synekury.
+- Kto się zgłosi, czeka trzy półrocza. W ostatnim ostrzega pulpit. Potem ta osoba idzie do konkurencji i dodaje jej trochę poparcia w swojej dzielnicy.
+- Nowa osoba pojawia się na rynku co rok, a nie co dwa lata. Co trzecia ma prestiż ★★.
+- Zapisy z poprzednich wersji działają. Osoby, które już były na rynku, czekają jeszcze trzy półrocza.
+
 ## 1.22.0 „Dwadzieścia lat” · 22 grudnia 2026
 
 - IV kadencja (2039–2044) i finał gry. Po wygranej w ratuszu w 2039 roku gracie dalej, także z zapisów zakończonych w 1.20 i 1.21.
