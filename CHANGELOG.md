@@ -1,5 +1,14 @@
 # Dziennik zmian
 
+## 1.24.0 „Etat to też stanowisko” · 26 grudnia 2026
+
+- Etat u lokalnych elit (Grądbud, Garmet, Sparta) spełnia potrzebę „chce stanowiska w spółce”. Ambitna osoba z takim etatem nie traci już lojalności za brak funkcji.
+- Potrzeba trwa, dopóki jej nie spełnicie. Po terminie lojalność spada o 15, potem o 2 co półrocze. Spóźnione spełnienie daje +5 zamiast +10. Niespełnione potrzeby przechodzą też do kolejnej kadencji.
+- Nowa potrzeba pojawia się rzadziej, najwcześniej rok po spełnieniu poprzedniej. Nikt nie prosi o to, co już ma, i każdy chce zawsze tej samej funkcji.
+- Obietnica stanowiska albo funkcji wstrzymuje potrzebę. Premia +10 jest dopiero za dotrzymanie słowa.
+- Za złamaną obietnicę jest jedna kara, która zabiera też to, co dała sama obietnica: −30 za stanowisko i −23 za funkcję, jeśli ktoś na nie czekał. W pozostałych przypadkach −15, jak dotąd.
+- Zapisy z poprzednich wersji działają.
+
 ## 1.23.0 „Kto by z wami chciał” · 25 grudnia 2026
 
 - Rynek działaczy nie jest już otwarty dla wszystkich od pierwszego dnia. Na start zgłaszają się trzy osoby, pozostałe przyglądają się klubowi i mówią, czego im brakuje.
