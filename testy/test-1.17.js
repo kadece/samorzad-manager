@@ -28,7 +28,7 @@ function step(g){
  for(let k=0;k<5&&S.phase==='play'&&S.turn===t&&S.q===q;k++){decide(g);g.act('end',{})}
 }
 function playTo(g,stop){for(let n=0;n<200&&g.S.phase!=='end'&&!stop(g.S);n++)step(g)}
-function fresh(seed){const g=load(FILE,seed);g.newGame();g.S.tut=0;g.S.phase='kom';g.S.kom={};committees(g);return g}
+function fresh(seed){const g=load(FILE,seed);g.BAL.build.none=0;g.newGame();g.S.tut=0;g.S.phase='kom';g.S.kom={};committees(g);return g}
 // Wygrana z wybranym partnerem; prolog bez kliknięć w ostatni przycisk.
 function won(seed,order=['PL','BO','RP'],vote='za'){
  let g=fresh(seed);playTo(g,S=>S.phase==='camp');
