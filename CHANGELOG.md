@@ -1,5 +1,15 @@
 # Dziennik zmian
 
+## 1.26.0 „Pieniądze są, chodników nie ma” · 26 grudnia 2026
+
+- Kasa miasta rozlicza się co rok. Niewydane pieniądze przechodzą na kolejny rok i nic nie przepada (zasada z 1.25 o topniejącej nadwyżce znika). Od 10 mln zł wspomina o tym Kurier, a od 20 mln zł media robią z tego temat.
+- Drugi rok z rzędu z tak dużą kwotą to ostra krytyka: spadają wizerunek, zaufanie i sympatia mediów, a w styczniu trzeba się tłumaczyć na pierwszej stronie Kuriera.
+- Nie liczą się pieniądze zarezerwowane na trwający przetarg, ratę dużej inwestycji i obietnicę miasta bez długu. Rok, w którym rządziliście krócej niż dwa półrocza, też się nie liczy.
+- Panel inwestycji pokazuje, ile leży bez przeznaczenia i ile czasu zostało, a pulpit ostrzega na koniec roku.
+- Osiem kłopotów na budowach: przetarg bez ofert, bankructwo wykonawcy, żądanie dopłaty, spóźnione dokumenty, zamykające się okienko na dotację z UE, odwołanie przegranej firmy, protest sąsiadów i brak odbioru.
+- Tani wykonawca bankrutuje częściej, spółdzielnia „Solid” rzadziej.
+- Zapisy z poprzednich wersji działają. W opozycji nic się nie zmienia.
+
 ## 1.25.0 „Kto trzyma nożyczki” · 26 grudnia 2026
 
 - Zakładka Władza pokazuje waszą pozycję w koalicji: partner wiodący, równorzędny albo młodszy. Liczą się mandaty, główne funkcje i to, czyj jest prezydent miasta. Przypominają o niej też Pulpit i Rada miasta.
