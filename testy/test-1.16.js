@@ -73,7 +73,7 @@ function roll(g){const S=g.S,t=S.turn;for(let i=0;i<4&&S.turn===t;i++){S.pending
  const fund=S.cityFund,net=g.cityNet(S.mf);roll(g);
  assert.equal(S.cityFund,fund+net+30);assert.equal(S.mf.debt,30);assert.equal(S.mf.tax,'wyz');assert.equal(S.mf.prio,'usl');
  const f1=S.cityFund,n1=g.cityNet(S.mf);assert(n1<C.base+C.tax.wyz.fund+C.prio.usl.fund);
- g.cityHalf();assert.equal(S.cityFund,f1+n1);assert.equal(S.mf.debt,27);
+ g.cityHalf();assert.equal(S.cityFund,f1+n1-g.cityIdle(f1+n1));assert.equal(S.mf.debt,27);
 }
 
 // 3. Partnerzy: zadowolony popiera, wahający się kosztuje kapitał, wrogi blokuje budżet.
