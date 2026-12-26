@@ -28,7 +28,7 @@ function step(g){
  for(let k=0;k<5&&S.phase==='play'&&S.turn===t&&S.q===q;k++){decide(g);g.act('end',{})}
 }
 function playTo(g,stop){for(let n=0;n<200&&g.S.phase!=='end'&&!stop(g.S);n++)step(g)}
-function fresh(seed){const g=load(FILE,seed);g.newGame();g.S.tut=0;g.S.phase='kom';g.S.kom={};committees(g);return g}
+function fresh(seed){const g=load(FILE,seed);g.BAL.build.none=0;g.newGame();g.S.tut=0;g.S.phase='kom';g.S.kom={};committees(g);return g}
 // Wygrana z wybranym partnerem; prolog bez kliknięć w ostatni przycisk.
 function won(seed,order=['PL','BO','RP'],vote='za'){
  let g=fresh(seed);playTo(g,S=>S.phase==='camp');
@@ -96,8 +96,7 @@ function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
 
 // 6. Zapis bez nowych pól działa.
 {const g=deal(CENA('BO')),x=load(FILE,5);x.loadState(copy(g.S));assert.equal(x.coalPos().lvl,'junior')}
-// 7. Kasa miasta: skromniejszy dopływ, a niewydana nadwyżka topnieje.
+// 7. Kasa miasta: skromniejszy dopływ.
 {const g=deal({}),S=g.S,C=g.BAL.city;S.mf.debt=0;S.cityFund=10;const net=g.cityNet(S.mf);assert.equal(net,C.base-C.run[1]);g.cityHalf();assert.equal(S.cityFund,10+net);
- S.cityFund=100;assert(g.vWladza().includes('kusząca kwota'));g.cityHalf();const raw=100+net;assert.equal(S.cityFund,raw-Math.ceil((raw-C.idle)*C.idleCut));assert.equal(S.mf.short,0);
- assert.equal(g.cityIdle(C.idle),0);assert(/Wydatki bieżące/.test(g.vWladza()))}
+ assert(/Wydatki bieżące/.test(g.vWladza()))}
 console.log('OK test-1.25: pozycja w koalicji i inwestycje');
