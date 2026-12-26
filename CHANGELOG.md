@@ -1,5 +1,25 @@
 # Dziennik zmian
 
+## 1.25.0 „Kto trzyma nożyczki” · 26 grudnia 2026
+
+- Zakładka Władza pokazuje waszą pozycję w koalicji: partner wiodący, równorzędny albo młodszy. Liczą się mandaty, główne funkcje i to, czyj jest prezydent miasta. Przypominają o niej też Pulpit i Rada miasta.
+- W rozmowach po wyborach widać, jaką pozycję da wam oferta, zanim ją podpiszecie.
+- Młodszy partner nie zbuduje hali sportowej, a za zgodę na inwestycje od 8 mln zł płaci 3 pkt kapitału. W dzielnicy silniejszego partnera zgoda jest darmowa.
+- Otwarte inwestycje pracują też na konto partnerów, którzy wam dorównują (20% zasług) albo was przewyższają (40%). Rośnie tam ich poparcie.
+- Nie każda inwestycja pasuje do każdej dzielnicy: ścieżek rowerowych i parku nie zbudujecie na Starym Mieście, parku w Wólce, a szkoły nie wyremontujecie w Lipkach.
+- W kasie miasta jest dużo mniej pieniędzy. Na start jest 15 zamiast 30 mln zł, a wydatki bieżące zabierają co półrocze 6 mln zł (w III i IV kadencji 3 mln). Mniejsze są też jednorazowe zastrzyki z budżetu i dotacji w I kadencji.
+- Pieniądze nie poczekają bez końca. Połowa niewydanej kwoty powyżej 40 mln zł idzie co półrocze na inne potrzeby miasta. Panel inwestycji ostrzega o tym wcześniej.
+- Zapisy z poprzednich wersji działają. Trwające budowy i przetargi idą dalej.
+
+## 1.24.0 „Etat to też stanowisko” · 26 grudnia 2026
+
+- Etat u lokalnych elit (Grądbud, Garmet, Sparta) spełnia potrzebę „chce stanowiska w spółce”. Ambitna osoba z takim etatem nie traci już lojalności za brak funkcji.
+- Potrzeba trwa, dopóki jej nie spełnicie. Po terminie lojalność spada o 15, potem o 2 co półrocze. Spóźnione spełnienie daje +5 zamiast +10. Niespełnione potrzeby przechodzą też do kolejnej kadencji.
+- Nowa potrzeba pojawia się rzadziej, najwcześniej rok po spełnieniu poprzedniej. Nikt nie prosi o to, co już ma, i każdy chce zawsze tej samej funkcji.
+- Obietnica stanowiska albo funkcji wstrzymuje potrzebę. Premia +10 jest dopiero za dotrzymanie słowa.
+- Za złamaną obietnicę jest jedna kara, która zabiera też to, co dała sama obietnica: −30 za stanowisko i −23 za funkcję, jeśli ktoś na nie czekał. W pozostałych przypadkach −15, jak dotąd.
+- Zapisy z poprzednich wersji działają.
+
 ## 1.23.0 „Kto by z wami chciał” · 25 grudnia 2026
 
 - Rynek działaczy nie jest już otwarty dla wszystkich od pierwszego dnia. Na start zgłaszają się trzy osoby, pozostałe przyglądają się klubowi i mówią, czego im brakuje.

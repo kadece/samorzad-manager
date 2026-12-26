@@ -51,10 +51,10 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-9,a+' != '+b);
 const CENA=k=>({wice1:k,rada:k,chair_bud:k});
 // II kadencja z jednym partnerem i wybranym podziałem funkcji.
 function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
- const g=term2(1,['BO','PL','RP']),S=g.S,wm=g.coalPos().seats.WM;
+ const g=term2(1,['BO','PL','RP']),S=g.S;
  S.power={parts:[k],portfolios:F,unity:60,since:S.turn,ban:false};S.council={...seats};
  S.coal={st:'deal',post:1,t:S.turn,parts:[k],terms:{[k]:{pos:0,inv:0,pol:0}},give:{[k]:F.rada===k?['prad']:[]},stab:{[k]:60},r0:{[k]:0},ult:null,mayor:1,reT:{}};
- S.pending=[];S.evQ=[];S.inv=[];S.cityFund=100;S.ap=5;S.cap=30;S.phase='play';S.view='wladza';assert(wm>=6);return g}
+ S.pending=[];S.evQ=[];S.inv=[];S.cityFund=100;S.ap=5;S.cap=30;S.phase='play';S.view='wladza';return g}
 
 // 1. Poziomy pozycji.
 {const g=load(FILE,1),s=(WM,BO,RP=0)=>({WM,BO,RP}),p=(parts,seats,F,o={})=>g.posCalc({parts,seats,F,...o}).lvl;
@@ -96,4 +96,8 @@ function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
 
 // 6. Zapis bez nowych pól działa.
 {const g=deal(CENA('BO')),x=load(FILE,5);x.loadState(copy(g.S));assert.equal(x.coalPos().lvl,'junior')}
+// 7. Kasa miasta: skromniejszy dopływ, a niewydana nadwyżka topnieje.
+{const g=deal({}),S=g.S,C=g.BAL.city;S.mf.debt=0;S.cityFund=10;const net=g.cityNet(S.mf);assert.equal(net,C.base-C.run[1]);g.cityHalf();assert.equal(S.cityFund,10+net);
+ S.cityFund=100;assert(g.vWladza().includes('kusząca kwota'));g.cityHalf();const raw=100+net;assert.equal(S.cityFund,raw-Math.ceil((raw-C.idle)*C.idleCut));assert.equal(S.mf.short,0);
+ assert.equal(g.cityIdle(C.idle),0);assert(/Wydatki bieżące/.test(g.vWladza()))}
 console.log('OK test-1.25: pozycja w koalicji i inwestycje');

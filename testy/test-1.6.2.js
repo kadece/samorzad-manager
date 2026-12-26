@@ -40,7 +40,7 @@ for(const [id,delta] of [['gaz',-12000],['fmo',25000],['rwl',15000],['por',-6000
  assert.equal(new Set(g.S.proj.map(p=>p.pid)).size,3)
 }
 for(const balance of [0,7,48]){
- const g=game(),s=g.S;g.A.flip();assert(s.gov);assert.equal(s.cityFund,30);
+ const g=game(),s=g.S;g.A.flip();assert(s.gov);assert.equal(s.cityFund,15);
  s.cityFund=balance;s.flipRes=null;s.rel.BO=-100;
  const ev=g.EV.rpback;assert(ev.w()>0);ev.opts[1].r();
  assert.equal(s.gov,false);assert(s.lossRes);assert.equal(s.coal.st,'lost');
