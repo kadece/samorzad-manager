@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.26.1 „Pieniądze są, chodników nie ma” · 27 grudnia 2026
+
+- Roczne rozliczenie kasy miasta uwzględnia wszystkie wpływy i wydatki kończącego się półrocza, w tym raty, wydatki prezydenckie i zwrot wkładu po odrzuconej dotacji. Ostrzeżenia wyraźnie pokazują saldo przed tym rozliczeniem.
+- Decyzja dotycząca budowy, która zniknęła z listy, nie pobiera już punktów akcji, energii ani pieniędzy i pozostaje dostępna także przy zerowych zasobach.
+- Automatyczna dopłata na budowie pobiera dostępne saldo, a brakującą część dopisuje do długu miasta zamiast znikać z rozliczenia.
+- Opis zamknięcia budowy po bankructwie wykonawcy pokazuje właściwą utratę zaufania: 1,5 dla inwestycji ogólnomiejskiej i 4 dla dzielnicowej.
+- Stopka pokazuje właściwy podtytuł bieżącej wersji.
+
 ## 1.26.0 „Pieniądze są, chodników nie ma” · 26 grudnia 2026
 
 - Kasa miasta rozlicza się co rok. Niewydane pieniądze przechodzą na kolejny rok i nic nie przepada (zasada z 1.25 o topniejącej nadwyżce znika). Od 10 mln zł wspomina o tym Kurier, a od 20 mln zł media robią z tego temat.

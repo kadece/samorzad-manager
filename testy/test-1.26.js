@@ -87,4 +87,45 @@ for(const id of IDS){const base=ready();base.S.carry={n:2,y:2030,v:30};
  S.inv=[{n:'Chodniki i oświetlenie',d:1,left:1,tot:1,e:6,cost:3}];S.gov=false;g.buildAsk();assert.equal(S.pending.length,0);S.gov=true;
  const seen={};for(let i=0;i<300;i++){S.pending=[];S.cool={};delete S.f.bT;S.inv=i%2?[{n:'Chodniki i oświetlenie',d:1,left:1,tot:1,e:6,cost:3}]:[{n:'Nowy park',d:1,left:2,tot:2,e:10,cost:13,by:'tani',eu:i%4?1:undefined}];g.buildAsk();const p=S.pending[0];assert(p);seen[p.id]=1;if(p.id==='b_eu')assert(S.inv[0].eu);if(i%2)assert(!['b_upadl','b_doplata','b_eu','b_odwolanie'].includes(p.id))}
  assert.deepEqual(Object.keys(seen).sort(),IDS.slice(0,7).sort());S.pending=[];g.buildAsk();assert.equal(S.pending.length,0,'przerwa między kłopotami')}
-console.log('OK test-1.26: rozliczenie roku i kłopoty na budowach');
+
+// 6. Roczne rozliczenie korzysta z salda po wszystkich wpływach i wydatkach półrocza.
+function endYearState(g){
+ const S=g.S;Object.assign(S,{pending:[],evQ:[],inv:[],phase:'play',q:2,turn:12,cityFund:20,ap:4,cap:30,evRes:null,showEv:true});
+ S.f.govT=3;S.f.dem=null;S.proj=[];S.debt=[];S.cp.app=null;S.cp.tn=null;S.pres=null;
+ Object.assign(S.mf,{tax:'bez',prio:null,debt:60,prov:0,short:0,plan:0,next:null,open:null,dr:{tax:'bez',loan:0,prio:'inw'}});delete S.carry;
+}
+{const g=ready(),S=g.S;endYearState(g);assert.equal(g.cityFree(),20);assert.equal(g.cityNet(S.mf),-2);
+ assert(g.carryNote().includes('leży obecnie'));assert(g.attn0().some(x=>x.kick==='Kasa miasta'&&x.title.includes('przed rozliczeniem półrocza')));g.endTurn();
+ assert.equal(S.cityFund,18);assert.equal(g.carryOf().n,0);assert.equal(g.carryOf().v,18);
+ assert(S.log.some(x=>x.txt.includes('niewydaną kwotą 18')));assert(!S.log.some(x=>x.txt.includes('Miasto nie wydało 20')))}
+{const g=ready(),S=g.S;endYearState(g);S.cityFund=8;S.mf.debt=40;S.cp.app={id:'hala',d:null,own:12,p:0,t:S.turn,who:'Test'};
+ assert.equal(g.cityNet(S.mf),0);g.endTurn();assert.equal(S.cityFund,20);assert.equal(g.carryOf().n,1);assert.equal(g.carryOf().v,20);
+ assert(S.log.some(x=>x.txt.includes('Miasto nie wydało 20')))}
+{const g=fresh(3),S=g.S;Object.assign(S,{pending:[],evQ:[],inv:[],phase:'play',turn:2,cityFund:14,gov:true,ap:4,cap:30,evRes:null,showEv:true});
+ delete S.q;delete S.carry;S.f.govT=3;S.f.dem=null;S.proj=[];S.debt=[];S.pres=null;g.endTurn();
+ assert.equal(S.cityFund,20);assert.equal(g.carryOf().n,1);assert.equal(g.carryOf().v,20)}
+
+// 7. Zniknięta budowa nie pobiera PA, energii ani pieniędzy i nie blokuje opcji brakiem zasobów.
+for(const [ap,fund,i,tired] of [[5,60,0,false],[0,0,1,true]]){const g=ready(),S=g.S;
+ S.inv=[];S.pending=[{id:'b_papiery',ctx:{n:'Remont szkoły',d:2}}];S.ap=ap;S.cityFund=fund;S.evRes=null;S.showEv=true;
+ if(tired)S.people.forEach(p=>{p.enT=S.turn;p.en=0});
+ const energy=()=>S.people.reduce((n,p)=>n+g.en(p),0),en0=energy(),o=g.EV.b_papiery.opts[i];
+ assert.equal(g.optNeed(o,S.pending[0].ctx),null);g.act('evopt',{i});
+ assert.equal(S.ap,ap);assert.equal(S.cityFund,fund);assert.equal(energy(),en0);assert(S.evRes.includes('Sprawa rozwiązała się sama'))}
+
+// 8. Automatyczna dopłata pobiera dostępne pieniądze, a brakującą część dopisuje do długu.
+for(const [fund,left,debt] of [[0,0,42],[1,0,41],[5,3,40]]){const g=ready(),S=g.S;
+ S.inv=[{n:'Remont szkoły',d:2,left:2,tot:2,e:10,cost:10,risk:1,by:'tani'}];S.cityFund=fund;S.mf.debt=40;S.gov=true;g.buildTrouble();
+ assert.equal(S.cityFund,left);assert.equal(S.mf.debt,debt);assert.equal(S.inv[0].left,3);assert.equal(S.inv[0].tot,3);
+ assert.equal(S.log[0].txt.includes('Brakująca kwota'),fund<2)}
+
+// 9. Opis zamknięcia budowy zgadza się ze skutkiem dla inwestycji miejskiej i dzielnicowej.
+for(const T of [{d:null,n:'Hala sportowa (całe miasto)',cost:40,txt:'−1,5'},{d:2,n:'Remont szkoły',cost:10,txt:'−4'}]){const g=ready(),S=g.S;
+ const {d,n,cost}=T;S.inv=[{n,d,left:3,tot:4,e:7,cost}];S.pending=[{id:'b_upadl',ctx:{n,d}}];S.cityFund=60;S.ap=4;S.evRes=null;S.d.forEach(x=>x.trust=50);
+ const o=g.EV.b_upadl.opts[2],h=typeof o.h==='function'?o.h(S,S.pending[0].ctx):o.h,before=S.d.map(x=>x.trust);g.act('evopt',{i:2});
+ assert(h.includes('zaufanie '+T.txt));if(d==null)S.d.forEach((x,i)=>assert.equal(x.trust-before[i],-1.5));
+ else S.d.forEach((x,i)=>assert.equal(x.trust-before[i],i===2?-4:0))}
+
+// 10. Stopka pokazuje podtytuł bieżącej wersji.
+{const g=ready();assert(g.vDiff().includes('Wersja: '+g.VER+' „Pieniądze są, chodników nie ma”'))}
+console.log('OK test-1.26: rozliczenie roku, kłopoty na budowach i regresje zakończenia półrocza');
