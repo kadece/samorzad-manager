@@ -52,17 +52,21 @@ function term2(seed,order){const g=firstWon(seed,order);prologue(g);g.act('sessi
 function quarter4(g,turn=12){const S=g.S;Object.assign(S,{turn,q:2,gov:true,phase:'play',pending:[],evQ:[],evRes:null,ap:4,cap:30});S.f.endWarn=turn;S.mf.next=null;S.mf.open=turn;S.mf.dr={tax:'bez',loan:0,prio:'inw'};return S}
 function roll(g){const S=g.S,t=S.turn;for(let i=0;i<4&&S.turn===t;i++){S.pending=[];S.evQ=[];g.act('end',{})}assert.equal(S.turn,t+1)}
 
-// 1. Projekt otwiera się sam w IV kwartale. W I kadencji i w opozycji go nie ma.
+// 1. Projekt otwiera się na początku roku. W I kadencji i w opozycji go nie ma.
 {
  const one=fresh(11);one.S.gov=true;assert(!one.S.mf);assert.equal(one.vCity(),'');assert(!one.cityOpen());
- const g=term2(2),S=g.S;assert.deepEqual(copy(S.mf),copy(g.newCity())); // ziarno, przy którym klub utrzymuje większość do IV kwartału 2030
- playTo(g,s=>s.turn===12&&s.q===2);
+ const g=term2(2),S=g.S;assert.deepEqual(copy(S.mf),{...copy(g.newCity()),open:11}); // ziarno, przy którym klub utrzymuje większość do IV kwartału 2030
+ assert(g.cityOpen());assert.equal(g.cityYear(),2030);
+ for(const k of S.coal?.parts||[])S.coal.stab[k]=80;
+ S.cap=50;S.ap=4;g.act('cbud',{f:'loan',k:'15'});g.act('cvote',{});
+ assert.equal(S.mf.debt,15);assert(!g.cityOpen());
+ playTo(g,s=>s.turn===13);
  assert(g.cityOpen());assert.equal(g.cityYear(),2031);
  assert(g.vCity().includes('Projekt budżetu na 2031 rok'));
  S.gov=false;assert(!g.cityOpen());
 }
 
-// 2. Uchwalenie: jeden punkt akcji, kredyt od stycznia, raty i odsetki w kolejnym półroczu.
+// 2. Rozpoczęta przed aktualizacją sesja w IV kwartale: jeden punkt akcji, kredyt od stycznia, raty i odsetki w kolejnym półroczu.
 {
  const g=term2(1),S=quarter4(g),C=g.BAL.city;for(const k of S.coal?.parts||[])S.coal.stab[k]=80;
  for(const [f,k] of [['tax','wyz'],['loan','30'],['prio','usl']])g.act('cbud',{f,k});

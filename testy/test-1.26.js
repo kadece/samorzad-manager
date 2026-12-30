@@ -127,5 +127,5 @@ for(const T of [{d:null,n:'Hala sportowa (całe miasto)',cost:40,txt:'−1,5'},{
  else S.d.forEach((x,i)=>assert.equal(x.trust-before[i],i===2?-4:0))}
 
 // 10. Stopka pokazuje podtytuł bieżącej wersji.
-{const g=ready();assert(g.vDiff().includes('Wersja: '+g.VER+' „Pieniądze są, chodników nie ma”'))}
+{const g=ready();assert(g.vDiff().includes('Wersja: '+g.VER+' „Dziesięć półroczy”'))}
 console.log('OK test-1.26: rozliczenie roku, kłopoty na budowach i regresje zakończenia półrocza');

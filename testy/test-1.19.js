@@ -28,7 +28,7 @@ const seats=S=>S.council.RP+S.council.BO+S.council.PL+(S.council.RM||0)+S.people
 
 // 1. Kalendarz: wydarzenia przychodzą raz, w swoim czasie i nigdy w I kadencji.
 {const g=at(11,1);assert.deepEqual(ask(g),[]);
- g.S.turn=15;g.S.q=1;assert.deepEqual(ask(g),[]);g.S.q=2;assert.deepEqual(ask(g),['h_dwoje']);pickO(g,2);assert.deepEqual(ask(g),[]);
+ g.S.turn=15;assert.deepEqual(ask(g),['h_dwoje']);pickO(g,2);assert.deepEqual(ask(g),[]);
  g.S.turn=16;g.S.q=1;assert.deepEqual(ask(g),['h_wynik']);pickO(g,1);assert.equal(g.S.rt.heir,'rawska','bez pomocy wygrywa mocniejsza');assert.deepEqual(ask(g),[]);
  g.S.turn=17;g.S.q=2;assert.deepEqual(ask(g),['h_kand']);pickO(g,3);assert.equal(g.S.rt.cand,'none');assert.deepEqual(ask(g),[]);
  const one=load(FILE,2);one.newGame();one.S.turn=5;one.S.teczka=95;one.roadAsk();assert.equal(one.S.pending.filter(p=>/^[hk]_/.test(p.id)).length,0)}
@@ -53,7 +53,7 @@ const seats=S=>S.council.RP+S.council.BO+S.council.PL+(S.council.RM||0)+S.people
 // 4. Kontrole idą po kolei, każda opcja działa, a referendum może skończyć grę.
 {const g=at(13,1,{teczka:95});g.S.gov=true;g.S.d.forEach(x=>x.trust=20);
  assert.deepEqual(ask(g),['k_rio']);pickO(g,1);assert.deepEqual(ask(g),[],'najwyżej jedna kontrola na półrocze');
- g.S.turn=14;g.S.teczka=95;assert.deepEqual(ask(g),['k_prok']);pickO(g,2);g.S.turn=15;g.S.q=1;g.S.teczka=95;assert.deepEqual(ask(g),['k_ref']);
+ g.S.turn=14;g.S.teczka=95;assert.deepEqual(ask(g),['k_prok']);pickO(g,2);g.S.turn=15;g.S.q=1;g.S.teczka=95;assert.deepEqual(ask(g),['h_dwoje','k_ref']);pickO(g,2);assert.equal(g.S.pending[0].id,'k_ref');
  assert(g.refRisk(-.3)<g.refRisk(0));const save=copy(g.S);let lost=0,won=0;
  for(let i=0;i<30;i++){g.loadState(copy(save));g.S.ap=4;g.act('evopt',{i:2});if(g.S.rt.recalled){g.loadState(copy(g.S));g.act('evok',{});assert.equal(g.S.phase,'end');assert.equal(g.S.end.why,'referendum');assert(g.vEnd().includes('Odwołani'));g.loadState(copy(g.S));lost++}else{g.act('evok',{});assert.equal(g.S.phase,'play');assert.equal(g.S.rt.ctl,3);won++}}
  assert(lost>0&&won>0,lost+' '+won);
