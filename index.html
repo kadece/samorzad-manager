@@ -6665,16 +6665,16 @@ if(typeof window!=='undefined')window.__G={cityRun,cityFree,cityKept,cityCarry,c
 <script>
 /* ================= DŹWIĘK ================= */
 var SND=(function(){
- var F={tura:['audio/tura3.mp3','audio/tura4.mp3','audio/tura1.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',porazka:'audio/porazka.mp3',
+ var F={tura:['audio/tura3.mp3','audio/tura4.mp3','audio/tura1.mp3'],wladza:['audio/protokol.mp3','audio/autopoprawka.mp3','audio/po-godzinach.mp3'],kampania:'audio/kampania.mp3',liczenie:'audio/liczenie.mp3',porazka:'audio/porazka.mp3',
   wygrana:'audio/wygrana.mp3',przegrana:'audio/przegrana.mp3',wiwaty:'audio/wiwaty.mp3',
   powiadomienie:'audio/powiadomienie.mp3',klik:'audio/klik.mp3'};
- var VOL={tura:.32,kampania:.4,liczenie:.4,porazka:.5,wygrana:.7,przegrana:.7,wiwaty:.5,powiadomienie:.55,klik:.35};
+ var VOL={tura:.32,wladza:.32,kampania:.4,liczenie:.4,porazka:.5,wygrana:.7,przegrana:.7,wiwaty:.5,powiadomienie:.55,klik:.35};
  var K='samorzad_dzwiek',st={muz:true,ef:true};
  try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o){st.muz=o.muz!==false;st.ef=o.ef!==false}}catch(e){}
  var pre={},cur=null,curK=null,want=null,unlocked=false,lastEv=null,lastPh=null,lastStep=null,fadeT=null;
  function saveSt(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
- var pl=0;function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl%F[k].length]:F[k]);a.loop=!L;a.preload='metadata';a.volume=0;
-  if(L)a.addEventListener('ended',function(){if(cur!==a)return;pl++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
+ var pl={tura:0,wladza:0};function track(k){var L=Array.isArray(F[k]),a=new Audio(L?F[k][pl[k]%F[k].length]:F[k]);a.loop=!L;a.preload='metadata';a.volume=0;
+  if(L)a.addEventListener('ended',function(){if(cur!==a||!st.muz)return;pl[k]++;var n=track(k);n.volume=VOL[k];cur=n;n.play().catch(function(){})});return a}
  function fadeTo(a,v,ms,done){var v0=a.volume,t0=Date.now();var id=setInterval(function(){var x=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,v0+(v-v0)*x))}catch(e){}if(x>=1){clearInterval(id);if(done)done()}},40)}
  function music(k){want=k;if(!unlocked||!st.muz){if(!st.muz&&cur){cur.pause()}return}
   if(curK===k&&cur){if(cur.paused)cur.play().catch(function(){});return}
@@ -6688,7 +6688,7 @@ var SND=(function(){
  function sfx(k){if(!unlocked||!st.ef)return;var c=ac();if(c&&BUF[k]){if(c.state==='suspended')c.resume();var s=c.createBufferSource(),g=c.createGain();g.gain.value=VOL[k];s.buffer=BUF[k];s.connect(g);g.connect(c.destination);s.start(0);return}
   var a=new Audio(F[k]);a.volume=VOL[k];a.play().catch(function(){})}
  function scene(S){if(!S)return;var ph=S.phase,k;
-  if(ph==='intro')k=null;else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k='tura';
+  if(ph==='intro')k=null;else if(ph==='camp')k='kampania';else if(ph==='election')k='liczenie';else if(ph==='end')k=null;else k=S.gov?'wladza':'tura';
   if(ph==='end'&&lastPh!=='end'&&S.end){music(null);var w=S.end.win;setTimeout(function(){sfx(w?'wygrana':'przegrana')},300);setTimeout(function(){if(w)sfx('wiwaty');else if(lastPh==='end')music('porazka')},1200)}
   else if(ph!=='end')music(k);
   var ev=S.pending&&S.pending[0]&&S.showEv!==false&&!S.evRes?S.pending[0].id+'_'+S.turn+'_'+S.pending.length:null;
@@ -6700,6 +6700,7 @@ var SND=(function(){
  var CR=[
   ['Porażka: „Laconic Granny”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Liczenie głosów: „Sneaky Snitch”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
+  ['U władzy: „Protokół rozbieżności”, „Autopoprawka” i „Po godzinach w ratuszu”','Muzyka wygenerowana na potrzeby gry w OpenAI Sound','','',''],
   ['Tło tur: „Investigations”, „Marty Gots a Plan” i „Scheming Weasel (faster version)”','Kevin MacLeod (incompetech.com)','Licensed under Creative Commons: By Attribution 4.0','https://creativecommons.org/licenses/by/4.0/','https://incompetech.com/'],
   ['Kampania: John Philip Sousa, „The Liberty Bell”','United States Marine Band','Domena publiczna (utwór rządu USA), nagranie z Wikimedia Commons','','https://commons.wikimedia.org/'],
   ['Dżingle wygranej i przegranej, powiadomienia, kliknięcia','Kenney (kenney.nl): Music Jingles, UI Audio','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://kenney.nl/'],
