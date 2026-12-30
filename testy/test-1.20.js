@@ -38,7 +38,7 @@ function term3(minority=false,o={}){const g=over(minority);g.act('term3',{});com
   const g=over(minority);assert.equal(g.S.end.win,true);if(minority)assert.equal(g.S.end.why,'ratusz');
   assert(g.vEnd().includes('data-a="term3"'));
   g.S.mf.debt=17;g.loadState(copy(g.S));const cap=g.S.cap;g.act('term3',{});const S=g.S;
-  assert.equal(S.termNo,3);assert.equal(S.turn,21);assert.equal(S.q,1);assert.equal(S.mf.debt,17);assert.equal(S.cap,Math.round(cap/2));assert.equal(S.redo,undefined);
+  assert.equal(S.termNo,3);assert.equal(S.turn,21);assert.equal(S.q,undefined);assert.equal(S.mf.debt,17);assert.equal(S.cap,Math.round(cap/2));assert.equal(S.redo,undefined);
   const p=g.presP();assert.equal(p.id,E.elec.mr.who??p.id);assert.equal(p.radny,false);assert.equal(p.role,null);assert.equal(mandates(S),31);
   assert.equal(g.minor(),minority);assert.equal(S.gov,true);committees(g);assert.equal(S.past.length,2);
   const id=p.id;g.A.assign('wice1',String(id));assert.equal(p.pos,null);g.A.role(String(id),'prz');assert.equal(p.role,null);
@@ -64,7 +64,7 @@ function term3(minority=false,o={}){const g=over(minority);g.act('term3',{});com
  const a=term3();a.hallHalf();assert.equal(a.S.pres.prom.length,3,'bez wyboru wybiera prezydent')}
 
 // 4. Samodzielność: rośnie, kawa ją obniża, wysoka kosztuje fundusz i kończy się rozstaniem.
-{const g=term3(),S=g.S;S.q=2;const i=S.pres.ind;g.hallAsk();assert(S.pres.ind>i);const j=S.pres.ind;g.act('pcoffee',{});assert(S.pres.ind<j);const k=S.pres.ind;g.act('pcoffee',{});assert.equal(S.pres.ind,k);
+{const g=term3(),S=g.S;S.turn++;const i=S.pres.ind;g.hallAsk();assert(S.pres.ind>i);const j=S.pres.ind;g.act('pcoffee',{});assert(S.pres.ind<j);const k=S.pres.ind;g.act('pcoffee',{});assert.equal(S.pres.ind,k);
  S.pres.ind=70;const f=S.cityFund;g.hallHalf();assert.equal(S.cityFund,f-2);
  S.pres.ind=90;S.pending=[];g.hallAsk();assert.equal(S.pending[0].id,'p_rozwod');g.act('evopt',{i:2});g.act('evok',{});
  assert.equal(S.pres.gone,1);assert(!g.hallWM());assert(g.presP().gone);assert.equal(mandates(S),31);g.loadState(copy(S));g.S.view='wladza';g.render()}

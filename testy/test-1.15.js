@@ -52,13 +52,13 @@ const load0=load(FILE,1),IDS=Object.keys(load0.EV).filter(id=>id.startsWith('r_'
 assert.equal(IDS.length,13);
 const THEME={1:['r_nabor','r_przedszkole','r_strategia'],2:['r_raport','r_absolutorium','r_rio'],3:['r_wiadukt','r_dozynki','r_upal'],4:['r_poprawka','r_smieci','r_zima']};
 
-// 1. Kwartał decyduje o temacie, a w I kadencji i w opozycji wydarzenia się nie losują.
+// 1. Półrocze decyduje o temacie, a w I kadencji i w opozycji wydarzenia się nie losują.
 {
  const one=fresh(11);one.S.gov=true;for(const id of IDS)assert.equal(one.EV[id].w(),0,id);
  const g=term2(1),S=g.S;
- for(const [turn,q,n] of [[11,1,1],[11,2,2],[12,1,3],[12,2,4]]){
-  S.turn=turn;S.q=q;assert.equal(g.quarter(),n);
-  for(const [k,ids] of Object.entries(THEME))for(const id of ids)assert.equal(g.EV[id].w()>0,+k===n,id+' '+n);
+ for(const [turn,n] of [[11,1],[12,2]]){
+  S.turn=turn;assert.equal(g.halfOfYear(),n);
+  for(const [k,ids] of Object.entries(THEME))for(const id of ids)assert.equal(g.EV[id].w()>0,Math.ceil(+k/2)===n,id+' '+n);
  }
  S.gov=false;for(const id of IDS)assert.equal(g.EV[id].w(),0,id);
 }
@@ -98,4 +98,4 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']])for(cons
  assert(S.chronicle.some(f=>f.kind==='open'),'inwestycja otwarta');
  S.gov=true;assert(g.EV.r_wstega.w()>0,'spór o wstęgę może się wylosować');
 }
-console.log('OK test-1.15: tematy kwartałów, opcje, opisy i wpływ na umowę');
+console.log('OK test-1.15: tematy półroczy, opcje, opisy i wpływ na umowę');

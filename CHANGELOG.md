@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.27.0 „Dziesięć półroczy” · 30 grudnia 2026
+
+- Każda kadencja trwa 10 tur. Gracz dostaje od razu pulę PA na półrocze. Sprawy ratusza, wybór następcy, zdarzenia na budowie i samodzielność prezydenta działają w rytmie półrocznym.
+- Od drugiej kadencji rządzący rozpatrują budżet w turach 1, 3, 5, 7 i 9. Kredyt i priorytety wchodzą w życie po głosowaniu. Bez uchwały miasto przechodzi na prowizorium. Nabory na dotacje są otwarte w pierwszym półroczu.
+- Zapis z pierwszego kwartału półrocza dostaje brakującą część PA. W drugim kwartale pozostają niewykorzystane PA. Nie losujemy ponownie oczekujących spraw. Dawne uchwały na następny rok obowiązują od stycznia.
+- Rynek działaczy ma 20 dodatkowych portretów w czterech wariantach wieku, w tym Idę Kanię i Igora Krukowskiego. Grafiki działają w dotychczasowych zapisach.
+
 ## 1.26.1 „Pieniądze są, chodników nie ma” · 27 grudnia 2026
 
 - Roczne rozliczenie kasy miasta uwzględnia wszystkie wpływy i wydatki kończącego się półrocza, w tym raty, wydatki prezydenckie i zwrot wkładu po odrzuconej dotacji. Ostrzeżenia wyraźnie pokazują saldo przed tym rozliczeniem.

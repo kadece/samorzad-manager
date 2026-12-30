@@ -1,4 +1,4 @@
-/* 1.12 „Ciąg dalszy nastąpił”: przejście z I do II kadencji, kwartały i zgodność zapisów.
+/* 1.12 „Ciąg dalszy nastąpił”: przejście z I do II kadencji, półrocza i zgodność zapisów.
    Użycie: node testy/test-1.12.js [ścieżka do index.html] */
 const assert=require('node:assert/strict'),path=require('node:path');
 const load=require('./load');
@@ -63,9 +63,9 @@ function firstWon(from,order){for(let s=from;s<from+20;s++){const g=won(s*7919,o
  g.prmAdd(who,'rozmowa',null);
  const was=copy(S);
  g.act('session',{op:'startTerm'});
- assert.equal(S.termNo,2);assert.equal(S.turn,11);assert.equal(S.q,1);assert.equal(S.phase,'kom');
+ assert.equal(S.termNo,2);assert.equal(S.turn,11);assert.equal(S.q,undefined);assert.equal(S.phase,'kom');
  g.render();committees(g);
- assert.equal(g.nowLabel(),'I kwartał 2030');
+ assert.equal(g.nowLabel(),'I półr. 2030');
  for(const a of was.people){
   const b=S.people.find(p=>p.id===a.id);
   assert(b,a.name);assert.equal(b.age,a.age);assert.equal(b.gone,a.gone);assert.equal(!!b.radny,!!a.radny);assert.deepEqual(copy(b.traits),a.traits);
@@ -88,18 +88,21 @@ function firstWon(from,order){for(let s=from;s<from+20;s++){const g=won(s*7919,o
  assert(S.polls.some(p=>p.id==='wyb'&&p.t===10));
 }
 
-// 3. Kwartały: pierwszy nie rozlicza miasta, drugi zamyka półrocze.
+// 3. Półrocze rozlicza się raz, również po migracji starych zapisów.
 {
  const g=firstWon(1),S=g.S;prologue(g);g.act('session',{op:'startTerm'});committees(g);
- const half=(S.q=null,g.maxAP());S.q=1;
- assert.equal(g.maxAP(),Math.max(3,Math.ceil(half/2)));
- decide(g);S.evQ=[];
- const fin=S.fin.length,inv=copy(S.inv),trust=S.d.map(x=>x.trust);
+ const half=g.maxAP();
+ assert.equal(S.ap,half);
+ for(const q of [1,2]){
+  const old=copy(S);old.q=q;old.ap=1;old.ap0=3;
+  const h=load(FILE,42);h.loadState(old);
+  assert.equal(h.S.ap,1+(q===1?Math.max(0,half-Math.max(3,Math.ceil(half/2))):0));
+  assert.equal(h.S.ap0-h.S.ap,2);const once=h.S.ap;h.loadState(copy(h.S));assert.equal(h.S.ap,once);
+  assert.equal(h.S.q,undefined);assert.deepEqual(copy(h.S.pending),copy(S.pending));
+ }
+ decide(g);S.evQ=[];const fin=S.fin.length;
  g.endTurn();
- assert.equal(S.turn,11);assert.equal(S.q,2);assert.equal(g.nowLabel(),'II kwartał 2030');assert.equal(S.ap,g.maxAP());
- assert.equal(S.fin.length,fin);assert.deepEqual(copy(S.inv),inv);assert.deepEqual(S.d.map(x=>x.trust),trust);
- decide(g);S.evQ=[];g.endTurn();
- assert.equal(S.turn,12);assert.equal(S.q,1);assert.equal(g.nowLabel(),'III kwartał 2030');
+ assert.equal(S.turn,12);assert.equal(S.fin.length,fin+1);assert.equal(g.nowLabel(),'II półr. 2030');assert.equal(S.ap,g.maxAP());
 }
 
 // 4. Złamana umowa z prologu zostaje w rejestrze.
@@ -129,7 +132,7 @@ function firstWon(from,order){for(let s=from;s<from+20;s++){const g=won(s*7919,o
  assert.throws(()=>load(FILE,5).loadState({...copy(one.S),q:1}));
 }
 
-// 6. Cała II kadencja z każdym typem partnera: 20 kwartałów, stały skład rady, ekrany bez błędów, zmarli nie wracają.
+// 6. Cała II kadencja z każdym typem partnera: 10 półroczy, stały skład rady, ekrany bez błędów, zmarli nie wracają.
 for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']]){
  let done=0;
  for(let seed=1;seed<=5;seed++){
@@ -138,9 +141,9 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']]){
   const gone=new Set(g.S.people.filter(p=>p.gone).map(p=>p.id));
   const seats=()=>{const S=g.S,c=S.council;return c.RP+c.BO+c.PL+(c.RM||0)+g.seatsWM()};
   assert.equal(seats(),31);committees(g);
-  let quarters=0,last='';
+  let halves=0,last='';
   playTo(g,S=>{
-   if(S.phase==='play'&&S.turn+'|'+S.q!==last){last=S.turn+'|'+S.q;quarters++}
+   if(S.phase==='play'&&S.turn!==last){last=S.turn;halves++}
    if(S.phase==='play')for(const v of VIEWS){S.view=v;g.render()}
    // Radny wyrzucony po jeździe po alkoholu zostaje niezrzeszony, poza klubami.
    const alone=S.people.filter(p=>!gone.has(p.id)&&/po jeździe po alkoholu/.test(p.gone||'')).length;
@@ -151,9 +154,9 @@ for(const order of [['PL','BO','RP'],['RP','PL','BO'],['BO','PL','RP']]){
   });
   const S=g.S;
   if(S.phase!=='camp')continue;
-  done++;assert.equal(quarters,20);assert.equal(S.turn,20);assert.equal(S.life.year,10);
+  done++;assert.equal(halves,10);assert.equal(S.turn,20);assert.equal(S.life.year,10);
   g.render();g.loadState(copy(S));assert(!g.openingOK(g.S));
  }
  assert(done>0,'Żadna gra nie doszła do końca kadencji: '+order[0]);
 }
-console.log('OK test-1.12: ciągłość stanu, kwartały, umowa, zapisy i pełna II kadencja');
+console.log('OK test-1.12: ciągłość stanu, półrocza, umowa, zapisy i pełna II kadencja');
