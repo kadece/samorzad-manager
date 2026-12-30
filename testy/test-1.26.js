@@ -78,7 +78,7 @@ for(const id of IDS){const base=ready();base.S.carry={n:2,y:2030,v:30};
   for(const v of [S.cap,S.cityFund,S.teczka,S.image,...S.inv.flatMap(v=>[v.left,v.tot,v.e]),...S.d.map(x=>x.trust)])assert(Number.isFinite(v),id);assert(S.cityFund>=0);g.vWladza()}}
 
 // 4. Brak ofert: przetarg nie rusza, ponowne ogłoszenie jest droższe, telefony nie.
-{const g=ready(),S=g.S;g.BAL.build.none=1;g.A.invest('szk','2');assert.equal(S.cp.tn,null);assert.equal(S.pending[0].id,'b_brak');const snap=copy(S);
+{const g=ready(),S=g.S;Object.assign(S.mf,{open:null,year:2030,projects:[{id:'szk',d:2}]});g.BAL.build.none=1;g.A.invest('szk','2');assert.equal(S.cp.tn,null);assert.equal(S.pending[0].id,'b_brak');const snap=copy(S);
  const v=g.INV.find(x=>x.id==='szk'),price=i=>{g.loadState(copy(snap));g.S.showEv=true;g.act('evopt',{i});assert(g.S.cp.tn);return g.tnPrice(v,'solid')};
  const up=price(0),plain=price(1);assert(up>plain);const again=load(FILE,4);again.loadState(copy(g.S));assert(again.S.cp.tn)}
 
@@ -127,5 +127,5 @@ for(const T of [{d:null,n:'Hala sportowa (całe miasto)',cost:40,txt:'−1,5'},{
  else S.d.forEach((x,i)=>assert.equal(x.trust-before[i],i===2?-4:0))}
 
 // 10. Stopka pokazuje podtytuł bieżącej wersji.
-{const g=ready();assert(g.vDiff().includes('Wersja: '+g.VER+' „Dziesięć półroczy”'))}
+{const g=ready();assert(g.vDiff().includes('Wersja: '+g.VER+' „Załącznik inwestycyjny”'))}
 console.log('OK test-1.26: rozliczenie roku, kłopoty na budowach i regresje zakończenia półrocza');
