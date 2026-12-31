@@ -48,7 +48,7 @@ function firstWon(from,order){for(let s=from;s<from+20;s++){const g=won(s*7919,o
 
 function term2(seed,order){const g=firstWon(seed,order);prologue(g);g.act('session',{op:'startTerm'});committees(g);return g}
 
-const ready=g=>{Object.assign(g.S,{gov:true,phase:'play',pending:[],evQ:[],evRes:null,ap:4,cityFund:60,inv:[]});return g.S};
+const ready=g=>{Object.assign(g.S,{gov:true,phase:'play',pending:[],evQ:[],evRes:null,ap:4,cityFund:60,inv:[]});if(g.S.mf)Object.assign(g.S.mf,{open:null,year:2030,projects:[{id:'chod',d:1},{id:'szk',d:2},{id:'park',d:1},{id:g.S.cp.calls[0],d:1,eu:true}]});return g.S};
 
 // 1. I kadencja: bez przetargów i naborów, inwestycja rusza od razu.
 {

@@ -54,7 +54,7 @@ function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
  const g=term2(1,['BO','PL','RP']),S=g.S;
  S.power={parts:[k],portfolios:F,unity:60,since:S.turn,ban:false};S.council={...seats};
  S.coal={st:'deal',post:1,t:S.turn,parts:[k],terms:{[k]:{pos:0,inv:0,pol:0}},give:{[k]:F.rada===k?['prad']:[]},stab:{[k]:60},r0:{[k]:0},ult:null,mayor:1,reT:{}};
- S.pending=[];S.evQ=[];S.inv=[];S.cityFund=100;S.ap=5;S.cap=30;S.phase='play';S.view='wladza';return g}
+ S.pending=[];S.evQ=[];S.inv=[];S.cityFund=100;S.ap=5;S.cap=30;S.phase='play';S.view='wladza';Object.assign(S.mf,{open:null,year:2030,projects:[{id:'chod',d:2},{id:'szk',d:2},{id:'szk',d:0},{id:'hala',d:null}]});return g}
 
 // 1. Poziomy pozycji.
 {const g=load(FILE,1),s=(WM,BO,RP=0)=>({WM,BO,RP}),p=(parts,seats,F,o={})=>g.posCalc({parts,seats,F,...o}).lvl;
@@ -76,7 +76,7 @@ function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
  g.A.invest('chod','2');assert.equal(S.cap,30);assert.equal(S.inv.length,1);
  g.A.invest('szk','2');assert.equal(S.cap,27);assert.equal(S.cp.tn.id,'szk');S.cp.tn=null;
  g.A.invest('szk','0');assert.equal(S.cap,27);assert.equal(S.cp.tn.id,'szk');S.cp.tn=null;
- S.cap=2;const ap=S.ap;g.A.invest('szk','2');assert.equal(S.cp.tn,null);assert.equal(S.ap,ap);
+ S.mf.projects.push({id:'szk',d:2});S.cap=2;const ap=S.ap;g.A.invest('szk','2');assert.equal(S.cp.tn,null);assert.equal(S.ap,ap);
  for(const v of ['pulpit','rada']){S.view=v;g.render()}}
 
 // 3. Partner wiodący: hala dostępna i bez opłat.
@@ -87,7 +87,7 @@ function deal(F,k='BO',seats={RP:10,BO:5,PL:5}){
  g.A.invest('park','0');g.A.invest('rower','0');g.A.invest('szk','4');g.A.invest('park','5');assert.equal(S.cp.tn,null);assert.equal(S.ap,5);
  const no={rower:[0],szk:[4],park:[0,5]};for(let d=0;d<6;d++)assert(ids.filter(x=>!(no[x]||[]).includes(d)).length>=3);
  g.A.invest('nie-ma','1');g.A.invest('__proto__','1');assert.equal(S.ap,5);
- g.change('iD',{},{value:'0'});g.change('iT',{},{value:'park'});assert(g.vInvest().includes('nie ma wolnej działki'))}
+ g.change('iD',{},{value:'0'});g.change('iT',{},{value:'park'});S.mf.open=S.turn;assert(g.vCity().includes('nie ma wolnej działki'))}
 
 // 5. Zasługi: przy otwarciu partner zabiera część zaufania i zyskuje poparcie.
 {const run=F=>{const g=deal(F),S=g.S;S.d.forEach(x=>{x.trust=30});const t=S.d[2].trust,b=S.d[2].bo,o=S.d[1].bo,txt=g.invOpen(2,10);assert.equal(S.d[1].bo,o);return[S.d[2].trust-t,S.d[2].bo-b,txt]};

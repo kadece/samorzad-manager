@@ -1,5 +1,12 @@
 # Dziennik zmian
 
+## 1.28.0 „Załącznik inwestycyjny” · 30 grudnia 2026
+
+- Od II kadencji rada głosuje nad listą zadań razem z budżetem. Wybieracie dzielnice i źródło finansowania. Projekt w dzielnicy klubu podnosi jego ocenę uchwały o 3 punkty, raz na klub.
+- Kosztorys musi się zmieścić w funduszu miasta z uwzględnieniem kredytu. Przy dotacji liczy się wkład własny. Uchwała nie rezerwuje pieniędzy. Start każdego zadania kosztuje 1 PA, a cena przetargowa może się zmienić. Zlecenie przetargu zużywa pozycję planu także przy unieważnieniu.
+- Niewykorzystane pozycje wygasają z końcem roku. Wniosek o dotację trzeba wysłać w I półroczu. Na prowizorium kontynuujecie rozpoczęte budowy. Wcześniej uchwalone budżety ze starych zapisów zachowują swobodny wybór do następnej sesji.
+- Plac zabaw i chodniki zajmują rok, ścieżki rowerowe i remont szkoły dwa lata, park i hala trzy. Gra pokazuje przewidywaną datę otwarcia oraz ryzyko przekroczenia końca kadencji. Osobne inwestycje prezydenckie zachowują dotychczasowe zasady.
+
 ## 1.27.0 „Dziesięć półroczy” · 30 grudnia 2026
 
 - Każda kadencja trwa 10 tur. Gracz dostaje od razu pulę PA na półrocze. Sprawy ratusza, wybór następcy, zdarzenia na budowie i samodzielność prezydenta działają w rytmie półrocznym.
