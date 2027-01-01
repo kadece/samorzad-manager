@@ -21,4 +21,8 @@ for(const title of ['autopoprawka','po-godzinach','protokol']){
 }
 scene(true,'camp');check('kampania');scene(true,'election');check('liczenie');
 scene(false);check('tura4');
+const modal={querySelector(){return {focus(){}}}};
+ctx.document.createElement=()=>modal;ctx.document.body={appendChild(){}};
+ctx.SND.credits();assert.match(modal.innerHTML,/Autopoprawka/);
+assert.doesNotMatch(modal.innerHTML,/href=""/);assert.match(modal.innerHTML,/href="https:/);
 console.log('OK · muzyka władzy i opozycji');

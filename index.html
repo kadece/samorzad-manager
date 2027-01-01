@@ -863,7 +863,7 @@ const presP=()=>S.pres?pp(S.pres.id):null;
 const baseY=()=>S.start?.tr?2029:2024;
 let S=null;
 /* ================= WERSJA, BALANS I ZAPIS (aktualizacja 1.1) ================= */
-const VER='1.28.0',SAVE_V=15;
+const VER='1.28.1',SAVE_V=15;
 /* Konfiguracja balansu nowych mechanik. Wszystkie liczby wprowadzone w 1.1 są tutaj. */
 const BAL={
  market:{stay:3,tz:25,rival:1.2}, // 1.23: ile półroczy czeka chętny, od jakiej Teczki zraża się ostrożny, ile poparcia w dzielnicy zyskuje klub, który go przejmie
@@ -918,7 +918,7 @@ const BAL={
  fin:{lowCash:30000,stallLoy:-3,stallImg:-1,suspLoy:-6,dropImg:-2,dropLoy:-10,loanIn:30000,loanBack:36000,loanDue:2,loanLoy:-2,loanMax:2,loanLastTurn:8,unpaidLoy:-3,crisisAfter:2,crisisCd:3,donorMin:30000,donorMax:50000,donorTz:4,donorEli:-3,skarbLoy:-5,campNeed:[60000,90000],horizon:4,histN:4}
 };
 /* Migracja zapisu: zapisy v3 (sprzed 1.1) dostają brakujące pola i działają dalej */
-function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);migrate17(s);cityInit(s);migrateHalf(s);lifeInit(s);migrateMk(s);migrateExp(s);restoreTalks(s);ties.init(s);
+function migrate(s){if(!s)return s;s.v=s.v||3;s.fin=s.fin||[];s.debt=s.debt||[];s.ui=s.ui||{};s.fx=s.fx||{};s.f=s.f||{};(s.proj||[]).forEach(p=>{p.stall=p.stall||0;p.susp=!!p.susp});migrate12(s);migrate13(s);migrate14(s);migrate15(s);migrate16(s);migrate17(s);cityInit(s);migrateBuilds(s);migrateHalf(s);lifeInit(s);migrateMk(s);migrateExp(s);restoreTalks(s);ties.init(s);
  if(s.elec&&['election','end'].includes(s.phase)){
   prepareSeats(s);
   if(s.term2&&!s.term2.portfolios){installSeats(s);termPosts(s)}
@@ -928,7 +928,7 @@ const saveOk=s=>!!(s&&s.polls&&s.proj&&(s.v===3||s.v===4||s.v===5||s.v===6||s.v=
 /* ================= POZIOMY TRUDNOŚCI (aktualizacja 1.2 „Polityka to sztuka niewiedzy”) =================
    Stan gry jest zawsze dokładny. Poziom zmienia tylko to, co gracz widzi (show), oraz kilka mnożników (mod).
    Mnożniki działają wyłącznie na poziomie trudnym; łatwy i normalny mają identyczną mechanikę. */
-const VER_NAME='Załącznik inwestycyjny';
+const VER_NAME='Autopoprawka';
 const DIFF={
  easy:{n:'Radny Gminy',lv:'Poziom łatwy',
   q:'Wszystko jest jeszcze stosunkowo proste. Dokumenty się zgadzają, współpracownicy mówią prawdę, a konsekwencje własnych decyzji można sprawdzić przed ich podjęciem.',
@@ -2359,7 +2359,7 @@ function attn(){const it=[],L=BAL.ui;const add=(p,o)=>it.push(Object.assign({p},
  if(S.pending.length)add(100,{inbox:true,lvl:'hi',kick:'Decyzje w skrzynce',title:nN(S.pending.length,'sprawa czeka','sprawy czekają','spraw czeka')+' na waszą decyzję',html:null});
  if(S.gov&&S.cp?.tn)add(90,{lvl:'hi',kick:'Przetarg',title:invOf(S.cp.tn.id).n+': trzy oferty czekają na wybór',btns:'<button class="btn sm" data-a="view" data-v="wladza">Władza</button>'});
  if(S.gov&&TT()%2===0&&(S.f.govT||0)>=1&&cityFree()>=BAL.city.carry.big)add(carryOf().n?94:72,{lvl:'hi',kick:'Kasa miasta',title:cMln(cityFree())+' bez przeznaczenia przed rozliczeniem półrocza',meta:[['Termin','koniec '+nowLabel()],['Uwaga','Ostateczna kwota zależy od wpływów i wydatków na koniec półrocza.'],['Ryzyko',carryOf().n?'drugi taki rok z rzędu, ostra krytyka mediów':'pieniądze przejdą na kolejny rok, a media to zauważą']],btns:'<button class="btn sm" data-a="view" data-v="wladza">Władza</button>'});
- if(cpOpen()&&!cityOpen()&&S.mf?.year===yearOf(S.turn)&&(!Array.isArray(S.mf.projects)||projects(S.mf).some(x=>x.eu)))add(56,{lvl:'mid',kick:'Nabór o dotacje',title:'Wniosek można złożyć do końca półrocza',btns:'<button class="btn sm" data-a="view" data-v="wladza">Władza</button>'});
+ if(cpOpen()&&!cityOpen()&&!S.mf?.prov&&S.mf?.year===yearOf(S.turn)&&(!Array.isArray(S.mf.projects)||projects(S.mf).some(x=>x.eu)))add(56,{lvl:'mid',kick:'Nabór o dotacje',title:'Wniosek można złożyć do końca półrocza',btns:'<button class="btn sm" data-a="view" data-v="wladza">Władza</button>'});
  if(cityOpen())add(96,{lvl:'hi',kick:'Budżet miasta',title:'Projekt na '+cityYear()+' rok czeka na uchwałę',meta:[['Termin','koniec '+nowLabel()],['Ryzyko','prowizorium i zdenerwowani partnerzy']],btns:'<button class="btn sm" data-a="view" data-v="wladza">Władza</button>'});
  if(visitOpen())add(S.f.demOk===1?62:92,{kick:'Spotkanie z mieszkańcami',title:NAME(S.f.dem.d)+' · '+S.f.dem.txt,html:demCard('pulpit'),ui:'visit_'+S.turn});
  {const L_=liq();if(L_!=='dobra'){const ps=projLive();add(L_==='krytyczna'?88:52,{lvl:L_==='krytyczna'?'hi':'mid',kick:'Zagrożenie płynności',title:L_==='krytyczna'?'Pieniędzy nie starczy na projekty w tym półroczu':'Kasa klubu na styk',meta:[['Kasa klubu',zl(S.budget)],['Potrzeba na koniec półrocza',zl(projCost(ps)+debtAt(S.turn))],['Ryzyko',L_==='krytyczna'?'projekty staną, koordynatorzy się zdenerwują':'jedno nieplanowane wydatki i projekty staną']],btns:'<button class="btn sm" data-a="view" data-v="finanse">Finanse</button><button class="btn sm" data-a="view" data-v="media">Szukaj darczyńców</button>'})}}
@@ -2449,7 +2449,10 @@ const lifeRates=[
 ];
 function lifeInit(s){
  s.termNo??=1;
- if(s.life){(s.people||[]).concat(s.pool||[]).forEach(updateCareer);return}
+ if(s.life){for(const p of (s.people||[]).concat(s.pool||[])){
+  if(p.id===902&&p.startYear==null)p.startYear=Math.floor(((p.joinT||1)-1)/2);
+  updateCareer(p)
+ }return}
  // Stare zapisy otrzymują upływ czasu bez losowania zdarzeń wstecz.
  const finished=['camp','election','end'].includes(s.phase)&&s.turn===10;
  const year=finished?5:Math.floor(((s.turn||1)-1)/2);
@@ -2477,6 +2480,7 @@ function newcomer(d,reserve=false){
  const stat=k=>7+Math.floor(lifeRoll(id,k)*8);
  const p=mkPerson([name,(reserve?32:22)+Math.floor(lifeRoll(id,'wiek')*8),jobs[i%6],1,0,d,stat('k'),stat('c'),stat('a'),stat('ds'),60],id);
  p.startYear=S.life.year;
+ if(id>=302)p.marketPortrait=(id-302)%20;
  p.traits=[['work','loyal','urzed','loyal'][i%4]];
  return p;
 }
@@ -2634,6 +2638,9 @@ function migrateHalf(s){
   s.ap+=restored;
   if(Number.isFinite(s.ap0))s.ap0+=restored;
  }
+ // W wersjach kwartalnych obowiązujący budżet nie miał roku ani załącznika.
+ if((s.q||s.mf.prio!=null)&&s.gov&&s.mf.year==null&&s.mf.open!==s.turn&&!Array.isArray(s.mf.projects))
+  {s.mf.year=yearOf(s.turn);if(s.mf.prov)s.mf.projects=[]}
  delete s.q;
 }
 function log(t,k){S.log.unshift({t:S.turn,txt:t,k:k||''});S.log.length=Math.min(S.log.length,60)}
@@ -2889,7 +2896,7 @@ const EV={
   ctx:()=>{const c=radni().filter(p=>p.ds<14);return c.length?{p:pick(c).id}:null},
   text:c=>{const p=pp(c.p);return'Policja zatrzymała '+p.name+' ('+p.job+') o drugiej w nocy na obwodnicy. Alkomat: 0,6 promila. Kurier ma zdjęcie radiowozu i '+gx(p,'radnego','radnej')+' w świetle latarki.'},
   opts:[{t:'Wyrzuć z klubu',h:'Wizerunek +2, tracisz radnego (zostaje niezrzeszony)',r:c=>{const p=pp(c.p);img(2);lose(p,gx(p,'wyrzucony','wyrzucona')+' z klubu po jeździe po alkoholu',null);return'Komentatorzy chwalą konsekwencję. W klubie robi się cicho.'}},
-   {t:'Zawieś i wyślij na terapię',h:'Wizerunek −2, lojalność tej osoby −10',r:c=>{const p=pp(c.p);img(-2);loy(p,-10);return p.name+' znika na kwartał z życia publicznego.'}},
+   {t:'Zawieś i wyślij na terapię',h:'Wizerunek −2, lojalność tej osoby −10',r:c=>{const p=pp(c.p);img(-2);loy(p,-10);return p.name+' znika na półrocze z życia publicznego.'}},
    {t:'Broń: „każdy może popełnić błąd”',h:'60%: wizerunek −8; lojalność tej osoby +10',r:c=>{const p=pp(c.p);loy(p,10);if(R()<.6){img(-8);return'Komentarze pod artykułem idą w tysiące. Mało który jest wyrozumiały.'}img(-2);return'Temat przykrywa awaria wodociągu. Upiekło się.'}}]},
  church:{u:1,w:()=>S.turn>=2?1.2:0,src:'Ogłoszenia parafialne',title:'Proboszcz zaprasza na festyn parafialny',
   text:()=>'Proboszcz z Zagórza zbiera na nowy dach kościoła i zaprasza radnych na festyn. Prawica Lokalna już potwierdziła obecność, a aktywiści z waszego klubu kręcą nosem.',
@@ -3721,7 +3728,7 @@ Object.assign(EV,{
    {t:'Odpiszcie, że jeszcze nie jesteście eksponatem',h:'Lojalność klubu +2',r:()=>{loyAll(2);return'Kustosz odpisuje, że poczeka.'}}]},
  l_wychowanka:{w:()=>S.people.some(p=>p.id===902)?0:legW(),cd:20,art:'council',src:'Sesja rady miasta',title:'Dziewczyna z huśtawki',
   text:()=>'Na dyżur przychodzi Zuzanna Bąk. Miała osiem lat, gdy otwieraliście plac zabaw, i do dziś pamięta, że huśtawka skrzypiała. Skończyła prawo, umie liczyć i ma do was dwanaście pytań.',
-  opts:[{t:'Zaproście ją do klubu',h:'Nowa osoba w klubie: kompetentna, charyzmatyczna i bardzo dociekliwa',r:()=>{const p=mkPerson(['Zuzanna Bąk',25,'prawniczka',2,0,1,15,17,14,13,60],902);p.joinT=S.turn;fhAdd(p,'przystąpienie do klubu Wspólne Miasto');S.people.push(p);return'Na pierwszym zebraniu zadaje dwa pytania. Na oba trzeba odpowiedzieć pisemnie.'}},
+  opts:[{t:'Zaproście ją do klubu',h:'Nowa osoba w klubie: kompetentna, charyzmatyczna i bardzo dociekliwa',r:()=>{const p=mkPerson(['Zuzanna Bąk',25,'prawniczka',2,0,1,15,17,14,13,60],902);p.joinT=S.turn;p.startYear=S.life.year;fhAdd(p,'przystąpienie do klubu Wspólne Miasto');S.people.push(p);return'Na pierwszym zebraniu zadaje dwa pytania. Na oba trzeba odpowiedzieć pisemnie.'}},
    {t:'Odpowiedzcie na wszystkie dwanaście',h:'1 PA, wizerunek +2, Teczka −3',ap:1,r:()=>{img(2);tz(-3);return'Przy dziewiątym ktoś przynosi segregator. Przy dwunastym ktoś przeprasza.'}},
    {t:'Naoliwcie huśtawkę',h:'Fundusz miasta −1 mln, Osiedle Słoneczne +4',r:()=>{fund(-1);trust(1,4);return'Nie skrzypi. Mieszkańcy piszą, że teraz czegoś im brakuje.'}}]},
  l_dawny:{w:()=>legW(),cd:20,art:'press',src:'Kawiarnia „Pod Ratuszem”',title:'Stolik byłego prezydenta',
@@ -3914,6 +3921,35 @@ function useProject(v,d){
  const m=S.mf;if(!later()||!Array.isArray(m?.projects))return;
  m.projects=projects(m).filter(x=>x.id!==v.id||x.d!==(v.all?null:d))
 }
+// Po zmianie większości w II półroczu można dopisać po jednym zadaniu
+// w obiecanych dzielnicach, bez ponownego głosowania nad kredytem i podatkami.
+function amendmentDistricts(){
+ const c=S.coal,m=S.mf;
+ if(!later()||!S.gov||!m||m.prov||cityOpen()||m.next||halfOfYear()!==2||c?.st!=='deal'||c.t!==S.turn||c.post)return [];
+ return S.prm.filter(x=>x.t===S.turn&&x.src==='umowa'&&x.kind==='inwestycja'&&x.st==='open'&&c.parts.includes(x.to)&&
+  !c.amended?.includes(x.d)).map(x=>x.d)
+}
+function amendmentWhy(v,d){
+ if(!v||v.all||!amendmentDistricts().includes(d))return 'Wybierzcie dzielnicę z nowej umowy koalicyjnej.';
+ const m=S.mf,list=m.year===yearOf(S.turn)?projects(m):[];
+ return wy(invWhy(v,d),list.some(x=>x.d===d&&x.id===v.id)?'Już w planie.':'',
+  list.reduce((sum,x)=>sum+projectPrice(x),0)+v.cost>S.cityFund?'Brak środków na rozszerzenie planu.':'')
+}
+function amendPlan(ds){
+ const v=invOf(ds.k),d=+ds.d,m=S.mf;
+ if(S.phase!=='play'||amendmentWhy(v,d))return;
+ if(m.year!==yearOf(S.turn)){m.year=yearOf(S.turn);m.projects=[]}
+ if(!Array.isArray(m.projects))return;
+ m.projects.push({id:v.id,d,eu:false});
+ (S.coal.amended??=[]).push(d);
+ log('Autopoprawka do planu inwestycji: '+v.n+' ('+NAME(d)+'). Uruchomcie zadanie do końca roku.','e')
+}
+function vAmendment(){
+ const ds=amendmentDistricts();if(!ds.length||S.mf.year===yearOf(S.turn)&&!Array.isArray(S.mf.projects))return '';
+ const u=S.ui||{},v=invOf(u.iT)||INV[0],d=ds.includes(u.iD)?u.iD:ds[0],why=amendmentWhy(v,d);
+ return '<h3>Autopoprawka po zmianie większości</h3><p class="small">Po jednym zadaniu miejskim w każdej obiecanej dzielnicy. Bez nowego kredytu. Po dodaniu uruchomcie budowę za 1 PA.</p>'+
+  '<div class="row">'+investmentSelect(v,d,coalPos(),ds)+'</div><button class="btn sm" data-a="amendPlan" data-k="'+v.id+'" data-d="'+d+'" '+dz(why)+'>Dopisz do planu</button> '+esc(why)
+}
 function planEdit(ds){
  if(!cityOpen()||S.phase!=='play')return;
  const b=S.mf.dr,list=projects(b),v=invOf(ds.k);
@@ -3959,7 +3995,7 @@ function cityVoteWhy(){const B=cityBallot();
  return wy(cityLoanWhy(S.mf.dr.loan),planTotal(S.mf.dr)>S.cityFund+S.mf.dr.loan?"Plan przekracza dostępne środki. Usuńcie zadanie lub zmieńcie kredyt.":"",B.pass?'':'Ten projekt nie ma większości. Zmieńcie go tak, żeby przekonać partnera.',WAP(BAL.city.ap),WCAP(B.cost))}
 function cityVote(){
  if(!cityOpen()||cityVoteWhy())return;
- const m=S.mf,b={...m.dr},B=cityBallot(b),m0=metr();
+ const m=S.mf,b={...m.dr,projects:projects(m.dr)},B=cityBallot(b),m0=metr();
  S.ap-=BAL.city.ap;if(B.cost)cap(-B.cost);
  m.next=b;if(halfOfYear()===1)cityNewYear();trust('all',BAL.city.tax[b.tax].tr);
  for(const x of B.rows){calm(x.k,Math.round(x.like/3));if(x.like)rel(x.k,Math.sign(x.like)*Math.min(4,Math.ceil(Math.abs(x.like)/4)))}
@@ -3990,7 +4026,10 @@ function cityNewYear(){
  const m=S.mf,C=BAL.city;if(!m||!later()||halfOfYear()!==1)return;
  const b=m.next,late=!b&&S.gov&&(m.open===S.turn||m.open===S.turn-1);
  if(!b&&!late){m.prov=0;return}
- m.projects=projects(b);m.year=yearOf(S.turn);m.next=null;m.open=null;m.prov=0;
+ // Brak załącznika w dawnej uchwale oznacza swobodny wybór. [] oznacza świadomie pusty plan.
+ if(b&&!Array.isArray(b.projects))delete m.projects;
+ else m.projects=projects(b);
+ m.year=yearOf(S.turn);m.next=null;m.open=null;m.prov=0;
  if(b){m.tax=m.plan?'wyz':b.tax;m.prio=b.prio;if(b.loan&&!m.plan){m.debt+=b.loan;S.cityFund+=b.loan;log('Bank przelewa miastu '+b.loan+' mln zł kredytu.','e')}return}
  if(!m.plan)m.tax='bez';m.prio=null;
  if(late){m.prov=1;img(C.prov.img);trust('all',C.prov.tr);cPartners().forEach(k=>calm(k,C.prov.stab));
@@ -4046,11 +4085,12 @@ function cpChance(v,p){const G=BAL.grant,w=S.pos.wice!=null?pp(S.pos.wice):null;
 function cpApply(id,d,pid){
  const v=invOf(id),p=freeP().find(p=>p.id===pid);
  if(!cpOpen()||!v||projectWhy(v,d,true)||!S.cp.calls.includes(id)||!p||!(v.all||DIST[d])||invWhy(v,d)||S.cityFund<cpOwn(v)||S.ap<1)return;
- const chance=cpChance(v,p);useProject(v,d);spend(1);useP(p);S.cityFund-=cpOwn(v);
+ const ask=invAsk(v,d);if(S.cap<ask)return;
+ const chance=cpChance(v,p);invPay(ask);useProject(v,d);spend(1);useP(p);S.cityFund-=cpOwn(v);
  S.cp.app={id,d:v.all?null:d,own:cpOwn(v),p:chance,t:S.turn,who:p.name};fhAdd(p,'wniosek o dotację: '+lc1(v.n));
  log('Wniosek o dotację złożony: '+v.n+(v.all?'':' ('+NAME(d)+')')+'. Przygotowanie: '+p.name+'. Wyniki na koniec półrocza.','e')}
 function startBuild(v,d,o={}){const t=v.t+(o.late||0);
- localFact('build',d,'Rusza inwestycja · '+v.n);S.inv.push({n:v.n,d,left:t,tot:t,e:v.e+(o.e||0),cost:v.cost,...(o.by?{by:o.by}:{}),...(o.risk?{risk:o.risk}:{}),...(o.eu?{eu:1}:{})});
+ localFact('build',d,'Rusza inwestycja · '+v.n);S.inv.push({buildId:nextBuildId(S),n:v.n,d,left:t,tot:t,e:v.e+(o.e||0),cost:v.cost,...(o.by?{by:o.by}:{}),...(o.risk?{risk:o.risk}:{}),...(o.eu?{eu:1}:{})});
  prmKeep('inwestycja',x=>v.all||x.d===d)}
 function cpSettle(){
  const a=S.cp?.app;if(!a)return;S.cp.app=null;const v=invOf(a.id),where=v.n+(a.d==null?'':' ('+NAME(a.d)+')');
@@ -4067,38 +4107,67 @@ const tnPrice=(v,k)=>Math.round(v.cost*BAL.tender.off[k].price*(S.cp?.tn?.id===v
 function tnOpen(id,d,again){
  if(!again&&R()<BAL.build.none){S.pending.push({id:'b_brak',ctx:{id,d}});S.showEv=true;log('Przetarg bez ofert: '+invOf(id).n+(d==null?'':' ('+NAME(d)+')')+'.','b');return}
  S.cp.tn={id,d,...(again?{up:1}:{})};log('Miasto ogłasza przetarg: '+invOf(id).n+(d==null?'':' ('+NAME(d)+')')+'. Wpłynęły trzy oferty.','e')}
+function tenderBlock(){
+ if(S.mf?.prov)return 'Na prowizorium możecie kontynuować budowy, ale z podpisaniem umowy musicie poczekać na budżet.';
+ return cityOpen()&&halfOfYear()===1?'Przed podpisaniem umowy uchwalcie tegoroczny budżet.':''
+}
 function tnPick(k){
  const T=S.cp?.tn;if(!T||!S.gov)return;const v=invOf(T.id);
  if(k==='nie'){S.cp.tn=null;log('Przetarg unieważniony: '+v.n+'. Oferty wracają do kopert, a plac czeka.','e');return}
- if(!Object.hasOwn(TNO,k)||S.cityFund<tnPrice(v,k))return;
+ if(tenderBlock()||!Object.hasOwn(TNO,k)||S.cityFund<tnPrice(v,k))return;
  const o=BAL.tender.off[k],price=tnPrice(v,k);S.cp.tn=null;S.cityFund-=price;
  if(k==='grad'){tz(o.tz);eli('dev',o.dev)}else eli('dev',BAL.tender.off.grad.no);
  startBuild(v,T.d,{risk:o.risk,e:o.e,by:k});
  log('Przetarg rozstrzygnięty: '+v.n+'. Buduje '+TNO[k][0]+' za '+cMln(price)+'.','g')}
 function vTender(){
  const T=S.cp?.tn;if(!T)return'';const v=invOf(T.id),hard=SH('fx')==='narr',easy=SH('fx')==='num',O=BAL.tender.off;
- return'<div class="tend"><h3>Przetarg: '+esc(v.n)+(T.d==null?'':' · '+NAME(T.d))+'</h3><div class="copts" role="group" aria-label="Oferty">'+
- Object.keys(TNO).map(k=>'<button class="btn copt" data-a="tender" data-k="'+k+'" '+dz(S.cityFund<tnPrice(v,k)?'Za mało pieniędzy w funduszu miasta.':'')+'><b>'+TNO[k][0]+' · '+cMln(tnPrice(v,k))+'</b><small>'+TNO[k][hard?2:1]+(easy?k==='tani'?' Ryzyko '+Math.round(O.tani.risk*100)+'%: dopłata '+cMln(Math.round(v.cost*BAL.tender.extra))+' i pół roku.':k==='grad'?' Teczka +'+O.grad.tz+', Grądzki +'+O.grad.dev+'.':' Zaufanie po otwarciu +'+O.solid.e+'.':'')+'</small></button>').join('')+
+ return'<div class="tend"><h3>Przetarg: '+esc(v.n)+(T.d==null?'':' · '+NAME(T.d))+'</h3>'+(tenderBlock()?'<p class="note">'+tenderBlock()+'</p>':'')+'<div class="copts" role="group" aria-label="Oferty">'+
+ Object.keys(TNO).map(k=>'<button class="btn copt" data-a="tender" data-k="'+k+'" '+dz(tenderBlock()||(S.cityFund<tnPrice(v,k)?'Za mało pieniędzy w funduszu miasta.':''))+'><b>'+TNO[k][0]+' · '+cMln(tnPrice(v,k))+'</b><small>'+TNO[k][hard?2:1]+(easy?k==='tani'?' Ryzyko '+Math.round(O.tani.risk*100)+'%: dopłata '+cMln(Math.round(v.cost*BAL.tender.extra))+' i pół roku.':k==='grad'?' Teczka +'+O.grad.tz+', Grądzki +'+O.grad.dev+'.':' Zaufanie po otwarciu +'+O.solid.e+'.':'')+'</small></button>').join('')+
  '<button class="btn copt" data-a="tender" data-k="nie"><b>Unieważnijcie przetarg</b><small>Pieniądze zostają w kasie, punkt akcji przepada.</small></button></div></div>'}
 function vGrants(){
  const c=S.cp;if(!c||!later())return'';
  if(c.app){const v=invOf(c.app.id);return'<div class="tend"><h3>Nabór o dotacje</h3><p class="note">Wniosek złożony: '+esc(v.n)+(c.app.d==null?'':' · '+NAME(c.app.d))+'. Wyniki na koniec półrocza. Wkład własny: '+cMln(c.app.own)+'.</p></div>'}
- if(!cpOpen())return'<div class="tend"><h3>Nabór o dotacje</h3><p class="small mut">Kolejny nabór ruszy w pierwszym półroczu.</p></div>';
+ if(!cpOpen()||S.mf?.prov)return'<div class="tend"><h3>Nabór o dotacje</h3><p class="small mut">Kolejny nabór ruszy w pierwszym półroczu.</p></div>';
  if(cityOpen())return '<p class="small">Dotacje w tym roku · '+c.calls.map(id=>invOf(id).n).join(', ')+'. Dodajcie zadanie z dotacją do projektu budżetu.</p>';
  if(S.mf&&S.mf.year!==yearOf(S.turn))return '';
  const funded=projects(S.mf).find(x=>x.eu);
  if(S.mf?.year===yearOf(S.turn)&&Array.isArray(S.mf.projects)&&!funded)return '<p class="small">Brak wniosku w tegorocznym planie.</p>';
  const ps=freeP().slice().sort((a,b)=>b.k-a.k||a.id-b.id),u=S.ui||{},id=funded?.id|| (c.calls.includes(u.gId)?u.gId:c.calls[0]),v=invOf(id),p=ps.find(p=>p.id===u.gP)||ps[0],d=funded?funded.d??0:DIST[u.gD]?u.gD:weakest();
+ const ask=invAsk(v,d);
  return'<div class="tend"><h3>Nabór o dotacje na '+yearOf(S.turn)+' rok</h3><p class="small mut">Dotacja pokrywa większość kosztów. Miasto wykłada wkład własny, a przy odmowie dostaje go z powrotem. Jeden wniosek w roku. Liczą się kompetencje osoby, która pisze wniosek, i waszego wiceprezydenta.</p><div class="row">'+
  (funded?'<b>'+v.n+(v.all?'':' · '+NAME(d))+' · '+cMln(cpOwn(v))+'</b>':'<select data-a="gId" aria-label="Program">'+c.calls.map(x=>'<option value="'+x+'"'+(x===id?' selected':'')+'>'+invOf(x).n+' · wkład '+cMln(cpOwn(invOf(x)))+'</option>').join('')+'</select>'+
  (v.all?'':'<select data-a="gD" aria-label="Dzielnica">'+DIST.map((D,i)=>'<option value="'+i+'"'+(i===d?' selected':'')+'>'+D.n+'</option>').join('')+'</select>')+
  '')+'<select data-a="gP" aria-label="Kto pisze wniosek">'+opts(ps,p?.id)+'</select>'+
- '<button class="btn pri" data-a="grant" data-k="'+id+'" data-d="'+d+'" data-p="'+(p?p.id:'')+'" '+dz(wy(p?'':'Wszyscy działacze są zmęczeni.',invWhy(v,d),S.cityFund<cpOwn(v)?'Za mało pieniędzy na wkład własny.':'',WAP(1)))+'>Złóżcie wniosek · 1 PA</button></div>'+
+ '<button class="btn pri" data-a="grant" data-k="'+id+'" data-d="'+d+'" data-p="'+(p?p.id:'')+'" '+dz(wy(p?'':'Wszyscy działacze są zmęczeni.',invWhy(v,d),WCAP(ask),S.cityFund<cpOwn(v)?'Za mało pieniędzy na wkład własny.':'',WAP(1)))+'>Złóżcie wniosek · 1 PA'+(ask?' i '+ask+' pkt kapitału za zgodę partnera':'')+'</button></div>'+
  (invWhy(v,d)?'<p class="small dn">'+esc(invWhy(v,d))+'</p>':p?'<p class="small">Szansa: '+formatProbability(cpChance(v,p))+'.</p>':'')+'</div>'}
 /* ================= 1.26: KŁOPOTY NA BUDOWACH =================
-   Najwyżej jedna sprawa naraz, losowana tylko wtedy, gdy rządzicie i coś budujecie. Kontekst wskazuje budowę przez nazwę i dzielnicę.
+   Najwyżej jedna sprawa naraz, losowana tylko wtedy, gdy rządzicie i coś budujecie. Zdarzenie wskazuje konkretną budowę także po ponownym wczytaniu gry.
    b_brak wychodzi z ogłoszenia przetargu, b_kasa z drugiego roku z dużą nadwyżką. */
-const bOf=c=>S.inv.find(v=>v.n===c.n&&v.d===c.d);
+function nextBuildId(s){
+ do{s.buildSeq=(s.buildSeq||0)+1;if(!Number.isSafeInteger(s.buildSeq))s.buildSeq=1}while(s.inv.some(v=>v.buildId===s.buildSeq));
+ return s.buildSeq
+}
+function migrateBuilds(s){
+ if(!Array.isArray(s.inv))return;
+ const ids=new Set();
+ if(!Number.isSafeInteger(s.buildSeq)||s.buildSeq<0)delete s.buildSeq;
+ for(const v of s.inv)if(Number.isSafeInteger(v.buildId)&&v.buildId>(s.buildSeq||0))s.buildSeq=v.buildId;
+ for(const v of s.inv){
+  if(!Number.isSafeInteger(v.buildId)||v.buildId<=0||ids.has(v.buildId))v.buildId=nextBuildId(s);
+  ids.add(v.buildId)
+ }
+ // Dawne zdarzenia bez identyfikatora wolno powiązać tylko z jedną pasującą budową.
+ for(const e of [...(s.pending||[]),...(s.evQ||[]).map(q=>q.e)]){
+  if(!e?.ctx||!Object.hasOwn(BUILD_EV,e.id)||e.ctx.buildId!=null)continue;
+  const matches=s.inv.filter(v=>v.n===e.ctx.n&&v.d===e.ctx.d);
+  e.ctx.buildId=matches.length===1?matches[0].buildId:0
+ }
+}
+function bOf(c){
+ if(c.buildId!=null)return S.inv.find(v=>v.buildId===c.buildId);
+ const matches=S.inv.filter(v=>v.n===c.n&&v.d===c.d);
+ return matches.length===1?matches[0]:null
+}
 const bCost=v=>v.cost||INV.find(x=>x.n===v.n)?.cost||8;
 const bPay=(c,part)=>{const v=bOf(c);return Math.max(1,Math.round((v?bCost(v):8)*part))};
 const bWhere=c=>lc1(c.n)+(c.d==null?'':' ('+NAME(c.d)+')');
@@ -4116,16 +4185,16 @@ function buildAsk(){
  if(!S.gov||!S.inv.length||S.f.bT!=null&&S.turn-S.f.bT<BAL.build.cd-1)return;
  if(R()>=(later()?1-(1-BAL.build.pq)**2:BAL.build.ph))return;
  const all=[];for(const [id,w] of Object.entries(BUILD_EV)){if(S.cool[id]>S.turn||S.pending.some(p=>p.id===id))continue;for(const v of S.inv){const x=w(v);if(x>0)all.push([id,v,x])}}
- let r=R()*all.reduce((n,x)=>n+x[2],0);for(const [id,v,x] of all){r-=x;if(r<=0){S.f.bT=S.turn;S.cool[id]=S.turn+4;S.used[id]=1;S.pending.push({id,ctx:{n:v.n,d:v.d}});return}}}
+ let r=R()*all.reduce((n,x)=>n+x[2],0);for(const [id,v,x] of all){r-=x;if(r<=0){S.f.bT=S.turn;S.cool[id]=S.turn+4;S.used[id]=1;S.pending.push({id,ctx:{buildId:v.buildId,n:v.n,d:v.d}});return}}}
 const bGone='Sprawa rozwiązała się sama. Budowy już nie ma na liście.';
 // Przy znikniętej budowie opcja pozostaje dostępna, ale act() nie pobiera jej kosztów.
-const bEv=o=>({forced:1,w:()=>0,ctx:()=>S.inv.length?{n:S.inv[0].n,d:S.inv[0].d}:null,...o,opts:o.opts.map(x=>({...x,stale:c=>!bOf(c),r:c=>bOf(c)?x.r(c):bGone}))});
+const bEv=o=>({forced:1,w:()=>0,ctx:()=>S.inv.length?{buildId:S.inv[0].buildId,n:S.inv[0].n,d:S.inv[0].d}:null,...o,opts:o.opts.map(x=>({...x,stale:c=>!bOf(c),r:c=>bOf(c)?x.r(c):bGone}))});
 Object.assign(EV,{
  b_upadl:bEv({art:'factory',src:'Sąd Rejonowy, wydział gospodarczy',title:'Wykonawca zbankrutował',
   text:c=>'Firma, która realizuje dla miasta inwestycję „'+c.n+'”'+(c.d==null?'':' ('+NAME(c.d)+')')+', złożyła wniosek o upadłość. Na placu zostały betoniarka, przyczepa i kot. Kot nie figuruje w masie upadłościowej.',
   opts:[{t:'Znajdźcie nowego wykonawcę',h:(S,c)=>'Fundusz miasta −'+bPay(c,.25)+' mln, pół roku opóźnienia',r:c=>{fund(-bPay(c,.25));bLate(c,1);return'Nowa firma zaczyna od rozebrania tego, co zrobiła poprzednia. Kota zatrzymuje.'}},
    {t:'Dokończcie siłami miejskich spółek',h:'1 PA, rok opóźnienia',ap:1,r:c=>{bLate(c,2);return'Wodociągi, MOSiR i dwóch panów z zieleni miejskiej dostają wspólny grafik. Pierwszy raz się poznają.'}},
-   {t:'Zamknijcie budowę i odzyskajcie zabezpieczenie',h:(S,c)=>'Budowa przepada, fundusz miasta +'+bPay(c,.3)+' mln, zaufanie −'+(c.d==null?'1,5':'4')+', wizerunek −3',r:c=>{fund(bPay(c,.3));trust(c.d==null?'all':c.d,c.d==null?-1.5:-4);img(-3);S.inv=S.inv.filter(v=>v!==bOf(c));return'Zostaje ogrodzenie z napisem „Przepraszamy za utrudnienia”. Tym razem bezterminowo.'}}]}),
+   {t:'Zamknijcie budowę i odzyskajcie zabezpieczenie',h:(S,c)=>'Budowa przepada, fundusz miasta +'+bPay(c,.3)+' mln, zaufanie −'+(c.d==null?'1,5':'4')+', wizerunek −3',r:c=>{fund(bPay(c,.3));trust(c.d==null?'all':c.d,c.d==null?-1.5:-4);img(-3);const target=bOf(c);S.inv=S.inv.filter(v=>v!==target);return'Zostaje ogrodzenie z napisem „Przepraszamy za utrudnienia”. Tym razem bezterminowo.'}}]}),
  b_doplata:bEv({art:'money',src:'Pismo do urzędu, polecony',title:'Wykonawca żąda dopłaty',
   text:c=>'Chodzi o inwestycję: '+bWhere(c)+'. Wykonawca pisze, że ceny materiałów wzrosły „w sposób, którego nie dało się przewidzieć, choć ostrzegaliśmy”. Załącza kosztorys i zdjęcie smutnego kierownika.',
   opts:[{t:'Zapłaćcie',h:(S,c)=>'Fundusz miasta −'+bPay(c,.2)+' mln, budowa idzie dalej',r:c=>{fund(-bPay(c,.2));return'Przelew wychodzi w piątek. W poniedziałek kierownik na zdjęciach jest już weselszy.'}},
@@ -4339,7 +4408,7 @@ const A={
   if(R()<ch){img(6);trust('all',2);cap(5);if(S.gov){S.cityFund+=10;log('Minister przyjeżdża do Wierzbina i obiecuje 10 mln zł na inwestycje. Zdjęcie z wami na pierwszych stronach.','g')}else{trust(3,3);log('Minister odwiedza Garbarnię razem z wami. Ratusz nie został zaproszony.','g')}}
   else{img(-2);log('Minister odwołał wizytę w ostatniej chwili. Plakaty już wisiały.','b')}},
  lead(d,pid){S.d[+d].lead=pid===''?null:+pid;checkJed()},
- invest(id,d){const v=INV.find(x=>x.id===id),ask=v&&S.gov?invAsk(v,+d):0;if(!v||!S.gov||projectWhy(v,+d,false)||invWhy(v,+d)||S.cap<ask)return;if(later()&&S.cp&&v.cost>=BAL.tender.min){if(S.cp.tn||S.cityFund<tnPrice(v,'tani')||!spend(1))return;useProject(v,+d);invPay(ask);tnOpen(id,v.all?null:+d);return}if(S.cityFund<v.cost||!spend(1))return;useProject(v,+d);invPay(ask);S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=v.t+(R()<(w&&w.k>=14 ? .05 : w ? .15 : .35)?1:0);localFact('build',v.all?null:+d,'Rusza inwestycja · '+v.n);S.inv.push({n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});prmKeep('inwestycja',x=>v.all||x.d===+d);log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
+ invest(id,d){const v=INV.find(x=>x.id===id),ask=v&&S.gov?invAsk(v,+d):0;if(!v||!S.gov||projectWhy(v,+d,false)||invWhy(v,+d)||S.cap<ask)return;if(later()&&S.cp&&v.cost>=BAL.tender.min){if(S.cp.tn||S.cityFund<tnPrice(v,'tani')||!spend(1))return;useProject(v,+d);invPay(ask);tnOpen(id,v.all?null:+d);return}if(S.cityFund<v.cost||!spend(1))return;useProject(v,+d);invPay(ask);S.cityFund-=v.cost;const w=S.pos.wice!=null?pp(S.pos.wice):null;const t=v.t+(R()<(w&&w.k>=14 ? .05 : w ? .15 : .35)?1:0);localFact('build',v.all?null:+d,'Rusza inwestycja · '+v.n);S.inv.push({buildId:nextBuildId(S),n:v.n,d:v.all?null:+d,left:t,tot:t,e:v.e});prmKeep('inwestycja',x=>v.all||x.d===+d);log('Rusza inwestycja: '+v.n+(v.all?'':' ('+NAME(+d)+')')+'. Czas: '+t+' półr.','g')},
  assign(pos,pid){if(cLock(pos)||hallWM()&&+pid===S.pres.id&&pid!=='')return;const P=POSITIONS.find(x=>x.id===pos);const old=S.pos[pos];if((old==null?'':String(old))===String(pid))return;if(old!=null){const o=pp(old);o.pos=null;loy(o,-15);fhAdd(o,'odwołanie ze stanowiska: '+lc1(P.n))}
   if(pid===''){delete S.pos[pos];return}const p=pp(+pid);if(p.pos)delete S.pos[p.pos];S.pos[pos]=p.id;p.pos=pos;const fr=nomFresh(p,'pos');if(fr){ties.promote(p,'pos');loy(p,P.loy*(has(p,'karier')?TC.karier:1));tz(P.tz);if(P.tier==='synekura')nepo(p);hxGift(p,'stanowisko: '+lc1(P.n))}if(p.promise)prmClose(p,'kept',pos);log(p.name+' obejmuje: '+P.n+(fr?'. Lojalność +'+P.loy+(P.tz?', Teczka +'+P.tz:''):'. Ta osoba dostała już premię za stanowisko w tym półroczu')+'.',P.tier==='synekura'?'e':'g')}
 };
@@ -4995,7 +5064,12 @@ function cSign(){const C=S.coal,ks=cIn();
  ks.forEach(k=>{const t=C.P[k].terms;D.terms[k]=t;D.give[k]=CPREF[k].filter(id=>!taken.has(id)).slice(0,t.pos);D.give[k].forEach(id=>taken.add(id));
   D.stab[k]=cl(BAL.coal.stab0+(t.pos-C.P[k].ask.pos)*8+S.rel[k]/5,20,90);D.r0[k]=S.rel[k];
   if(t.inv)prmNew({tk:'party',to:k,kind:'inwestycja',d:CDIST[k],src:'umowa',due:Math.min(termEnd(),S.turn+BAL.coal.invDue),pub:1})});
- S.coal=D;S.flipRes={ok:true,doc:1};log('Umowa koalicyjna podpisana. Wspólne Miasto, '+ks.map(k=>PARTY[k].n).join(' i ')+' tworzą nową większość w radzie.'+(hallWM()?' Prezydent przestaje liczyć głosy przed każdą sesją.':' Prezydent zostaje, ale traci większość.'),'g');remember('Umowa koalicyjna',ks.map(k=>PARTY[k].s).join('+'),m0);return true}
+ S.coal=D;S.flipRes={ok:true,doc:1};
+ if(later()&&halfOfYear()===1){
+  if(!S.mf?.next)cityAsk();
+  if(S.cp&&S.cp.call!==S.turn&&!S.cp.app)cpAsk();
+ }
+ log('Umowa koalicyjna podpisana. Wspólne Miasto, '+ks.map(k=>PARTY[k].n).join(' i ')+' tworzą nową większość w radzie.'+(hallWM()?' Prezydent przestaje liczyć głosy przed każdą sesją.':' Prezydent zostaje, ale traci większość.'),'g');remember('Umowa koalicyjna',ks.map(k=>PARTY[k].s).join('+'),m0);return true}
 /* blokada stanowiska: ratusz (prezydent), partner z umowy, warunek BO */
 function cLock(id){const C=S.coal;
  if(S.gov&&S.power&&C?.st!=='deal'){
@@ -5246,8 +5320,9 @@ function agePortrait(p,cls){
   return sheetPortrait(p,cls,'rezerwa'+(1+Math.floor(i/16)),i%4,Math.floor(i%16/4),408);
  }
  if(p.npc||p.img||!Number.isFinite(p.age))return '';
- if(Number.isInteger(p.id)&&p.id>=302&&p.id<1000){
-  const i=(p.id-302)%20;
+ // Starsze zapisy nie mają marketPortrait. Identyfikatory fabularne zaczynają się od 900.
+ const i=p.marketPortrait??(Number.isInteger(p.id)&&p.id>=302&&p.id<900?(p.id-302)%20:null);
+ if(Number.isInteger(i)&&i>=0&&i<20){
   const years=(p.leftYear??S?.life?.year??0)-(p.startYear??0);
   return sheetPortrait(p,cls,'rynek'+(1+Math.floor(i/4)),i%4,cl(Math.floor(years/5),0,3),408);
  }
@@ -6339,13 +6414,15 @@ function vKampania(){const on=campOn(),ps=act_();return'<div class="card'+(on?''
  '<div class="scroll"><table class="stack"><thead><tr><th>Dzielnica</th><th>Lider listy</th><th class="n">Bonus</th><th class="n">Siła kampanii</th><th>Akcja</th></tr></thead><tbody>'+S.d.map((x,i)=>'<tr><td><b>'+DIST[i].n+'</b></td><td><select data-a="lead" data-d="'+i+'" aria-label="Lider listy"><option value="">—</option>'+opts(ps,x.lead)+'</select>'+(ps.filter(p=>p.exp&&p.exp.type==='jedynka'&&p.exp.d===i).map(p=>'<div class="small dn">chce: '+esc(p.name)+'</div>').join(''))+'</td><td class="n">+'+leadBonus(i).toFixed(1)+'</td><td class="n">'+x.camp.toFixed(1)+'</td><td><button class="btn" data-a="camp" data-d="'+i+'" '+dz(wy(on?'':'Kampania otwiera się w '+qlabel(termEnd()-1)+'.',WAP(1),WBUD(40000)))+'>Kampania · 1 PA, 40 tys. zł z kasy klubu</button></td></tr>').join('')+'</tbody></table></div>'+
  '<div class="row" style="margin-top:12px"><button class="btn" data-a="bill2" '+dz(wy(on?'':'Kampania otwiera się w '+qlabel(termEnd()-1)+'.',WAP(1),WBUD(60000)))+'>Billboardy w mieście · 1 PA, 60 tys. zł z kasy klubu</button><button class="btn" data-a="reveal" '+dz(wy(on?'':'Kampania otwiera się w '+qlabel(termEnd()-1)+'.',S.f.reserve?'':'Nie macie zachowanej afery.',WAP(1)))+'>Ujawnij zachowaną aferę ratusza'+(S.f.reserve?' ('+S.f.reserve+')':'')+'</button></div></div>'}
 
-function investmentSelect(v,d,P){return'<select id="invD" data-a="iD" aria-label="Dzielnica">'+DIST.map((D,i)=>'<option value="'+i+'"'+(i===d?' selected':'')+'>'+D.n+'</option>').join('')+'</select>'+
+function investmentSelect(v,d,P,allowed=null){return'<select id="invD" data-a="iD" aria-label="Dzielnica">'+DIST.map((D,i)=>allowed&&!allowed.includes(i)?'':'<option value="'+i+'"'+(i===d?' selected':'')+'>'+D.n+'</option>').join('')+'</select>'+
  '<select id="invT" data-a="iT" aria-label="Inwestycja">'+INV.map(x=>'<option value="'+x.id+'"'+(x===v?' selected':'')+'>'+x.n+' · '+x.cost+' mln, '+(x.t===2?'1 rok':x.t/2+' lata')+(invWhy(x,d,P)?' · niedostępne':invAsk(x,d,P)?' · za zgodą partnera':'')+'</option>').join('')+'</select>'}
 function vInvest(){
  const u=S.ui||{},P=coalPos(),d=DIST[u.iD]?u.iD:weakest(),v=invOf(u.iT)||INV[0],why=invWhy(v,d,P),ask=why?0:invAsk(v,d,P),tn=later()&&S.cp&&v.cost>=BAL.tender.min;
+ if(later()&&S.mf?.prov)return '<p class="small">Na prowizorium kontynuujecie tylko rozpoczęte budowy.</p>'+carryNote();
  if(later()&&cityOpen())return '<p class="small">Zadania wybierzcie w projekcie budżetu powyżej.</p>'+carryNote();
- if(later()&&S.mf&&S.mf.year!==yearOf(S.turn))return '<p class="small">Nowe zadania będzie można wpisać na kolejnej sesji budżetowej.</p>'+carryNote();
- if(later()&&S.mf?.year===yearOf(S.turn)&&Array.isArray(S.mf.projects))return '<h3>Do realizacji w '+yearOf(S.turn)+' roku</h3>'+(projects(S.mf).length?'<ol>'+projectRows(S.mf,false)+'</ol>':'<p class="small">Brak nowych zadań do uruchomienia.</p>')+carryNote();
+ const amendment=vAmendment();
+ if(later()&&S.mf&&S.mf.year!==yearOf(S.turn))return (amendment||'<p class="small">Nowe zadania będzie można wpisać na kolejnej sesji budżetowej.</p>')+carryNote();
+ if(later()&&S.mf?.year===yearOf(S.turn)&&Array.isArray(S.mf.projects))return amendment+'<h3>Do realizacji w '+yearOf(S.turn)+' roku</h3>'+(projects(S.mf).length?'<ol>'+projectRows(S.mf,false)+'</ol>':'<p class="small">Brak nowych zadań do uruchomienia.</p>')+carryNote();
  return '<div class="row">'+investmentSelect(v,d,P)+
  '<button class="btn pri" data-a="invest" data-k="'+v.id+'" data-d="'+d+'" '+dz(wy(later()&&S.cp?.tn?'Najpierw rozstrzygnijcie trwający przetarg.':'',why,S.cityFund<(tn?tnPrice(v,'tani'):v.cost)?'Za mało pieniędzy w funduszu miasta.':'',ask?WCAP(ask):'',WAP(1)))+'>'+(later()?'Ruszajcie':'Uruchom')+' · 1 PA'+(ask?', '+ask+' pkt kapitału':'')+', koszt z funduszu miasta</button></div>'+
  (why?'<p class="small dn" role="status">'+esc(why)+'</p>':'')+(P?.share.length?'<p class="small mut">Zasługi za otwarcie podzielicie z: '+posNames(P.share)+'.</p>':'')+(later()?'':'<p class="small mut">Do funduszu wpływa co półrocze '+cMln(BAL.city.base-cityRun()-cityPact())+'. Resztę zjadają wydatki bieżące.</p>')+carryNote()}
@@ -6624,6 +6701,7 @@ function act(a,ds,el){
   case 'elite':A.elite(ds.e);break;case 'raise':A.raise(ds.e);break;case 'dues':A.dues();break;
   case 'camp':A.camp(ds.d);break;case 'poll':A.poll();break;
   case 'ter':{const d=S.selD,pid=terPid(),k=ds.k;if(!S.terOffer.includes(k)||S.terDone[k])return;const ap0=S.ap;const T=TEREN.find(t=>t[0]===k);if(T[4]==='dp')A[k](d,pid);else if(T[4]==='d')A[k](d);else if(k==='live')A[k](pid);else A[k]();if(S.ap<ap0){S.terDone[k]=1;S.terCd[k]=S.turn+1+TER_CD[k]}break}case 'bill2':A.bill2();break;case 'debate':A.debate();break;case 'reveal':A.reveal();break;
+  case 'amendPlan':amendPlan(ds);break;
   case 'planEdit':planEdit(ds);break;
   case 'invest':A.invest(ds.k,ds.d);break;
   case 'cbud':{if(!cityOpen()||!['tax','loan','prio'].includes(ds.f))return;const v=ds.f==='loan'?+ds.k:ds.k;if(ds.f==='tax'?!Object.hasOwn(CTAX,v)||S.mf.plan&&v!=='wyz':ds.f==='prio'?!Object.hasOwn(CPRIO,v):!BAL.city.loans.includes(v)||cityLoanWhy(v))return;S.mf.dr[ds.f]=v;break}
@@ -6774,7 +6852,7 @@ var SND=(function(){
   ['Dżingle wygranej i przegranej, powiadomienia, kliknięcia','Kenney (kenney.nl): Music Jingles, UI Audio','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://kenney.nl/'],
   ['Wiwaty','Freesound: FoolBoyMedia (Crowd Cheer)','CC0 – domena publiczna','https://creativecommons.org/publicdomain/zero/1.0/','https://freesound.org/']];
  function credits(){var m=document.createElement('div');m.className='modalbg';m.id='sndcr';
-  m.innerHTML='<div class="modal credits" role="dialog" aria-modal="true" aria-labelledby="crh"><div class="body"><h2 id="crh">Autorzy muzyki i dźwięków</h2><ul>'+CR.map(function(c){return'<li><b>'+c[0]+'</b><br>'+c[1]+'<br><small>'+(c[3]?'<a href="'+c[3]+'" target="_blank" rel="noopener">'+c[2]+'</a>':c[2])+' · <a href="'+c[4]+'" target="_blank" rel="noopener">źródło</a></small></li>'}).join('')+'</ul><button class="btn pri" data-s="crx">Zamknij</button></div></div>';
+  m.innerHTML='<div class="modal credits" role="dialog" aria-modal="true" aria-labelledby="crh"><div class="body"><h2 id="crh">Autorzy muzyki i dźwięków</h2><ul>'+CR.map(function(c){return'<li><b>'+c[0]+'</b><br>'+c[1]+'<br><small>'+(c[3]?'<a href="'+c[3]+'" target="_blank" rel="noopener">'+c[2]+'</a>':c[2])+(c[4]?' · <a href="'+c[4]+'" target="_blank" rel="noopener">źródło</a>':'')+'</small></li>'}).join('')+'</ul><button class="btn pri" data-s="crx">Zamknij</button></div></div>';
   document.body.appendChild(m);m.querySelector('[data-s=crx]').focus()}
  document.addEventListener('click',function(e){var s=e.target.closest('[data-s]');
   if(s){var k=s.dataset.s;if(k==='muz'){st.muz=!st.muz;saveSt();unlocked=true;if(st.muz){var w=want;curK=null;music(w)}else if(cur)cur.pause()}

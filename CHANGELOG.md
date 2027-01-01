@@ -1,5 +1,13 @@
 # Dziennik zmian
 
+## 1.28.1 „Autopoprawka” · 1 stycznia 2027
+
+- Wcześniejsze uchwały bez załącznika zachowują swobodny wybór inwestycji do następnej sesji. Pusty plan uchwalony w nowej wersji pozostaje pusty.
+- Gdy odzyskacie władzę w pierwszym półroczu, możecie uchwalić brakujący budżet i skorzystać z naboru. W drugim półroczu nowa umowa pozwala dopisać po jednym zadaniu miejskim w obiecanych dzielnicach, bez kolejnego kredytu.
+- Każda budowa ma własny identyfikator. Gdy w starym zapisie do zdarzenia pasuje kilka budów, decyzja nie powoduje strat.
+- Przy wniosku o dotację obowiązuje ten sam koszt zgody partnera co przy inwestycji miejskiej. Na prowizorium wolno kontynuować budowy i unieważniać przetargi. Podpisanie nowej umowy czeka na uchwałę budżetową.
+- Rawska, Cichy i Zuzanna Bąk nie korzystają z portretów losowanych działaczy. Poprawiono też opis zawieszenia i usunięto pusty odsyłacz w napisach o muzyce.
+
 ## 1.28.0 „Załącznik inwestycyjny” · 30 grudnia 2026
 
 - Od II kadencji rada głosuje nad listą zadań razem z budżetem. Wybieracie dzielnice i źródło finansowania. Projekt w dzielnicy klubu podnosi jego ocenę uchwały o 3 punkty, raz na klub.

@@ -1,0 +1,29 @@
+{
+  "turn": 11,
+  "mf": {
+    "tax": "bez",
+    "prio": "inw",
+    "debt": 0,
+    "prov": 0,
+    "short": 0,
+    "plan": 0,
+    "next": null,
+    "open": null,
+    "dr": {
+      "tax": "bez",
+      "loan": 0,
+      "prio": "inw"
+    },
+    "year": 2030
+  },
+  "cp": {
+    "call": 11,
+    "calls": [
+      "rower",
+      "szk",
+      "park"
+    ],
+    "app": null,
+    "tn": null
+  }
+}
